@@ -171,13 +171,13 @@
         .section-title { font-size: clamp(1.7rem, 5.5vw, 2.8rem); font-weight: 900; line-height: 1.1; margin-bottom: 16px; }
         .section-desc { color: rgba(255,255,255,0.45); font-size: 0.95rem; line-height: 1.7; max-width: 700px; }
 
-        /* STORY — HORIZONTAL smooth scroll */
+        /* STORY — HORIZONTAL with centered first item */
         .story-section { background: var(--gray); }
         .story-horizontal { width: 100%; overflow-x: auto; overflow-y: hidden; padding: 40px 0 50px; -webkit-overflow-scrolling: touch; }
         .story-horizontal::-webkit-scrollbar { height: 4px; }
         .story-horizontal::-webkit-scrollbar-track { background: var(--dark); }
         .story-horizontal::-webkit-scrollbar-thumb { background: var(--monolit); border-radius: 2px; }
-        .story-h-track { display: flex; gap: 20px; min-width: max-content; padding: 0 calc(50vw - 150px); }
+        .story-h-track { display: flex; gap: 20px; min-width: max-content; padding: 0 calc(50vw - 150px); justify-content: flex-start; }
         .story-h-item { flex: 0 0 300px; background: var(--dark); border: 1px solid rgba(74,144,226,0.15); overflow: hidden; transition: all 0.4s cubic-bezier(0.4,0,0.2,1); transform: scale(0.85); opacity: 0.5; }
         .story-h-item.active { transform: scale(1.05); opacity: 1; border-color: var(--monolit); box-shadow: 0 20px 50px rgba(74,144,226,0.25); }
         .story-h-item:hover { border-color: var(--monolit); }
@@ -1009,31 +1009,52 @@
         const obs = new IntersectionObserver(entries => { entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }); }, { threshold: 0.15 });
         document.querySelectorAll('[data-scroll]').forEach(el => obs.observe(el));
 
-        // SCROLL-DRIVEN HORIZONTAL — hijack at window level
+        // SCROLL-DRIVEN HORIZONTAL — full window hijack with section detection
         const storySection = document.getElementById('story');
         const storyHorizontal = document.querySelector('.story-horizontal');
+        let isScrollingHorizontal = false;
         
         if (storySection && storyHorizontal) {
-            // Window-level wheel hijack
+            // Window-level wheel hijack — FULL control
             window.addEventListener('wheel', (e) => {
                 const rect = storySection.getBoundingClientRect();
                 const viewportHeight = window.innerHeight;
-                const sectionMiddle = rect.top + (rect.height / 2);
-                const viewportMiddle = viewportHeight / 2;
-                const distanceFromMiddle = Math.abs(sectionMiddle - viewportMiddle);
                 
-                // Hijack when section is near viewport center (within 200px)
-                if (distanceFromMiddle < 200 && rect.top < viewportHeight && rect.bottom > 0) {
-                    const maxScroll = storyHorizontal.scrollWidth - storyHorizontal.clientWidth;
-                    const atStart = storyHorizontal.scrollLeft <= 0 && e.deltaY < 0;
-                    const atEnd = storyHorizontal.scrollLeft >= maxScroll - 1 && e.deltaY > 0;
+                // Check if story section is in viewport
+                const inViewport = rect.top < viewportHeight && rect.bottom > 0;
+                
+                if (inViewport) {
+                    // Check if section is centered enough to activate horizontal scroll
+                    const sectionMiddle = rect.top + (rect.height / 2);
+                    const viewportMiddle = viewportHeight / 2;
+                    const distanceFromMiddle = Math.abs(sectionMiddle - viewportMiddle);
                     
-                    if (!atStart && !atEnd) {
-                        e.preventDefault();
-                        // Amplify scroll speed (3x multiplier)
-                        storyHorizontal.scrollLeft += e.deltaY * 3;
-                        updateActiveCard();
+                    // Activate horizontal scroll when section is within 150px of center
+                    if (distanceFromMiddle < 150) {
+                        isScrollingHorizontal = true;
                     }
+                    
+                    // If we're in horizontal scroll mode
+                    if (isScrollingHorizontal) {
+                        const maxScroll = storyHorizontal.scrollWidth - storyHorizontal.clientWidth;
+                        const atStart = storyHorizontal.scrollLeft <= 0 && e.deltaY < 0;
+                        const atEnd = storyHorizontal.scrollLeft >= maxScroll - 1 && e.deltaY > 0;
+                        
+                        // Only stop and convert if not at boundary
+                        if (!atStart && !atEnd) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            // Amplify scroll speed (4x multiplier for faster response)
+                            storyHorizontal.scrollLeft += e.deltaY * 4;
+                            updateActiveCard();
+                        } else {
+                            // At boundary — exit horizontal mode
+                            isScrollingHorizontal = false;
+                        }
+                    }
+                } else {
+                    // Section not in viewport — reset
+                    isScrollingHorizontal = false;
                 }
             }, { passive: false });
 
@@ -1065,8 +1086,15 @@
             }
             
             // Initialize — first item is already centered by CSS padding
-            window.addEventListener('load', updateActiveCard);
-            setTimeout(updateActiveCard, 300);
+            window.addEventListener('load', () => {
+                updateActiveCard();
+                // Ensure first item is centered
+                storyHorizontal.scrollLeft = 0;
+            });
+            setTimeout(() => {
+                updateActiveCard();
+                storyHorizontal.scrollLeft = 0;
+            }, 300);
         }
 
         // SCROLL INDICATOR CLICK
@@ -1481,34 +1509,26 @@
 
         document.getElementById('teaserVideo').addEventListener('click', () => {
             if (playing) return;
-            haptic(20);
             
-            // Show loading state
-            overlay.querySelector('.play-btn').textContent = 'ЗАГРУЗКА...';
+            playing = true;
+            overlay.style.display = 'none';
             
             // Create audio elements
             audio1 = new Audio('assets/broadcast_v2_intro.mp3');
             audio2 = new Audio('assets/broadcast_v2_hijack.mp3');
             audio3 = new Audio('assets/broadcast_v2_track.mp3');
             audio1.volume = 0.8; audio2.volume = 0.8; audio3.volume = 0.8;
-            audio1.preload = 'auto'; audio2.preload = 'auto'; audio3.preload = 'auto';
             
-            // Start playing immediately (don't wait for perfect sync)
-            playing = true;
-            overlay.style.display = 'none';
             currentAudio = audio1;
             audioOffset = 0;
             
-            // Start animation
+            // Start animation immediately
             requestAnimationFrame(drawFrame);
             
-            // Try to play audio (non-blocking)
-            audio1.play().catch(() => {
-                // If audio can't play, continue without it
-                currentAudio = null;
-            });
+            // Start audio
+            audio1.play().catch(() => { currentAudio = null; });
             
-            // Switch audio based on timeupdate events (precise sync)
+            // Switch audio at specific times
             let switched2 = false, switched3 = false;
             
             audio1.addEventListener('timeupdate', () => {
@@ -1518,7 +1538,6 @@
                     currentAudio = audio2;
                     audioOffset = 7200;
                     audio2.play().catch(() => {});
-                    haptic(50);
                 }
             });
             
@@ -1529,14 +1548,8 @@
                     currentAudio = audio3;
                     audioOffset = 31000;
                     audio3.play().catch(() => {});
-                    haptic(30);
                 }
             });
-            
-            // Reset button text after short delay
-            setTimeout(() => {
-                overlay.querySelector('.play-btn').textContent = 'СМОТРЕТЬ';
-            }, 500);
         });
         
         // VISIBILITY CHANGE — pause/resume everything
