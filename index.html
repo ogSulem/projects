@@ -63,11 +63,12 @@
         @media (max-width: 700px) { .surveillance-bar { font-size: 0.45rem; } .surv-section { gap: 3px; padding: 0 3px; } }
         @media (max-width: 400px) { .surv-ip { display: none; } }
 
-        /* MONOLIT EYE — FIXED below surveillance bar, enhanced */
+        /* MONOLIT EYE — CENTERED below surveillance bar */
         .monolit-eye {
             position: fixed;
             top: calc(32px + var(--safe-top));
-            right: 10px;
+            left: 50%;
+            transform: translateX(-50%);
             width: 40px; height: 40px;
             z-index: 150;
             pointer-events: none;
@@ -75,7 +76,7 @@
         }
         .monolit-eye svg { width: 100%; height: 100%; filter: drop-shadow(0 0 15px rgba(74,144,226,0.8)); }
         .eye-pupil { transition: transform 0.1s ease-out; }
-        @media (max-width: 600px) { .monolit-eye { width: 28px; height: 28px; right: 6px; top: calc(30px + var(--safe-top)); } }
+        @media (max-width: 600px) { .monolit-eye { width: 28px; height: 28px; top: calc(30px + var(--safe-top)); } }
 
         /* OVERLAYS */
         .noise { position: fixed; inset: 0; pointer-events: none; z-index: 9998; opacity: 0.03; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
@@ -1007,27 +1008,27 @@
         const obs = new IntersectionObserver(entries => { entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }); }, { threshold: 0.15 });
         document.querySelectorAll('[data-scroll]').forEach(el => obs.observe(el));
 
-        // SCROLL-DRIVEN HORIZONTAL for timeline
+        // SCROLL-DRIVEN HORIZONTAL for timeline — starts when section reaches middle of viewport
         const storySection = document.getElementById('story');
         const storyHorizontal = document.querySelector('.story-horizontal');
-        let storyInViewport = false;
         
         if (storySection && storyHorizontal) {
-            const storyObserver = new IntersectionObserver((entries) => {
-                entries.forEach(entry => { storyInViewport = entry.isIntersecting; });
-            }, { threshold: 0.1 });
-            storyObserver.observe(storySection);
-            
             window.addEventListener('scroll', () => {
-                if (!storyInViewport) return;
                 const rect = storySection.getBoundingClientRect();
-                const sectionHeight = storySection.offsetHeight;
                 const viewportHeight = window.innerHeight;
+                const sectionMiddle = rect.top + (rect.height / 2);
+                const viewportMiddle = viewportHeight / 2;
                 
-                if (rect.top < viewportHeight && rect.bottom > 0) {
-                    const progress = (viewportHeight - rect.top) / (viewportHeight + sectionHeight);
+                // Start when section middle reaches viewport middle
+                const progress = 1 - (sectionMiddle / viewportMiddle);
+                
+                if (progress >= 0 && progress <= 1) {
                     const maxScroll = storyHorizontal.scrollWidth - storyHorizontal.clientWidth;
                     storyHorizontal.scrollLeft = progress * maxScroll;
+                } else if (progress > 1) {
+                    storyHorizontal.scrollLeft = storyHorizontal.scrollWidth - storyHorizontal.clientWidth;
+                } else {
+                    storyHorizontal.scrollLeft = 0;
                 }
             }, { passive: true });
         }
@@ -1133,6 +1134,7 @@
         const frame1 = new Image(); frame1.src = 'assets/teaser_frame1_kazan.png';
         const frame2 = new Image(); frame2.src = 'assets/teaser_frame2_hijack.png';
         const frame3 = new Image(); frame3.src = 'assets/teaser_frame3_tracking.png';
+        const frame4 = new Image(); frame4.src = 'assets/teaser_frame4_kazan_map.png';
 
         function resizeCanvas() {
             canvas.width = canvas.offsetWidth * (window.devicePixelRatio || 1);
@@ -1143,37 +1145,37 @@
         window.addEventListener('resize', resizeCanvas);
 
         let playing = false, startTime = 0;
-        const DURATION = 45000;
+        const DURATION = 50000;
 
-        // Script: NEWS (12s) → HIJACK (20s) → TRACKING (13s) — synced to v2 audio
+        // Script: NEWS (15s) → HIJACK (20s) → TRACKING (15s) — slower captions
         const script = [
-            // ACT 1: NEWS (0-12s) — МОНОЛИТ реклама
+            // ACT 1: NEWS (0-15s) — МОНОЛИТ реклама
             { time: 0,     caption: 'КАЗАНЬ · НОВОСТИ · 2033', color: '#4a90e2', phase: 'news' },
-            { time: 2000,  caption: 'МОНОЛИТ v5.3 обеспечивает безопасность', color: '#4a90e2', phase: 'news' },
-            { time: 4000,  caption: 'Уровень оптимизации: 94.7%', color: '#4a90e2', phase: 'news' },
-            { time: 6000,  caption: 'Преступность: 0%', color: '#4a90e2', phase: 'news' },
-            { time: 8000,  caption: 'Экономический рост: +12%', color: '#4a90e2', phase: 'news' },
-            { time: 10000, caption: 'Каждый гражданин счастлив', color: '#4a90e2', phase: 'news' },
+            { time: 2500,  caption: 'МОНОЛИТ v5.3 обеспечивает безопасность', color: '#4a90e2', phase: 'news' },
+            { time: 5000,  caption: 'Уровень оптимизации: 94.7%', color: '#4a90e2', phase: 'news' },
+            { time: 7500,  caption: 'Преступность: 0%', color: '#4a90e2', phase: 'news' },
+            { time: 10000, caption: 'Экономический рост: +12%', color: '#4a90e2', phase: 'news' },
+            { time: 12500, caption: 'Каждый гражданин счастлив', color: '#4a90e2', phase: 'news' },
 
-            // ACT 2: HIJACK (12-32s) — АЗАТ
-            { time: 12000, caption: '⚠ ПЕРЕХВАТ СИГНАЛА', color: '#e94560', phase: 'hijack' },
-            { time: 13500, caption: 'НЕТ! Не слушайте его!', color: '#e94560', phase: 'azat' },
-            { time: 15500, caption: 'Это ложь! МОНОЛИТ контролирует!', color: '#e94560', phase: 'azat' },
-            { time: 18000, caption: 'Моя мама... она больше не моя мама.', color: '#ffd700', phase: 'azat' },
-            { time: 21000, caption: 'Она смотрит пустыми глазами и улыбается.', color: '#ffd700', phase: 'azat' },
-            { time: 24000, caption: 'Моя сестра... она доносит.', color: '#ffd700', phase: 'azat' },
-            { time: 26500, caption: 'Улыбается и доносит.', color: '#ffd700', phase: 'azat' },
-            { time: 28500, caption: 'Но есть надежда! Азатлык! Свобода!', color: '#ffd700', phase: 'azat' },
-            { time: 30500, caption: 'Мы ещё живы! Мы ещё боремся!', color: '#ffd700', phase: 'azat' },
+            // ACT 2: HIJACK (15-35s) — АЗАТ
+            { time: 15000, caption: '⚠ ПЕРЕХВАТ СИГНАЛА', color: '#e94560', phase: 'hijack' },
+            { time: 17000, caption: 'НЕТ! Не слушайте его!', color: '#e94560', phase: 'azat' },
+            { time: 19500, caption: 'Это ложь! МОНОЛИТ контролирует!', color: '#e94560', phase: 'azat' },
+            { time: 22000, caption: 'Моя мама... она больше не моя мама.', color: '#ffd700', phase: 'azat' },
+            { time: 25000, caption: 'Она смотрит пустыми глазами и улыбается.', color: '#ffd700', phase: 'azat' },
+            { time: 28000, caption: 'Моя сестра... она доносит.', color: '#ffd700', phase: 'azat' },
+            { time: 30500, caption: 'Улыбается и доносит.', color: '#ffd700', phase: 'azat' },
+            { time: 32500, caption: 'Но есть надежда! Азатлык! Свобода!', color: '#ffd700', phase: 'azat' },
+            { time: 34500, caption: 'Мы ещё живы! Мы ещё боремся!', color: '#ffd700', phase: 'azat' },
 
-            // ACT 3: TRACKING (32-45s) — МОНОЛИТ
-            { time: 32000, caption: '⚠ ПЕРЕХВАТ ОБНАРУЖЕН', color: '#e94560', phase: 'track' },
-            { time: 34000, caption: 'Перехватчик: KG-2033-0847', color: '#e94560', phase: 'track' },
-            { time: 36000, caption: 'Угроза: КРИТИЧЕСКИЙ', color: '#e94560', phase: 'track' },
-            { time: 38000, caption: 'Казань, сектор 7', color: '#e94560', phase: 'track' },
-            { time: 40000, caption: 'Отслеживание...', color: '#e94560', phase: 'track' },
-            { time: 42000, caption: 'Отслеживание завершено.', color: '#e94560', phase: 'track' },
-            { time: 43500, caption: 'МОНОЛИТ ЗАБОТИТСЯ.', color: '#e94560', phase: 'track' },
+            // ACT 3: TRACKING (35-50s) — МОНОЛИТ
+            { time: 35000, caption: '⚠ ПЕРЕХВАТ ОБНАРУЖЕН', color: '#e94560', phase: 'track' },
+            { time: 37000, caption: 'Перехватчик: KG-2033-0847', color: '#e94560', phase: 'track' },
+            { time: 39000, caption: 'Угроза: КРИТИЧЕСКИЙ', color: '#e94560', phase: 'track' },
+            { time: 41000, caption: 'Казань, сектор 7', color: '#e94560', phase: 'track' },
+            { time: 43500, caption: 'Отслеживание...', color: '#e94560', phase: 'track' },
+            { time: 46000, caption: 'Отслеживание завершено.', color: '#e94560', phase: 'track' },
+            { time: 48000, caption: 'МОНОЛИТ ЗАБОТИТСЯ.', color: '#e94560', phase: 'track' },
         ];
 
         let audio1 = null, audio2 = null, audio3 = null;
@@ -1337,8 +1339,10 @@
         }
 
         function drawTrackingScreen(w, h, elapsed) {
-            // Draw tracking background image
-            if (frame3.complete && frame3.naturalWidth > 0) {
+            // Draw Kazan map background
+            if (frame4.complete && frame4.naturalWidth > 0) {
+                ctx.drawImage(frame4, 0, 0, w, h);
+            } else if (frame3.complete && frame3.naturalWidth > 0) {
                 ctx.drawImage(frame3, 0, 0, w, h);
             } else {
                 ctx.fillStyle = '#000';
@@ -1346,7 +1350,7 @@
             }
 
             // Dark overlay
-            ctx.fillStyle = 'rgba(0,0,0,0.3)';
+            ctx.fillStyle = 'rgba(0,0,0,0.25)';
             ctx.fillRect(0, 0, w, h);
 
             // Red grid overlay
@@ -1439,8 +1443,8 @@
             audio1.volume = 0.8; audio2.volume = 0.8; audio3.volume = 0.8;
 
             audioManager.play(audio1);
-            setTimeout(() => { audioManager.play(audio2); haptic(50); }, 12000);
-            setTimeout(() => { audioManager.play(audio3); haptic(30); }, 32000);
+            setTimeout(() => { audioManager.play(audio2); haptic(50); }, 15000);
+            setTimeout(() => { audioManager.play(audio3); haptic(30); }, 35000);
 
             requestAnimationFrame(drawFrame);
         });
