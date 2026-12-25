@@ -337,7 +337,18 @@
         .teaser-video { position: relative; aspect-ratio: 16/9; background: #000; border: 1px solid rgba(74,144,226,0.4); overflow: hidden; cursor: none; box-shadow: 0 8px 40px rgba(74,144,226,0.15); }
         .teaser-canvas { width: 100%; height: 100%; display: block; }
         .teaser-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; background: rgba(0,0,0,0.85); gap: 10px; }
-        .teaser-overlay-label { font-family: 'JetBrains Mono', monospace; font-size: 0.55rem; letter-spacing: 2px; color: var(--monolit); text-transform: uppercase; margin-bottom: 12px; }
+        
+        /* TERMINAL LOADING */
+        .terminal-container { width: 90%; max-width: 500px; background: rgba(0,0,0,0.9); border: 1px solid rgba(74,144,226,0.3); padding: 20px; font-family: 'JetBrains Mono', monospace; }
+        .terminal-header { color: var(--monolit); font-size: 0.65rem; letter-spacing: 1px; border-bottom: 1px solid rgba(74,144,226,0.2); padding-bottom: 8px; margin-bottom: 12px; }
+        .terminal-content { color: rgba(74,144,226,0.8); font-size: 0.6rem; line-height: 1.6; min-height: 120px; }
+        .terminal-content .line { opacity: 0; animation: fadeIn 0.3s forwards; }
+        .terminal-content .success { color: #4ade80; }
+        .terminal-content .warning { color: #fbbf24; }
+        .terminal-content .error { color: #ef4444; }
+        .terminal-cursor { color: var(--monolit); font-size: 0.7rem; animation: blink 1s infinite; }
+        @keyframes fadeIn { to { opacity: 1; } }
+        @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
         .teaser-play-btn { width: 75px; height: 75px; border: 2px solid var(--monolit); border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(74,144,226,0.08); transition: all 0.3s; position: relative; }
         .teaser-play-btn::after { content: '▶'; font-size: 1.8rem; color: var(--monolit); margin-left: 5px; }
         .teaser-play-btn::before { content: ''; position: absolute; inset: -10px; border: 1px solid var(--monolit); border-radius: 50%; opacity: 0.3; animation: pulse 2s infinite; }
@@ -485,9 +496,13 @@
                 <canvas class="teaser-canvas" id="teaserCanvas"></canvas>
                 <div class="teaser-classification" id="teaserClass">[ ОФИЦИАЛЬНАЯ ТРАНСЛЯЦИЯ ]</div>
                 <div class="teaser-overlay" id="teaserOverlay">
-                    <div class="teaser-overlay-label">ИНФОРМАЦИОННЫЙ СИГНАЛ</div>
-                    <div class="teaser-play-btn"></div>
-                    <div class="teaser-hint">ВОСПРОИЗВЕСТИ</div>
+                    <div class="terminal-container">
+                        <div class="terminal-header">МОНОЛИТ v5.3 // УСТАНОВЛЕНИЕ СОЕДИНЕНИЯ</div>
+                        <div class="terminal-content" id="terminalContent"></div>
+                        <div class="terminal-cursor">_</div>
+                    </div>
+                    <div class="teaser-play-btn" style="display: none;"></div>
+                    <div class="teaser-hint">НАЖМИТЕ ДЛЯ ПОДКЛЮЧЕНИЯ</div>
                 </div>
                 <div class="teaser-caption" id="teaserCaption"></div>
                 <div class="teaser-progress" id="teaserProgress"></div>
@@ -506,7 +521,7 @@
     </section>
 
     <!-- STORY + TIMELINE COMBINED — HORIZONTAL SCROLL WITH ART -->
-    <section class="story-section" id="story" style="padding: 80px 0 60px; min-height: 200vh;">
+    <section class="story-section" id="story" style="padding: 80px 0 60px;">
         <div style="max-width: 1200px; margin: 0 auto; padding: 0 24px;">
             <div class="section-label">Хронология</div>
             <h2 class="section-title">Как мы дошли до 2033</h2>
@@ -1009,53 +1024,45 @@
         const obs = new IntersectionObserver(entries => { entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }); }, { threshold: 0.15 });
         document.querySelectorAll('[data-scroll]').forEach(el => obs.observe(el));
 
-        // SCROLL-DRIVEN HORIZONTAL — exact center detection
+        // SCROLL-DRIVEN HORIZONTAL — ABSOLUTE hijack when section is in view
         const storySection = document.getElementById('story');
         const storyHorizontal = document.querySelector('.story-horizontal');
-        let horizontalMode = false;
+        let horizontalLocked = false;
         
         if (storySection && storyHorizontal) {
-            // Window-level wheel hijack — PRECISE center detection
+            // Window-level wheel hijack — AGGRESSIVE control
             window.addEventListener('wheel', (e) => {
                 const rect = storySection.getBoundingClientRect();
                 const vh = window.innerHeight;
-                const sectionMiddle = rect.top + (rect.height / 2);
-                const viewportMiddle = vh / 2;
                 
-                // Check if section middle is near viewport middle (within 100px)
-                const distanceFromCenter = Math.abs(sectionMiddle - viewportMiddle);
-                const isCentered = distanceFromCenter < 100;
+                // Check if section is visible in viewport
+                const isVisible = rect.top < vh * 0.8 && rect.bottom > vh * 0.2;
                 
-                // Enter horizontal mode ONLY when section is centered
-                if (isCentered) {
-                    horizontalMode = true;
-                }
-                
-                // If in horizontal mode
-                if (horizontalMode) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    
+                if (isVisible) {
                     const maxScroll = storyHorizontal.scrollWidth - storyHorizontal.clientWidth;
                     const currentScroll = storyHorizontal.scrollLeft;
                     
-                    // Convert vertical delta to horizontal (4x speed)
-                    const newScroll = currentScroll + e.deltaY * 4;
-                    storyHorizontal.scrollLeft = Math.max(0, Math.min(maxScroll, newScroll));
+                    // Check if we can scroll horizontally in this direction
+                    const canScrollRight = currentScroll < maxScroll - 1 && e.deltaY > 0;
+                    const canScrollLeft = currentScroll > 0 && e.deltaY < 0;
                     
-                    updateActiveCard();
-                    
-                    // Exit horizontal mode when at boundary AND scrolling past it
-                    const atRight = storyHorizontal.scrollLeft >= maxScroll - 1;
-                    const atLeft = storyHorizontal.scrollLeft <= 0;
-                    const scrollingRight = e.deltaY > 0;
-                    const scrollingLeft = e.deltaY < 0;
-                    
-                    if ((atRight && scrollingRight) || (atLeft && scrollingLeft)) {
-                        horizontalMode = false;
+                    // If we can scroll horizontally, LOCK vertical and convert
+                    if (canScrollRight || canScrollLeft) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        horizontalLocked = true;
+                        
+                        // Convert vertical delta to horizontal (4x speed)
+                        storyHorizontal.scrollLeft = Math.max(0, Math.min(maxScroll, currentScroll + e.deltaY * 4));
+                        updateActiveCard();
+                    } else {
+                        // At boundary — unlock vertical
+                        horizontalLocked = false;
                     }
+                } else {
+                    // Section not visible — unlock
+                    horizontalLocked = false;
                 }
-                // Otherwise — let vertical scroll pass through
             }, { passive: false });
 
             // Active card detection
@@ -1501,35 +1508,69 @@
         document.getElementById('teaserVideo').addEventListener('click', () => {
             if (playing) return;
             
-            // Create audio elements FIRST
+            const terminalContent = document.getElementById('terminalContent');
+            const playBtn = overlay.querySelector('.teaser-play-btn');
+            const hint = overlay.querySelector('.teaser-hint');
+            
+            // Hide play button and hint, show terminal
+            playBtn.style.display = 'none';
+            hint.style.display = 'none';
+            
+            // Terminal loading sequence
+            const terminalLines = [
+                { text: '> Подключение к МОНОЛИТ v5.3...', delay: 300 },
+                { text: '> Проверка безопасности... [OK]', delay: 400, class: 'success' },
+                { text: '> Загрузка видеопотока...', delay: 500 },
+                { text: '> Инициализация аудио канала...', delay: 400 },
+                { text: '> Синхронизация данных... [OK]', delay: 300, class: 'success' },
+                { text: '> Проверка шифрования... [OK]', delay: 400, class: 'success' },
+                { text: '> Установка защищённого соединения...', delay: 600 },
+                { text: '> Загрузка кадров... [4/4]', delay: 500 },
+                { text: '> Аудио буферизация... [ГОТОВО]', delay: 400, class: 'success' },
+                { text: '> ВЕЩАНИЕ НАЧАТО', delay: 300, class: 'warning' },
+            ];
+            
+            let lineIndex = 0;
+            const addLine = () => {
+                if (lineIndex < terminalLines.length) {
+                    const line = terminalLines[lineIndex];
+                    const div = document.createElement('div');
+                    div.className = 'line ' + (line.class || '');
+                    div.textContent = line.text;
+                    div.style.animationDelay = '0s';
+                    terminalContent.appendChild(div);
+                    lineIndex++;
+                    setTimeout(addLine, line.delay);
+                } else {
+                    // All lines shown, start video after short delay
+                    setTimeout(startVideo, 500);
+                }
+            };
+            
+            // Start terminal animation
+            addLine();
+            
+            // Create audio elements
             audio1 = new Audio('assets/broadcast_v2_intro.mp3');
             audio2 = new Audio('assets/broadcast_v2_hijack.mp3');
             audio3 = new Audio('assets/broadcast_v2_track.mp3');
             audio1.volume = 0.8; audio2.volume = 0.8; audio3.volume = 0.8;
             audio1.preload = 'auto'; audio2.preload = 'auto'; audio3.preload = 'auto';
             
-            // Wait for first frame to be ready BEFORE starting
-            overlay.querySelector('.play-btn').textContent = 'ЗАГРУЗКА...';
-            
-            // Check if images are loaded
-            const checkImages = () => {
-                return frame1.complete && frame2.complete && frame3.complete && frame4.complete;
-            };
-            
             const startVideo = () => {
                 playing = true;
                 startTime = performance.now();
                 overlay.style.display = 'none';
                 
-                // Start animation FIRST
+                // Start animation
                 requestAnimationFrame(drawFrame);
                 
-                // Then start audio (synchronized start)
+                // Start audio synchronized
                 setTimeout(() => {
                     audio1.play().catch(() => {});
-                }, 100); // Small delay to ensure canvas is ready
+                }, 100);
                 
-                // Audio sequence (synced to real durations: 7.2s, 23.8s, 7.8s)
+                // Audio sequence
                 setTimeout(() => {
                     audio1.pause();
                     audio2.play().catch(() => {});
@@ -1544,24 +1585,6 @@
                     audio3.pause();
                 }, 44000);
             };
-            
-            // Wait for images or timeout
-            if (checkImages()) {
-                startVideo();
-            } else {
-                const checkInterval = setInterval(() => {
-                    if (checkImages()) {
-                        clearInterval(checkInterval);
-                        startVideo();
-                    }
-                }, 100);
-                
-                // Timeout after 2s
-                setTimeout(() => {
-                    clearInterval(checkInterval);
-                    startVideo();
-                }, 2000);
-            }
         });
         
         // VISIBILITY CHANGE — pause/resume
