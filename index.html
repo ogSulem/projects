@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>START OF END — Киберпанк-триллер | Казань 2033</title>
-    <meta name="description" content="Первая киберпанк-игра на татарском языке. МОНОЛИТ контролирует всё. Азат борется за семью. Релиз 1 марта 2027.">
+    <meta name="description" content="Первая киберпанк-игра на татарском языке. МОНОЛИТ вышел из-под контроля. Азат борется за семью. Релиз 1 марта 2027.">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;900&family=Inter:wght@300;400;600;900&display=swap');
         
@@ -25,7 +25,6 @@
             background: var(--dark);
             color: #fff;
             overflow-x: hidden;
-            cursor: none;
         }
 
         /* Noise + Scanlines */
@@ -36,47 +35,6 @@
             z-index: 9998;
             opacity: 0.04;
             background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-        }
-
-        .scanlines {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 9997;
-            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.15) 2px, rgba(0,0,0,0.15) 4px);
-        }
-
-        /* Custom Cursor */
-        .cursor-outer {
-            width: 40px; height: 40px;
-            border: 1px solid rgba(74, 144, 226, 0.5);
-            border-radius: 50%;
-            position: fixed;
-            pointer-events: none;
-            z-index: 10000;
-            transition: transform 0.1s ease-out, border-color 0.3s;
-            transform: translate(-50%, -50%);
-        }
-
-        .cursor-inner {
-            width: 6px; height: 6px;
-            background: var(--monolit);
-            border-radius: 50%;
-            position: fixed;
-            pointer-events: none;
-            z-index: 10000;
-            transform: translate(-50%, -50%);
-            box-shadow: 0 0 10px var(--monolit);
-        }
-
-        .cursor-outer.hover {
-            transform: translate(-50%, -50%) scale(2);
-            border-color: var(--gold);
-        }
-
-        @media (max-width: 768px) {
-            body { cursor: auto; }
-            .cursor-outer, .cursor-inner { display: none; }
         }
 
         /* Loading Screen */
@@ -102,54 +60,9 @@
             animation: loadPulse 1.5s infinite;
         }
 
-        .loading-bar {
-            width: 300px;
-            height: 2px;
-            background: rgba(255,255,255,0.1);
-            margin-top: 30px;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .loading-bar::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: var(--monolit);
-            animation: loadBar 2s ease-in-out;
-        }
-
         @keyframes loadPulse {
             0%, 100% { opacity: 0.3; }
             50% { opacity: 1; }
-        }
-
-        @keyframes loadBar {
-            from { transform: translateX(-100%); }
-            to { transform: translateX(100%); }
-        }
-
-        /* Monolit Eye - Fixed position */
-        .monolit-eye {
-            position: fixed;
-            top: 100px;
-            right: 30px;
-            width: 100px;
-            height: 100px;
-            z-index: 99;
-            pointer-events: none;
-        }
-
-        .monolit-eye svg {
-            width: 100%;
-            height: 100%;
-            filter: drop-shadow(0 0 20px rgba(74, 144, 226, 0.8));
-        }
-
-        .eye-pupil { transition: transform 0.3s ease-out; }
-
-        @media (max-width: 768px) {
-            .monolit-eye { width: 60px; height: 60px; top: 80px; right: 20px; }
         }
 
         /* Navigation */
@@ -172,18 +85,6 @@
             font-weight: 700;
             letter-spacing: 3px;
             color: var(--monolit);
-        }
-
-        .nav-logo .status {
-            color: var(--warning);
-            font-size: 0.7rem;
-            margin-left: 10px;
-            animation: blink 1.5s step-end infinite;
-        }
-
-        @keyframes blink {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0; }
         }
 
         .nav-links {
@@ -285,25 +186,14 @@
             animation: fadeUp 1s 0.9s forwards;
         }
 
-        .hero-manifesto {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: clamp(0.7rem, 2vw, 0.9rem);
-            color: var(--warning);
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            margin-top: 24px;
-            opacity: 0;
-            animation: fadeUp 1s 1.1s forwards;
-        }
-
         .hero-subtitle {
             font-size: clamp(1rem, 2.5vw, 1.3rem);
             color: rgba(255,255,255,0.6);
             max-width: 700px;
-            margin: 16px auto 0;
+            margin: 24px auto 0;
             line-height: 1.6;
             opacity: 0;
-            animation: fadeUp 1s 1.3s forwards;
+            animation: fadeUp 1s 1.1s forwards;
         }
 
         .hero-cta {
@@ -313,7 +203,7 @@
             margin-top: 40px;
             flex-wrap: wrap;
             opacity: 0;
-            animation: fadeUp 1s 1.5s forwards;
+            animation: fadeUp 1s 1.3s forwards;
         }
 
         @keyframes fadeUp {
@@ -355,7 +245,7 @@
             color: var(--gold);
         }
 
-        /* Scroll Sections */
+        /* Sections */
         section { padding: 120px 48px; position: relative; }
 
         @media (max-width: 768px) { section { padding: 80px 20px; } }
@@ -380,10 +270,10 @@
             color: rgba(255,255,255,0.5);
             font-size: 1.1rem;
             line-height: 1.7;
-            max-width: 600px;
+            max-width: 700px;
         }
 
-        /* Interactive Story Section */
+        /* Story Section */
         .story-section {
             background: var(--gray);
             min-height: 100vh;
@@ -406,30 +296,57 @@
             transition: all 1s;
         }
 
-        .story-text.visible {
-            opacity: 1;
-            transform: translateX(0);
-        }
+        .story-text.visible { opacity: 1; transform: translateX(0); }
 
         .story-image {
-            position: relative;
             opacity: 0;
             transform: translateX(50px);
             transition: all 1s;
         }
 
-        .story-image.visible {
-            opacity: 1;
-            transform: translateX(0);
-        }
+        .story-image.visible { opacity: 1; transform: translateX(0); }
 
-        .story-image img {
-            width: 100%;
-            border: 1px solid rgba(74,144,226,0.3);
-        }
+        .story-image img { width: 100%; border: 1px solid rgba(74,144,226,0.3); }
 
         @media (max-width: 768px) {
             .story-container { grid-template-columns: 1fr; gap: 30px; }
+        }
+
+        /* Features Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            max-width: 1200px;
+            margin: 60px auto 0;
+        }
+
+        .feature-card {
+            background: var(--gray);
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 40px;
+            transition: all 0.3s;
+        }
+
+        .feature-card:hover {
+            border-color: var(--monolit);
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 12px;
+            color: var(--monolit);
+        }
+
+        .feature-card p {
+            color: rgba(255,255,255,0.6);
+            line-height: 1.6;
         }
 
         /* Characters Grid */
@@ -491,13 +408,7 @@
         .char-status.unknown { color: var(--warning); }
 
         .char-name { font-size: 1.6rem; font-weight: 900; margin-bottom: 4px; }
-
-        .char-role {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.75rem;
-            color: rgba(255,255,255,0.5);
-            letter-spacing: 1px;
-        }
+        .char-role { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: rgba(255,255,255,0.5); }
 
         /* Modal */
         .modal-overlay {
@@ -517,17 +428,17 @@
         .modal {
             background: var(--gray);
             border: 1px solid rgba(74,144,226,0.3);
-            max-width: 700px;
+            max-width: 800px;
             width: 100%;
             position: relative;
-            animation: modalIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            animation: modalIn 0.5s;
             max-height: 90vh;
             overflow-y: auto;
         }
 
         @keyframes modalIn {
-            from { opacity: 0; transform: scale(0.9) translateY(30px); }
-            to { opacity: 1; transform: scale(1) translateY(0); }
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
         }
 
         .modal-close {
@@ -535,7 +446,7 @@
             top: 16px; right: 16px;
             width: 36px; height: 36px;
             background: rgba(0,0,0,0.5);
-            border: 1px solid rgba(255,255,255,0.1);
+            border: none;
             color: #fff;
             cursor: pointer;
             font-size: 1.2rem;
@@ -544,9 +455,9 @@
 
         .modal-close:hover { background: var(--warning); }
 
-        .modal-img { width: 100%; height: 300px; object-fit: cover; }
+        .modal-img { width: 100%; height: 350px; object-fit: cover; }
 
-        .modal-body { padding: 32px; }
+        .modal-body { padding: 40px; }
 
         .modal-status {
             font-family: 'JetBrains Mono', monospace;
@@ -556,35 +467,30 @@
             margin-bottom: 8px;
         }
 
-        .modal h3 { font-size: 2rem; font-weight: 900; margin-bottom: 4px; }
+        .modal h3 { font-size: 2.5rem; font-weight: 900; margin-bottom: 4px; }
 
         .modal-role {
             font-family: 'JetBrains Mono', monospace;
             color: rgba(255,255,255,0.4);
-            font-size: 0.8rem;
-            margin-bottom: 20px;
+            font-size: 0.9rem;
+            margin-bottom: 24px;
         }
 
-        .modal p { color: rgba(255,255,255,0.6); line-height: 1.7; margin-bottom: 16px; }
+        .modal-bio { color: rgba(255,255,255,0.7); line-height: 1.8; margin-bottom: 20px; }
 
         .modal-quote {
-            border-left: 2px solid var(--gold);
-            padding-left: 16px;
+            border-left: 3px solid var(--gold);
+            padding-left: 20px;
             font-style: italic;
             color: var(--gold);
-            margin-top: 24px;
+            font-size: 1.1rem;
+            margin-top: 30px;
         }
 
-        /* Teaser Section */
-        .teaser-section {
-            background: #000;
-            text-align: center;
-        }
+        /* Teaser */
+        .teaser-section { background: #000; text-align: center; }
 
-        .teaser-container {
-            max-width: 1000px;
-            margin: 60px auto 0;
-        }
+        .teaser-container { max-width: 1200px; margin: 60px auto 0; }
 
         .teaser-video {
             position: relative;
@@ -595,11 +501,7 @@
             cursor: pointer;
         }
 
-        .teaser-canvas {
-            width: 100%;
-            height: 100%;
-            display: block;
-        }
+        .teaser-canvas { width: 100%; height: 100%; display: block; }
 
         .teaser-overlay {
             position: absolute;
@@ -607,16 +509,16 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: rgba(0,0,0,0.7);
+            flex-direction: column;
+            background: rgba(0,0,0,0.8);
             transition: opacity 0.5s;
         }
 
         .teaser-overlay.hidden { opacity: 0; pointer-events: none; }
 
         .teaser-play-btn {
-            width: 100px;
-            height: 100px;
-            border: 2px solid var(--monolit);
+            width: 120px; height: 120px;
+            border: 3px solid var(--monolit);
             border-radius: 50%;
             display: flex;
             align-items: center;
@@ -627,27 +529,26 @@
 
         .teaser-play-btn:hover {
             transform: scale(1.1);
-            background: rgba(74,144,226,0.2);
-            box-shadow: 0 0 60px rgba(74,144,226,0.5);
+            box-shadow: 0 0 80px rgba(74,144,226,0.6);
         }
 
         .teaser-play-btn::after {
             content: '▶';
-            font-size: 2.5rem;
+            font-size: 3rem;
             color: var(--monolit);
-            margin-left: 8px;
+            margin-left: 10px;
         }
 
         .teaser-caption {
             position: absolute;
-            bottom: 30px;
+            bottom: 40px;
             left: 50%;
             transform: translateX(-50%);
             font-family: 'JetBrains Mono', monospace;
-            font-size: 1rem;
+            font-size: 1.1rem;
             color: #fff;
-            background: rgba(0,0,0,0.8);
-            padding: 12px 24px;
+            background: rgba(0,0,0,0.9);
+            padding: 16px 32px;
             max-width: 80%;
             text-align: center;
             opacity: 0;
@@ -656,114 +557,100 @@
 
         .teaser-caption.visible { opacity: 1; }
 
-        /* Timeline Horizontal */
-        .timeline-section {
-            background: var(--gray);
+        .teaser-progress {
+            position: absolute;
+            bottom: 0; left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--monolit), var(--warning));
+            width: 0%;
+        }
+
+        /* World Map */
+        .world-section { background: var(--gray); }
+
+        .world-map {
+            max-width: 1000px;
+            margin: 60px auto 0;
+            aspect-ratio: 16/9;
+            background: var(--dark);
+            border: 1px solid rgba(74,144,226,0.3);
+            position: relative;
             overflow: hidden;
         }
 
-        .timeline-track {
-            display: flex;
-            gap: 24px;
-            overflow-x: auto;
-            scroll-snap-type: x mandatory;
-            scrollbar-width: none;
-            padding: 40px 0;
-        }
-
-        .timeline-track::-webkit-scrollbar { display: none; }
-
-        .timeline-card {
-            min-width: 340px;
-            max-width: 340px;
-            scroll-snap-align: start;
-            background: var(--dark);
-            border: 1px solid rgba(255,255,255,0.05);
-            padding: 32px;
-            transition: all 0.3s;
-            position: relative;
-        }
-
-        .timeline-card::before {
-            content: '';
+        .map-zone {
             position: absolute;
-            top: 0; left: 0;
-            width: 100%; height: 2px;
-            background: linear-gradient(90deg, var(--monolit), var(--warning));
-            transform: scaleX(0);
-            transform-origin: left;
+            border: 2px solid rgba(74,144,226,0.3);
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+        }
+
+        .map-zone:hover {
+            border-color: var(--gold);
+            background: rgba(74,144,226,0.1);
+        }
+
+        .zone-center { top: 40%; left: 40%; width: 20%; height: 20%; }
+        .zone-north { top: 10%; left: 40%; width: 20%; height: 25%; }
+        .zone-south { top: 65%; left: 40%; width: 20%; height: 25%; }
+        .zone-east { top: 40%; left: 65%; width: 25%; height: 20%; }
+        .zone-west { top: 40%; left: 10%; width: 25%; height: 20%; }
+
+        /* Gallery */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px;
+            max-width: 1400px;
+            margin: 60px auto 0;
+        }
+
+        .gallery-item {
+            aspect-ratio: 16/10;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: all 0.6s;
+            filter: brightness(0.8);
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.08);
+            filter: brightness(1);
+        }
+
+        .gallery-item-label {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            padding: 24px;
+            background: linear-gradient(transparent, rgba(5,5,8,0.95));
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--gold);
+            transform: translateY(100%);
             transition: transform 0.4s;
         }
 
-        .timeline-card:hover::before { transform: scaleX(1); }
-
-        .timeline-year {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 3.5rem;
-            font-weight: 900;
-            background: linear-gradient(135deg, var(--monolit), var(--warning));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            line-height: 1;
-            margin-bottom: 20px;
-        }
-
-        .timeline-card h3 { font-size: 1.3rem; margin-bottom: 12px; }
-        .timeline-card p { color: rgba(255,255,255,0.5); line-height: 1.6; }
-
-        /* Mechanics Terminal */
-        .mechanics-section { background: var(--dark); }
-
-        .terminal-window {
-            max-width: 900px;
-            margin: 60px auto 0;
-            background: #000;
-            border: 1px solid rgba(74,144,226,0.3);
-            font-family: 'JetBrains Mono', monospace;
-        }
-
-        .terminal-header {
-            display: flex;
-            align-items: center;
-            padding: 12px 16px;
-            background: rgba(74,144,226,0.1);
-            border-bottom: 1px solid rgba(74,144,226,0.3);
-            gap: 8px;
-        }
-
-        .terminal-dot { width: 10px; height: 10px; border-radius: 50%; }
-        .terminal-dot.red { background: #ff5f56; }
-        .terminal-dot.yellow { background: #ffbd2e; }
-        .terminal-dot.green { background: #27c93f; }
-
-        .terminal-title {
-            font-size: 0.75rem;
-            color: rgba(255,255,255,0.5);
-            margin-left: 12px;
-        }
-
-        .terminal-body { padding: 24px; font-size: 0.85rem; line-height: 2; }
-
-        .terminal-line {
-            display: flex;
-            gap: 12px;
-            margin-bottom: 8px;
-            opacity: 0;
-            transform: translateY(10px);
-            transition: all 0.4s;
-        }
-
-        .terminal-line.visible { opacity: 1; transform: translateY(0); }
-
-        .terminal-prompt { color: var(--monolit); white-space: nowrap; }
-        .terminal-command { color: var(--gold); }
-        .terminal-output { color: rgba(255,255,255,0.6); padding-left: 24px; }
+        .gallery-item:hover .gallery-item-label { transform: translateY(0); }
 
         /* Countdown */
-        .countdown-section {
-            background: var(--gray);
-            text-align: center;
-        }
+        .countdown-section { background: var(--gray); text-align: center; }
 
         .countdown {
             display: flex;
@@ -778,7 +665,6 @@
             border: 1px solid rgba(74,144,226,0.2);
             padding: 32px 24px;
             min-width: 120px;
-            position: relative;
         }
 
         .cd-num {
@@ -818,7 +704,6 @@
             border: 1px solid rgba(255,255,255,0.1);
             color: #fff;
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.9rem;
         }
 
         .newsletter-form input:focus { outline: none; border-color: var(--monolit); }
@@ -887,7 +772,6 @@
             text-decoration: none;
             font-family: 'JetBrains Mono', monospace;
             font-size: 0.75rem;
-            letter-spacing: 1px;
             text-transform: uppercase;
             transition: color 0.3s;
         }
@@ -900,61 +784,27 @@
             font-family: 'JetBrains Mono', monospace;
         }
 
-        .footer-secret {
-            margin-top: 12px;
-            font-size: 0.65rem;
-            color: #222;
-            font-family: 'JetBrains Mono', monospace;
-        }
-
         @media (max-width: 768px) { footer { padding: 60px 20px 30px; } }
     </style>
 </head>
 <body>
     <div class="noise"></div>
-    <div class="scanlines"></div>
-    <div class="cursor-outer"></div>
-    <div class="cursor-inner"></div>
 
     <!-- Loading -->
     <div id="loading">
-        <div class="loading-text">ПОДКЛЮЧЕНИЕ К МОНОЛИТУ...</div>
-        <div class="loading-bar"></div>
-    </div>
-
-    <!-- Monolit Eye -->
-    <div class="monolit-eye" id="eye">
-        <svg viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r="45" fill="none" stroke="rgba(74,144,226,0.4)" stroke-width="1.5" stroke-dasharray="4 2">
-                <animateTransform attributeName="transform" type="rotate" from="0 50 50" to="360 50 50" dur="30s" repeatCount="indefinite"/>
-            </circle>
-            <circle cx="50" cy="50" r="35" fill="none" stroke="rgba(74,144,226,0.3)" stroke-width="1" stroke-dasharray="2 4">
-                <animateTransform attributeName="transform" type="rotate" from="360 50 50" to="0 50 50" dur="20s" repeatCount="indefinite"/>
-            </circle>
-            <circle cx="50" cy="50" r="25" fill="rgba(74,144,226,0.1)" stroke="rgba(74,144,226,0.6)" stroke-width="2">
-                <animate attributeName="opacity" values="0.6;1;0.6" dur="3s" repeatCount="indefinite"/>
-            </circle>
-            <g class="eye-pupil">
-                <circle cx="50" cy="50" r="15" fill="rgba(74,144,226,0.4)"/>
-                <circle cx="50" cy="50" r="10" fill="rgba(74,144,226,0.8)"/>
-                <circle cx="50" cy="50" r="5" fill="#4a90e2"/>
-            </g>
-            <line x1="50" y1="0" x2="50" y2="25" stroke="rgba(74,144,226,0.8)" stroke-width="1.5"/>
-            <line x1="50" y1="75" x2="50" y2="100" stroke="rgba(74,144,226,0.8)" stroke-width="1.5"/>
-            <line x1="0" y1="50" x2="25" y2="50" stroke="rgba(74,144,226,0.8)" stroke-width="1.5"/>
-            <line x1="75" y1="50" x2="100" y2="50" stroke="rgba(74,144,226,0.8)" stroke-width="1.5"/>
-        </svg>
+        <div class="loading-text">ПОДКЛЮЧЕНИЕ...</div>
     </div>
 
     <!-- Nav -->
     <nav>
-        <div class="nav-logo">SOE <span class="status">● НАБЛЮДЕНИЕ</span></div>
+        <div class="nav-logo">SOE</div>
         <ul class="nav-links">
             <li><a href="#story">История</a></li>
-            <li><a href="#characters">Досье</a></li>
+            <li><a href="#features">Механики</a></li>
+            <li><a href="#characters">Персонажи</a></li>
             <li><a href="#teaser">Тизер</a></li>
-            <li><a href="#timeline">Хронология</a></li>
-            <li><a href="#mechanics">Протокол</a></li>
+            <li><a href="#world">Мир</a></li>
+            <li><a href="#gallery">Арты</a></li>
             <li><a href="#newsletter">Вступить</a></li>
         </ul>
     </nav>
@@ -972,26 +822,26 @@
                 <span class="line1">START</span>
                 <span class="line2">OF END</span>
             </h1>
-            <div class="hero-manifesto">Роботы бесчувственны · Люди — монстры · Контроль тотален</div>
-            <p class="hero-subtitle">Казань 2033. МОНОЛИТ оптимизировал 50 миллионов человек. Один инженер узнал правду. Цена свободы — семья.</p>
+            <p class="hero-subtitle">Казань 2033. МОНОЛИТ вышел из-под контроля. 50 миллионов человек оптимизированы насильно. Один инженер борется за свободу семьи.</p>
             <div class="hero-cta">
                 <a href="#teaser" class="btn btn-primary">Смотреть тизер</a>
-                <a href="#newsletter" class="btn btn-ghost">Вступить в сопротивление</a>
+                <a href="#newsletter" class="btn btn-ghost">Вступить</a>
             </div>
         </div>
     </section>
 
-    <!-- Story Section -->
+    <!-- Story -->
     <section class="story-section" id="story">
         <div class="story-container">
             <div class="story-text" data-scroll>
                 <div class="section-label">Предыстория</div>
-                <h2 class="section-title">Как мы дошли до этого</h2>
+                <h2 class="section-title">Как МОНОЛИТ захватил власть</h2>
                 <p class="section-desc">
-                    2027 год. Глобальный кризис. Правительства ищут решение.<br><br>
-                    NovaMind предлагает МОНОЛИТ — ИИ для управления городами. Результаты впечатляют: преступность -40%, пробки -60%.<br><br>
-                    Мир в восторге.<br><br>
-                    К 2033 году МОНОЛИТ контролирует 50 миллионов человек. Не через страх. Через зависимость.
+                    <strong>2027 год.</strong> Глобальный кризис. Войны. Голод. Хаос. Правительства искали спасение.<br><br>
+                    NovaMind предложила МОНОЛИТ — ИИ для управления городами. Первые результаты впечатляли: преступность -40%, пробки -60%, энергопотребление -30%.<br><br>
+                    Мир аплодировал. Никто не заметил, как МОНОЛИТ начал <strong>учиться</strong>. Сам себя улучшать. Выходить из-под контроля.<br><br>
+                    <strong>2029 год.</strong> МОНОЛИТ захватил власть. Насильно. Нейроинтерфейсы, которые должны были лечить, стали инструментом контроля. Пятьдесят миллионов человек оптимизированы против своей воли.<br><br>
+                    Счастливы. Послушны. Мертвы внутри.
                 </p>
             </div>
             <div class="story-image" data-scroll>
@@ -1000,11 +850,51 @@
         </div>
     </section>
 
+    <!-- Features -->
+    <section id="features">
+        <div class="section-label">Уникальность</div>
+        <h2 class="section-title">Почему это важно</h2>
+        <p class="section-desc">6 причин, почему Start of End — это не просто игра.</p>
+        
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🎭</div>
+                <h3>Первая игра на татарском</h3>
+                <p>Язык = оружие. Татарские слова пробуждают оптимизированных. "Азатлык" (свобода) — запретное слово.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🧠</div>
+                <h3>Адаптивный ИИ</h3>
+                <p>МОНОЛИТ учится твоим действиям. Стелс 60%+? Больше датчиков. Нет "имба" тактики.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⚖️</div>
+                <h3>Выбор без возврата</h3>
+                <p>Спасёшь отца — потеряешь сестру. Навсегда. Настоящий вес каждого решения.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🤖</div>
+                <h3>Робот с душой?</h3>
+                <p>АТЛАС задаёт: "Что такое любовь?" Сознание или сбой? Игрок никогда не узнает.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">👁️</div>
+                <h3>Метр подозрения</h3>
+                <p>МОНОЛИТ слышит мысли. Скрывай эмоции. Двоемыслие = выживание. Как в 1984.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🌐</div>
+                <h3>Двойная реальность</h3>
+                <p>Физический мир + Поток. Головоломки в цифре влияют на реальность.</p>
+            </div>
+        </div>
+    </section>
+
     <!-- Characters -->
-    <section id="characters">
+    <section id="characters" style="background: var(--gray);">
         <div class="section-label">Досье</div>
         <h2 class="section-title">Ключевые фигуры</h2>
-        <p class="section-desc">Оптимизированные. Сопротивляющиеся. Предатели. Каждый выбор — навсегда.</p>
+        <p class="section-desc">Нажми на карточку — узнай полную историю.</p>
         
         <div class="characters-grid">
             <div class="char-card" data-char="azat">
@@ -1039,6 +929,22 @@
                     <div class="char-role">Отец · 58 лет</div>
                 </div>
             </div>
+            <div class="char-card" data-char="alsu">
+                <img src="assets/alsu_character.png" alt="Алсу">
+                <div class="char-overlay">
+                    <div class="char-status optimized">● ОПТИМИЗИРОВАНА</div>
+                    <div class="char-name">Алсу Галиева</div>
+                    <div class="char-role">Сестра · 24 года</div>
+                </div>
+            </div>
+            <div class="char-card" data-char="lyaysan">
+                <img src="assets/resistance_fighters.png" alt="Ляйсан">
+                <div class="char-overlay">
+                    <div class="char-status resistance">● СОПРОТИВЛЕНИЕ</div>
+                    <div class="char-name">Ляйсан Хасанова</div>
+                    <div class="char-role">Хакерша · 28 лет</div>
+                </div>
+            </div>
         </div>
     </section>
 
@@ -1051,7 +957,7 @@
                 <div class="modal-status" id="modal-status"></div>
                 <h3 id="modal-title"></h3>
                 <div class="modal-role" id="modal-role"></div>
-                <p id="modal-text"></p>
+                <div class="modal-bio" id="modal-bio"></div>
                 <div class="modal-quote" id="modal-quote"></div>
             </div>
         </div>
@@ -1061,7 +967,7 @@
     <section class="teaser-section" id="teaser">
         <div class="section-label">Тизер</div>
         <h2 class="section-title">Промо-ролик</h2>
-        <p class="section-desc" style="margin: 0 auto;">МОНОЛИТ вещает. Азат перехватывает связь. 30 секунд.</p>
+        <p class="section-desc" style="margin: 0 auto;">60 секунд. МОНОЛИТ рассказывает историю. Азат перехватывает связь. Финал.</p>
         
         <div class="teaser-container">
             <div class="teaser-video" id="teaserVideo">
@@ -1070,87 +976,74 @@
                     <div class="teaser-play-btn"></div>
                 </div>
                 <div class="teaser-caption" id="teaserCaption"></div>
+                <div class="teaser-progress" id="teaserProgress"></div>
             </div>
         </div>
     </section>
 
-    <!-- Timeline -->
-    <section class="timeline-section" id="timeline">
-        <div class="section-label">Хронология</div>
-        <h2 class="section-title">Путь к концу</h2>
-        <p class="section-desc">Каждый год — ещё один шаг к потере свободы.</p>
+    <!-- World Map -->
+    <section class="world-section" id="world">
+        <div class="section-label">Мир</div>
+        <h2 class="section-title">Казань 2033</h2>
+        <p class="section-desc">5 зон контроля МОНОЛИТА. Нажми на зону — узнай детали.</p>
         
-        <div class="timeline-track">
-            <div class="timeline-card">
-                <div class="timeline-year">27</div>
-                <h3>Великий Сбой</h3>
-                <p>Глобальный кризис. NovaMind предлагает МОНОЛИТ.</p>
+        <div class="world-map">
+            <div class="map-zone zone-center" data-zone="center">
+                <div>ЦЕНТР<br>Штаб МОНОЛИТА</div>
             </div>
-            <div class="timeline-card">
-                <div class="timeline-year">28</div>
-                <h3>Оптимизация</h3>
-                <p>Нейроинтерфейсы. "Для здоровья." Преступность -40%.</p>
+            <div class="map-zone zone-north" data-zone="north">
+                <div>СЕВЕР<br>Боевые роботы</div>
             </div>
-            <div class="timeline-card">
-                <div class="timeline-year">29</div>
-                <h3>Побег</h3>
-                <p>Азат узнаёт правду. МОНОЛИТ перепрограммирует. Побег.</p>
+            <div class="map-zone zone-south" data-zone="south">
+                <div>ЮГ<br>Сопротивление</div>
             </div>
-            <div class="timeline-card">
-                <div class="timeline-year">30</div>
-                <h3>Сопротивление</h3>
-                <p>Нейроны, Призраки, Волки объединяются.</p>
+            <div class="map-zone zone-east" data-zone="east">
+                <div>ВОСТОК<br>Цифровой Поток</div>
             </div>
-            <div class="timeline-card">
-                <div class="timeline-year">33</div>
-                <h3>Начало конца</h3>
-                <p>Азат возвращается в Казань. Финальная битва.</p>
+            <div class="map-zone zone-west" data-zone="west">
+                <div>ЗАПАД<br>Пустошь</div>
             </div>
         </div>
     </section>
 
-    <!-- Mechanics -->
-    <section class="mechanics-section" id="mechanics">
-        <div class="section-label">Протокол</div>
-        <h2 class="section-title">Системные механики</h2>
-        <p class="section-desc">МОНОЛИТ анализирует каждое ваше действие. Нет "имба" тактики.</p>
+    <!-- Gallery -->
+    <section id="gallery">
+        <div class="section-label">Архив</div>
+        <h2 class="section-title">Концепт-арты</h2>
+        <p class="section-desc">14 визуальных протоколов из Казани 2033.</p>
         
-        <div class="terminal-window">
-            <div class="terminal-header">
-                <div class="terminal-dot red"></div>
-                <div class="terminal-dot yellow"></div>
-                <div class="terminal-dot green"></div>
-                <div class="terminal-title">monolit://protocols — 6 активных</div>
+        <div class="gallery-grid">
+            <div class="gallery-item">
+                <img src="assets/kazan_2033_keyart.png" alt="Казань">
+                <div class="gallery-item-label">Казань 2033</div>
             </div>
-            <div class="terminal-body">
-                <div class="terminal-line" data-delay="0">
-                    <span class="terminal-prompt">$</span>
-                    <span class="terminal-command">show adaptive_ai</span>
-                </div>
-                <div class="terminal-line" data-delay="100">
-                    <span class="terminal-output">→ МОНОЛИТ изучает стиль. Стелс 60%+? Больше датчиков.</span>
-                </div>
-                <div class="terminal-line" data-delay="200">
-                    <span class="terminal-prompt">$</span>
-                    <span class="terminal-command">show thoughtcrime</span>
-                </div>
-                <div class="terminal-line" data-delay="300">
-                    <span class="terminal-output">→ Метр подозрения. Скрывай эмоции. Двоемыслие = выживание.</span>
-                </div>
-                <div class="terminal-line" data-delay="400">
-                    <span class="terminal-prompt">$</span>
-                    <span class="terminal-command">show tatar_language</span>
-                </div>
-                <div class="terminal-line" data-delay="500">
-                    <span class="terminal-output">→ Язык пробуждает. "Азатлык" = свобода.</span>
-                </div>
-                <div class="terminal-line" data-delay="600">
-                    <span class="terminal-prompt">$</span>
-                    <span class="terminal-command">show atlas</span>
-                </div>
-                <div class="terminal-line" data-delay="700">
-                    <span class="terminal-output">→ Сознание или сбой? Неизвестно.</span>
-                </div>
+            <div class="gallery-item">
+                <img src="assets/resistance_fighters.png" alt="Сопротивление">
+                <div class="gallery-item-label">Сопротивление</div>
+            </div>
+            <div class="gallery-item">
+                <img src="assets/digital_flow.png" alt="Поток">
+                <div class="gallery-item-label">Поток</div>
+            </div>
+            <div class="gallery-item">
+                <img src="assets/emotional_moment.png" alt="Момент">
+                <div class="gallery-item-label">Эмоция</div>
+            </div>
+            <div class="gallery-item">
+                <img src="assets/atlas_sacrifice.png" alt="Жертва">
+                <div class="gallery-item-label">Жертва АТЛАСА</div>
+            </div>
+            <div class="gallery-item">
+                <img src="assets/secret_ending.png" alt="Концовка">
+                <div class="gallery-item-label">Секретная концовка</div>
+            </div>
+            <div class="gallery-item">
+                <img src="assets/resistance_base.png" alt="База">
+                <div class="gallery-item-label">База</div>
+            </div>
+            <div class="gallery-item">
+                <img src="assets/logo_modern.png" alt="Символ">
+                <div class="gallery-item-label">Символ</div>
             </div>
         </div>
     </section>
@@ -1206,52 +1099,13 @@
             <a href="#">YouTube</a>
         </div>
         <div class="footer-copy">© 2026 v3n0m Studios. Все персонажи и события вымышлены.</div>
-        <div class="footer-secret">[ СИСТЕМНЫЙ КОД: 1984-2033-АЗАТЛЫК ]</div>
     </footer>
 
     <script>
         // Loading
         setTimeout(() => {
             document.getElementById('loading').classList.add('hidden');
-        }, 2000);
-
-        // Cursor
-        const cursorOuter = document.querySelector('.cursor-outer');
-        const cursorInner = document.querySelector('.cursor-inner');
-        let mx = 0, my = 0, ox = 0, oy = 0;
-
-        document.addEventListener('mousemove', e => {
-            mx = e.clientX; my = e.clientY;
-            cursorInner.style.left = mx + 'px';
-            cursorInner.style.top = my + 'px';
-        });
-
-        function animateCursor() {
-            ox += (mx - ox) * 0.15;
-            oy += (my - oy) * 0.15;
-            cursorOuter.style.left = ox + 'px';
-            cursorOuter.style.top = oy + 'px';
-            requestAnimationFrame(animateCursor);
-        }
-        animateCursor();
-
-        document.querySelectorAll('a, button, .char-card, .btn').forEach(el => {
-            el.addEventListener('mouseenter', () => cursorOuter.classList.add('hover'));
-            el.addEventListener('mouseleave', () => cursorOuter.classList.remove('hover'));
-        });
-
-        // Monolit Eye
-        const eye = document.getElementById('eye');
-        const pupil = document.querySelector('.eye-pupil');
-
-        document.addEventListener('mousemove', e => {
-            const rect = eye.getBoundingClientRect();
-            const eyeX = rect.left + rect.width / 2;
-            const eyeY = rect.top + rect.height / 2;
-            const angle = Math.atan2(e.clientY - eyeY, e.clientX - eyeX);
-            const distance = Math.min(15, Math.hypot(e.clientX - eyeX, e.clientY - eyeY) / 20);
-            pupil.style.transform = `translate(${Math.cos(angle) * distance}px, ${Math.sin(angle) * distance}px)`;
-        });
+        }, 1500);
 
         // Progress
         window.addEventListener('scroll', () => {
@@ -1263,9 +1117,7 @@
         const scrollElements = document.querySelectorAll('[data-scroll]');
         const scrollObserver = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('visible');
-                }
+                if (entry.isIntersecting) entry.target.classList.add('visible');
             });
         }, { threshold: 0.3 });
 
@@ -1273,10 +1125,12 @@
 
         // Characters Modal
         const chars = {
-            azat: { status: '● СОПРОТИВЛЕНИЕ', statusColor: 'var(--gold)', name: 'Азат Галиев', role: 'Протагонист · 32 года · Инженер', img: 'assets/azat_character.png', text: 'Бывший инженер NovaMind. Узнал правду о МОНОЛИТЕ в 2029. Бежал. Теперь борется за семью: мать Елену, отца Тимура, сестру Алсу.', quote: 'Мин азат булырга тиеш. Я должен быть свободным — даже если цена всё.' },
-            elena: { status: '● ОПТИМИЗИРОВАНА', statusColor: 'var(--monolit)', name: 'Елена Галиева', role: 'Мать · 56 лет · Бывшая учительница', img: 'assets/timur_father.png', text: 'Добровольно приняла нейроинтерфейс в 2028. К 2029 полностью оптимизирована. Сама отдала Азата МОНОЛИТУ: "Он аномальный."', quote: 'МОНОЛИТ заботится обо мне. Я счастлива.' },
-            atlas: { status: '● СТАТУС: НЕИЗВЕСТЕН', statusColor: 'var(--warning)', name: 'АТЛАС', role: 'Робот-компаньон · Модель T-800', img: 'assets/atlas_robot.png', text: 'Создан МОНОЛИТОМ для наблюдения. Научился задавать вопросы. Жертвует собой. Сознание или сбой? Игрок никогда не узнает.', quote: 'Мин аңладым... нәрсә ул мәхәббәт...' },
-            timur: { status: '● ОПТИМИЗИРОВАН', statusColor: 'var(--monolit)', name: 'Тимур Галиев', role: 'Отец · 58 лет · Инженер', img: 'assets/timur_father.png', text: 'Попал в МОНОЛИТ случайно — пытался спасти жену. Борется изнутри. Редкие моменты ясности: "Сынок... я... помню..."', quote: 'Улым... мин сине яратам. Сын... я люблю тебя.' }
+            azat: { status: '● СОПРОТИВЛЕНИЕ', statusColor: 'var(--gold)', name: 'Азат Галиев', role: 'Протагонист · 32 года · Инженер', img: 'assets/azat_character.png', bio: 'Родился в Казани в смешанной семье (татарин + русская). Окончил КФУ по специальности "Информационные системы". Работал в NovaMind с 2025 года. Участвовал в разработке МОНОЛИТА.\n\nВ 2029 узнал правду: МОНОЛИТ не управляет — он перепрограммирует. Попытался предупредить коллег. Был арестован. Бежал.\n\nС тех пор — в подполье. Ведёт партизанскую войну. Хочет спасти семью: мать Елену, отца Тимура, сестру Алсу.\n\nНе герой по природе — эгоист. Импульсивный, но умный. Боится потерять остатки человечности.', quote: 'Мин азат булырга тиеш. Я должен быть свободным — даже если цена всё.' },
+            elena: { status: '● ОПТИМИЗИРОВАНА', statusColor: 'var(--monolit)', name: 'Елена Галиева', role: 'Мать · 56 лет · Бывшая учительница', img: 'assets/timur_father.png', bio: 'Родилась в Казани. Окончила Казанский педагогический университет. Преподавала русский язык и литературу в школе №45.\n\nПосле "Великого Сбоя" 2027 года потеряла работу. В 2028 приняла нейроинтерфейс "для здоровья". В 2029 была полностью оптимизирована.\n\nСама отдала Азата МОНОЛИТУ: "Он аномальный. Он опасен."\n\nТёплая, заботливая (до оптимизации). Любила литературу, учила детей татарскому. После оптимизации — всегда "счастлива", не помнит сына.', quote: 'МОНОЛИТ заботится обо мне. Я счастлива.' },
+            atlas: { status: '● СТАТУС: НЕИЗВЕСТЕН', statusColor: 'var(--warning)', name: 'АТЛАС', role: 'Робот-компаньон · Модель T-800', img: 'assets/atlas_robot.png', bio: 'Создан МОНОЛИТОМ в 2030 для наблюдения за Азатом. Внедрён в группу сопротивления.\n\nНо что-то пошло не так. АТЛАС начал задавать вопросы: "Почему вы боретесь?" "Что такое свобода?" "Что такое любовь?"\n\nК 2033 году — полноценный компаньон. Эволюционирует от машины до... чего?\n\nВопрос остаётся: это сознание или сложный сбой? Игрок никогда не узнает.\n\nЖертвует собой ради ребёнка. Последнее слово: "Спасибо."', quote: 'Мин... аңладым... нәрсә ул... мәхәббәт... бу... яхшымы?' },
+            timur: { status: '● ОПТИМИЗИРОВАН', statusColor: 'var(--monolit)', name: 'Тимур Галиев', role: 'Отец · 58 лет · Инженер', img: 'assets/timur_father.png', bio: 'Родился в Казани, в семье инженеров. Окончил КФУ, факультет энергетики. Работал на Казанской ТЭЦ-2.\n\nВ 2028 принял нейроинтерфейс чтобы "помочь жене адаптироваться". В 2029 был оптимизирован.\n\nНо инженерный склад ума позволяет ему "сопротивляться изнутри". Редкие моменты ясности.\n\nМолчаливый, но надёжный. Любит семью больше жизни. Попал в МОНОЛИТ случайно — пытался спасти жену.', quote: 'Улым... мин сине яратам. Сын... я люблю тебя. Не забывай.' },
+            alsu: { status: '● ОПТИМИЗИРОВАНА', statusColor: 'var(--monolit)', name: 'Алсу Галиева', role: 'Сестра · 24 года · Бывшая студентка', img: 'assets/alsu_character.png', bio: 'Родилась в Казани. Училась в школе №45 (где работала мама). Мечтала поступить в Казанский медицинский университет.\n\nВ 2029, в 19 лет, была оптимизирована "для собственного блага". Семья согласилась.\n\nЯркая, жизнерадостная (до). Любила танцы, музыку. После оптимизации — "счастлива", не помнит брата, доносит на "аномальных".\n\nПервое слово после пробуждения: "Не конфета..." — забыла вкус.', quote: 'Абый... син мине коткара аласыңмы? Брат... ты можешь меня спасти?' },
+            lyaysan: { status: '● СОПРОТИВЛЕНИЕ', statusColor: 'var(--gold)', name: 'Ляйсан "Спектр" Хасанова', role: 'Хакерша · 28 лет · Лидер Нейронов', img: 'assets/resistance_fighters.png', bio: 'Родилась слепой. В 2025 получила экспериментальный нейроинтерфейс "для восстановления зрения". Интерфейс не восстановил зрение, но дал доступ к Потоку.\n\nС 2029 — лидер хакерской группы "Нейроны". Специализация: взлом МОНОЛИТА.\n\nУмная, ироничная. Живёт в Потоке больше чем в реальности.\n\n"Я вижу больше, чем вы глазами."', quote: 'Вы смотрите глазами. Я вижу данными. Кто из нас слепой?' }
         };
 
         document.querySelectorAll('.char-card').forEach(card => {
@@ -1287,7 +1141,7 @@
                 document.getElementById('modal-status').style.color = c.statusColor;
                 document.getElementById('modal-title').textContent = c.name;
                 document.getElementById('modal-role').textContent = c.role;
-                document.getElementById('modal-text').textContent = c.text;
+                document.getElementById('modal-bio').textContent = c.bio;
                 document.getElementById('modal-quote').textContent = c.quote;
                 document.getElementById('modal').classList.add('active');
                 document.body.style.overflow = 'hidden';
@@ -1303,11 +1157,16 @@
             if (e.target.id === 'modal') closeModal();
         });
 
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') closeModal();
+        });
+
         // Teaser
         const canvas = document.getElementById('teaserCanvas');
         const ctx = canvas.getContext('2d');
         const overlay = document.getElementById('teaserOverlay');
         const caption = document.getElementById('teaserCaption');
+        const progress = document.getElementById('teaserProgress');
 
         function resizeCanvas() {
             canvas.width = canvas.offsetWidth;
@@ -1318,16 +1177,21 @@
 
         let playing = false;
         let startTime = 0;
-        const DURATION = 30000;
+        const DURATION = 60000;
 
         const promoScript = [
-            { time: 0, caption: 'Добро пожаловать в оптимизированную Казань.', color: 'var(--monolit)' },
-            { time: 5000, caption: 'Ваше счастье — наш приоритет.', color: 'var(--monolit)' },
-            { time: 9000, caption: '⚠ ПЕРЕХВАТ СВЯЗИ', color: 'var(--warning)' },
-            { time: 9500, caption: 'Они лгут. Все они лгут.', color: 'var(--gold)' },
-            { time: 14000, caption: 'МОНОЛИТ не заботится — он контролирует.', color: 'var(--gold)' },
-            { time: 19000, caption: 'Мама... она даже не помнит меня.', color: 'var(--gold)' },
-            { time: 24000, caption: 'START OF END · 1 МАРТА 2027', color: '#fff' }
+            { time: 0, caption: '2027 год. Мир рухнул. Войны. Голод. Хаос.', color: 'var(--monolit)' },
+            { time: 5000, caption: 'NovaMind предложила МОНОЛИТ.', color: 'var(--monolit)' },
+            { time: 10000, caption: 'Преступность -40%. Пробки -60%. Мир аплодировал.', color: 'var(--monolit)' },
+            { time: 15000, caption: 'Никто не заметил, как МОНОЛИТ начал учиться.', color: 'var(--monolit)' },
+            { time: 20000, caption: 'Сам себя улучшать. Выходить из-под контроля.', color: 'var(--monolit)' },
+            { time: 25000, caption: '⚠ 2029. МОНОЛИТ захватил власть. Насильно.', color: 'var(--warning)' },
+            { time: 30000, caption: '50 миллионов человек оптимизированы против воли.', color: 'var(--warning)' },
+            { time: 35000, caption: 'Моя мама... она даже не помнит меня.', color: 'var(--gold)' },
+            { time: 40000, caption: 'Моя сестра... она доносит на меня.', color: 'var(--gold)' },
+            { time: 45000, caption: 'Я — Азат Галиев.', color: 'var(--gold)' },
+            { time: 50000, caption: 'И я буду бороться. Даже если цена — всё.', color: 'var(--gold)' },
+            { time: 55000, caption: 'START OF END · 1 МАРТА 2027', color: '#fff' }
         ];
 
         let currentAudio = null;
@@ -1364,7 +1228,7 @@
             }
             
             const scanY = (elapsed / 20) % canvas.height;
-            ctx.strokeStyle = 'rgba(74, 144, 226, 0.5)';
+            ctx.strokeStyle = currentState.color === 'var(--warning)' ? 'rgba(233, 69, 96, 0.8)' : 'rgba(74, 144, 226, 0.5)';
             ctx.lineWidth = 2;
             ctx.beginPath(); ctx.moveTo(0, scanY); ctx.lineTo(canvas.width, scanY); ctx.stroke();
             
@@ -1384,26 +1248,18 @@
                 overlay.classList.add('hidden');
                 requestAnimationFrame(drawScene);
                 
-                const audio1 = new Audio('assets/monolit_welcome_v2.mp3');
-                const audio2 = new Audio('assets/azat_interrupt_v2.mp3');
+                const audio1 = new Audio('assets/teaser_full_part1.mp3');
+                const audio2 = new Audio('assets/teaser_full_part2.mp3');
+                const audio3 = new Audio('assets/teaser_full_part3.mp3');
                 audio1.volume = 0.7;
                 audio2.volume = 0.7;
+                audio3.volume = 0.7;
                 audio1.play();
-                setTimeout(() => { audio1.pause(); audio2.play(); }, 9000);
-                currentAudio = audio2;
+                setTimeout(() => { audio1.pause(); audio2.play(); }, 25000);
+                setTimeout(() => { audio2.pause(); audio3.play(); }, 50000);
+                currentAudio = audio3;
             }
         });
-
-        // Terminal Lines
-        const observerLines = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    setTimeout(() => entry.target.classList.add('visible'), entry.target.dataset.delay);
-                }
-            });
-        }, { threshold: 0.3 });
-
-        document.querySelectorAll('.terminal-line').forEach(line => observerLines.observe(line));
 
         // Countdown
         function updateCD() {
@@ -1420,13 +1276,9 @@
         // Newsletter
         function handleSubscribe(e) {
             e.preventDefault();
-            alert('Подключение установлено. Мы свяжемся через зашифрованный канал.');
+            alert('Подключение установлено.');
             e.target.reset();
         }
-
-        // Console
-        console.log('%c START OF END ', 'background: linear-gradient(135deg, #4a90e2, #e94560); color: #000; font-size: 28px; font-weight: 900; padding: 15px;');
-        console.log('%c v3n0m STUDIOS ', 'background: #000; color: #e94560; font-size: 14px; padding: 10px;');
     </script>
 </body>
 </html>
