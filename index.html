@@ -1009,32 +1009,36 @@
         const obs = new IntersectionObserver(entries => { entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }); }, { threshold: 0.15 });
         document.querySelectorAll('[data-scroll]').forEach(el => obs.observe(el));
 
-        // SCROLL-DRIVEN HORIZONTAL — absolute hijack when section is centered
+        // SCROLL-DRIVEN HORIZONTAL — bidirectional hijack
         const storySection = document.getElementById('story');
         const storyHorizontal = document.querySelector('.story-horizontal');
         
         if (storySection && storyHorizontal) {
-            // Window-level wheel hijack — ABSOLUTE control
+            // Window-level wheel hijack — bidirectional
             window.addEventListener('wheel', (e) => {
                 const rect = storySection.getBoundingClientRect();
                 const vh = window.innerHeight;
-                const sectionMiddle = rect.top + (rect.height / 2);
-                const viewportMiddle = vh / 2;
                 
-                // Is the section's middle near the viewport middle?
-                const inZone = sectionMiddle > vh * 0.25 && sectionMiddle < vh * 0.75;
+                // Check if story section is visible
+                const isVisible = rect.top < vh && rect.bottom > 0;
                 
-                if (inZone) {
-                    // ALWAYS block vertical scroll in this zone
-                    e.preventDefault();
-                    
+                if (isVisible) {
                     const maxScroll = storyHorizontal.scrollWidth - storyHorizontal.clientWidth;
+                    const currentScroll = storyHorizontal.scrollLeft;
                     
-                    // Convert vertical delta to horizontal (4x speed)
-                    const newScroll = storyHorizontal.scrollLeft + e.deltaY * 4;
-                    storyHorizontal.scrollLeft = Math.max(0, Math.min(maxScroll, newScroll));
-                    
-                    updateActiveCard();
+                    // Scrolling down (deltaY > 0) — convert to horizontal right
+                    if (e.deltaY > 0 && currentScroll < maxScroll) {
+                        e.preventDefault();
+                        storyHorizontal.scrollLeft = Math.min(maxScroll, currentScroll + e.deltaY * 4);
+                        updateActiveCard();
+                    }
+                    // Scrolling up (deltaY < 0) — convert to horizontal left
+                    else if (e.deltaY < 0 && currentScroll > 0) {
+                        e.preventDefault();
+                        storyHorizontal.scrollLeft = Math.max(0, currentScroll + e.deltaY * 4);
+                        updateActiveCard();
+                    }
+                    // Otherwise — let vertical scroll pass through
                 }
             }, { passive: false });
 
@@ -1191,28 +1195,30 @@
         const DURATION = 42000; // 10 + 24 + 8 = 42s total
         let audio1 = null, audio2 = null, audio3 = null;
 
-        // Script with SLOWER timing — more breathing room between captions
+        // Script with CONTINUOUS activity — no dead zones
         const script = [
             // ACT 1: NEWS (0-10s) — МОНОЛИТ реклама
             { time: 0,     caption: 'КАЗАНЬ · НОВОСТИ · 2033', color: '#4a90e2', phase: 'news' },
             { time: 1800,  caption: 'МОНОЛИТ v5.3 обеспечивает безопасность', color: '#4a90e2', phase: 'news' },
-            { time: 4000,  caption: 'Уровень оптимизации: 94.7%', color: '#4a90e2', phase: 'news' },
-            { time: 5800,  caption: 'Преступность: 0%', color: '#4a90e2', phase: 'news' },
-            { time: 7500,  caption: 'Экономический рост: +12%', color: '#4a90e2', phase: 'news' },
+            { time: 3800,  caption: 'Уровень оптимизации: 94.7%', color: '#4a90e2', phase: 'news' },
+            { time: 5600,  caption: 'Преступность: 0%', color: '#4a90e2', phase: 'news' },
+            { time: 7400,  caption: 'Экономический рост: +12%', color: '#4a90e2', phase: 'news' },
             { time: 9000,  caption: 'Каждый гражданин счастлив', color: '#4a90e2', phase: 'news' },
 
             // ACT 2: HIJACK (10-34s) — АЗАТ
             { time: 10000, caption: '⚠ ПЕРЕХВАТ СИГНАЛА', color: '#e94560', phase: 'hijack' },
             { time: 11500, caption: 'НЕТ! Не слушайте его!', color: '#e94560', phase: 'azat' },
-            { time: 13500, caption: 'Это ложь! МОНОЛИТ контролирует!', color: '#e94560', phase: 'azat' },
-            { time: 16000, caption: 'Моя мама... она больше не моя мама.', color: '#ffd700', phase: 'azat' },
-            { time: 18500, caption: 'Она смотрит пустыми глазами.', color: '#ffd700', phase: 'azat' },
-            { time: 21000, caption: 'Моя сестра... она доносит.', color: '#ffd700', phase: 'azat' },
-            { time: 23500, caption: 'Улыбается... и доносит.', color: '#ffd700', phase: 'azat' },
-            { time: 26000, caption: 'Они забрали нашу свободу!', color: '#ffd700', phase: 'azat' },
-            { time: 28500, caption: 'НО ВЫ МОЖЕТЕ СОПРОТИВЛЯТЬСЯ!', color: '#ffd700', phase: 'azat' },
-            { time: 31000, caption: 'АЗАТЛЫК! СВОБОДА!', color: '#ffd700', phase: 'azat' },
-            { time: 33000, caption: 'Мы ещё живы! Мы ещё боремся!', color: '#ffd700', phase: 'azat' },
+            { time: 13200, caption: 'Это ложь! МОНОЛИТ контролирует!', color: '#e94560', phase: 'azat' },
+            { time: 15000, caption: 'Моя мама... она больше не моя мама.', color: '#ffd700', phase: 'azat' },
+            { time: 17000, caption: 'Она смотрит пустыми глазами.', color: '#ffd700', phase: 'azat' },
+            { time: 19000, caption: 'Моя сестра... она доносит.', color: '#ffd700', phase: 'azat' },
+            { time: 21000, caption: 'Улыбается... и доносит.', color: '#ffd700', phase: 'azat' },
+            { time: 23000, caption: 'Они забрали нашу свободу!', color: '#ffd700', phase: 'azat' },
+            { time: 25000, caption: 'НО ВЫ МОЖЕТЕ СОПРОТИВЛЯТЬСЯ!', color: '#ffd700', phase: 'azat' },
+            { time: 27000, caption: 'АЗАТЛЫК! СВОБОДА!', color: '#ffd700', phase: 'azat' },
+            { time: 29000, caption: 'Мы ещё живы!', color: '#ffd700', phase: 'azat' },
+            { time: 31000, caption: 'Мы ещё боремся!', color: '#ffd700', phase: 'azat' },
+            { time: 33000, caption: 'СОПРОТИВЛЕНИЕ НАЧИНАЕТСЯ!', color: '#ffd700', phase: 'azat' },
 
             // ACT 3: TRACKING (34-42s) — МОНОЛИТ
             { time: 34000, caption: '⚠ ПЕРЕХВАТ ОБНАРУЖЕН', color: '#e94560', phase: 'track' },
