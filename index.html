@@ -1109,13 +1109,18 @@
             if (document.hidden) audioManager.stopAll();
         });
 
-        // BROADCAST (TEASER) — NEWS FORMAT
+        // BROADCAST (TEASER) — VIDEO WITH FRAMES
         const canvas = document.getElementById('teaserCanvas');
         const ctx = canvas.getContext('2d');
         const overlay = document.getElementById('teaserOverlay');
         const caption = document.getElementById('teaserCaption');
         const progress = document.getElementById('teaserProgress');
         const classLabel = document.getElementById('teaserClass');
+
+        // Load video frames as images
+        const frame1 = new Image(); frame1.src = 'assets/teaser_frame1_kazan.png';
+        const frame2 = new Image(); frame2.src = 'assets/teaser_frame2_hijack.png';
+        const frame3 = new Image(); frame3.src = 'assets/teaser_frame3_tracking.png';
 
         function resizeCanvas() {
             canvas.width = canvas.offsetWidth * (window.devicePixelRatio || 1);
@@ -1162,29 +1167,46 @@
         let audio1 = null, audio2 = null, audio3 = null;
 
         function drawNewsScreen(w, h, elapsed) {
-            // News broadcast style - realistic MOLOLIT news
-            ctx.fillStyle = '#000';
+            // Draw background image (video frame)
+            if (frame1.complete && frame1.naturalWidth > 0) {
+                ctx.drawImage(frame1, 0, 0, w, h);
+            } else {
+                ctx.fillStyle = '#000';
+                ctx.fillRect(0, 0, w, h);
+            }
+
+            // Dark overlay for readability
+            ctx.fillStyle = 'rgba(0,0,0,0.4)';
             ctx.fillRect(0, 0, w, h);
 
-            // Background grid
-            ctx.strokeStyle = 'rgba(74,144,226,0.08)';
+            // Background grid overlay
+            ctx.strokeStyle = 'rgba(74,144,226,0.15)';
             ctx.lineWidth = 0.5;
             for (let i = 0; i < w; i += 40) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, h); ctx.stroke(); }
             for (let i = 0; i < h; i += 40) { ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(w, i); ctx.stroke(); }
 
             // Top bar - "МОНОЛИТ NEWS"
-            ctx.fillStyle = 'rgba(74,144,226,0.15)';
-            ctx.fillRect(0, 0, w, 35);
-            ctx.fillStyle = 'rgba(74,144,226,0.9)';
-            ctx.font = 'bold 14px JetBrains Mono';
-            ctx.fillText('МОНОЛИТ NEWS', 10, 23);
+            ctx.fillStyle = 'rgba(0,0,0,0.85)';
+            ctx.fillRect(0, 0, w, 40);
+            ctx.fillStyle = 'rgba(74,144,226,0.95)';
+            ctx.font = 'bold 15px JetBrains Mono';
+            ctx.fillText('● МОНОЛИТ NEWS', 12, 26);
             
+            // LIVE indicator
+            ctx.fillStyle = 'rgba(233,69,96,0.9)';
+            ctx.beginPath();
+            ctx.arc(w - 80, 20, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 11px JetBrains Mono';
+            ctx.fillText('LIVE', w - 70, 24);
+
             // Time
             const timeStr = new Date().toLocaleTimeString('ru-RU');
-            ctx.fillStyle = 'rgba(255,255,255,0.6)';
+            ctx.fillStyle = 'rgba(255,255,255,0.7)';
             ctx.font = '11px JetBrains Mono';
             ctx.textAlign = 'right';
-            ctx.fillText(timeStr, w - 10, 23);
+            ctx.fillText(timeStr, w - 12, 26);
             ctx.textAlign = 'left';
 
             // Main content area - city stats
@@ -1258,23 +1280,32 @@
         }
 
         function drawHijackScreen(w, h, elapsed) {
-            ctx.fillStyle = '#000';
+            // Draw hijack background image
+            if (frame2.complete && frame2.naturalWidth > 0) {
+                ctx.drawImage(frame2, 0, 0, w, h);
+            } else {
+                ctx.fillStyle = '#000';
+                ctx.fillRect(0, 0, w, h);
+            }
+
+            // Heavy glitch overlay
+            ctx.fillStyle = 'rgba(0,0,0,0.3)';
             ctx.fillRect(0, 0, w, h);
 
             // Glitch bars
-            for (let i = 0; i < 8; i++) {
-                if (Math.random() < 0.4) {
+            for (let i = 0; i < 12; i++) {
+                if (Math.random() < 0.5) {
                     const gy = Math.random() * h;
-                    const gh = Math.random() * 15 + 3;
-                    ctx.fillStyle = `rgba(233,69,96,${Math.random() * 0.5})`;
+                    const gh = Math.random() * 20 + 5;
+                    ctx.fillStyle = `rgba(233,69,96,${Math.random() * 0.6})`;
                     ctx.fillRect(0, gy, w, gh);
                 }
             }
 
             // Red scan line
             const scanY = (elapsed / 8) % h;
-            ctx.strokeStyle = 'rgba(255,215,0,0.7)';
-            ctx.lineWidth = 2;
+            ctx.strokeStyle = 'rgba(255,215,0,0.8)';
+            ctx.lineWidth = 3;
             ctx.beginPath(); ctx.moveTo(0, scanY); ctx.lineTo(w, scanY); ctx.stroke();
 
             // Noise
@@ -1294,11 +1325,20 @@
         }
 
         function drawTrackingScreen(w, h, elapsed) {
-            ctx.fillStyle = '#000';
+            // Draw tracking background image
+            if (frame3.complete && frame3.naturalWidth > 0) {
+                ctx.drawImage(frame3, 0, 0, w, h);
+            } else {
+                ctx.fillStyle = '#000';
+                ctx.fillRect(0, 0, w, h);
+            }
+
+            // Dark overlay
+            ctx.fillStyle = 'rgba(0,0,0,0.3)';
             ctx.fillRect(0, 0, w, h);
 
-            // Red grid
-            ctx.strokeStyle = 'rgba(233,69,96,0.06)';
+            // Red grid overlay
+            ctx.strokeStyle = 'rgba(233,69,96,0.15)';
             ctx.lineWidth = 0.5;
             for (let i = 0; i < w; i += 25) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, h); ctx.stroke(); }
             for (let i = 0; i < h; i += 25) { ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(w, i); ctx.stroke(); }
@@ -1306,8 +1346,8 @@
             // Crosshair
             const cx = w/2 + Math.sin(elapsed/600) * 30;
             const cy = h/2 + Math.cos(elapsed/450) * 20;
-            ctx.strokeStyle = 'rgba(233,69,96,0.8)';
-            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = 'rgba(233,69,96,0.9)';
+            ctx.lineWidth = 2;
             ctx.beginPath(); ctx.moveTo(cx - 40, cy); ctx.lineTo(cx + 40, cy); ctx.stroke();
             ctx.beginPath(); ctx.moveTo(cx, cy - 40); ctx.lineTo(cx, cy + 40); ctx.stroke();
             ctx.beginPath(); ctx.arc(cx, cy, 28, 0, Math.PI * 2); ctx.stroke();
