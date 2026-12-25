@@ -3,12 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>START OF END — Киберпанк о свободе</title>
-    <meta name="description" content="Казань 2033. ИИ контролирует всё. Азат борется за семью. Первая киберпанк-игра на татарском. Релиз 2027.">
-    <meta property="og:title" content="START OF END">
-    <meta property="og:description" content="Киберпанк-триллер о свободе и человечности.">
+    <title>START OF END — Первая киберпанк-игра на татарском | Казань 2033</title>
+    <meta name="description" content="Роботы бесчувственны. Люди — монстры. Контроль тотален. Казань 2033. Азат борется за семью. Релиз Q4 2027.">
+    <meta property="og:title" content="START OF END — Киберпанк-триллер">
+    <meta property="og:description" content="Роботы бесчувственны. Люди — монстры. Контроль тотален. Свобода — иллюзия.">
     <meta property="og:type" content="website">
     <meta property="og:image" content="assets/kazan_2033_keyart.png">
+    <meta property="og:url" content="https://ogsulem.github.io/projects/">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@300;400;600;900&display=swap');
         
@@ -297,11 +298,22 @@
         .hero-subtitle {
             font-size: clamp(1rem, 2.5vw, 1.3rem);
             color: #888;
-            max-width: 600px;
-            margin: 0 auto 40px;
+            max-width: 700px;
+            margin: 0 auto 20px;
             line-height: 1.6;
             opacity: 0;
             animation: fadeUp 1s 3.1s forwards;
+        }
+
+        .hero-manifesto {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--red);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            opacity: 0;
+            animation: fadeUp 1s 3.2s forwards;
+            margin-bottom: 30px;
         }
 
         .hero-cta {
@@ -1107,7 +1119,8 @@
                 <span class="line1">START</span>
                 <span class="line2">OF END</span>
             </h1>
-            <p class="hero-subtitle">Первая киберпанк-игра на татарском языке. МОНОЛИТ контролирует всё. Один человек борется за свободу семьи.</p>
+            <p class="hero-subtitle">Первая киберпанк-игра на татарском языке. Казань 2033. МОНОЛИТ контролирует всё.</p>
+            <p class="hero-manifesto">Роботы бесчувственны. Люди — монстры. Контроль тотален.</p>
             <div class="hero-cta">
                 <a href="#newsletter" class="btn btn-primary">Получить доступ</a>
                 <a href="#story" class="btn btn-ghost">Узнать историю</a>
