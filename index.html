@@ -171,14 +171,14 @@
         .section-title { font-size: clamp(1.7rem, 5.5vw, 2.8rem); font-weight: 900; line-height: 1.1; margin-bottom: 16px; }
         .section-desc { color: rgba(255,255,255,0.45); font-size: 0.95rem; line-height: 1.7; max-width: 700px; }
 
-        /* STORY — HORIZONTAL with scroll hijack */
-        .story-section { background: var(--gray); overflow: hidden; }
-        .story-horizontal { width: 100%; overflow-x: auto; overflow-y: hidden; padding: 40px 0 50px; -webkit-overflow-scrolling: touch; touch-action: none; }
+        /* STORY — HORIZONTAL with snap scroll */
+        .story-section { background: var(--gray); }
+        .story-horizontal { width: 100%; overflow-x: auto; overflow-y: hidden; padding: 40px 0 50px; -webkit-overflow-scrolling: touch; scroll-snap-type: x mandatory; }
         .story-horizontal::-webkit-scrollbar { height: 4px; }
         .story-horizontal::-webkit-scrollbar-track { background: var(--dark); }
         .story-horizontal::-webkit-scrollbar-thumb { background: var(--monolit); border-radius: 2px; }
         .story-h-track { display: flex; gap: 20px; min-width: max-content; padding: 0 calc(50vw - 150px); }
-        .story-h-item { flex: 0 0 300px; background: var(--dark); border: 1px solid rgba(74,144,226,0.15); overflow: hidden; transition: all 0.4s cubic-bezier(0.4,0,0.2,1); transform: scale(0.85); opacity: 0.5; }
+        .story-h-item { flex: 0 0 300px; background: var(--dark); border: 1px solid rgba(74,144,226,0.15); overflow: hidden; transition: all 0.4s cubic-bezier(0.4,0,0.2,1); scroll-snap-align: center; transform: scale(0.85); opacity: 0.5; }
         .story-h-item.active { transform: scale(1.05); opacity: 1; border-color: var(--monolit); box-shadow: 0 20px 50px rgba(74,144,226,0.25); }
         .story-h-item:hover { border-color: var(--monolit); }
         .story-h-item img { width: 100%; height: 180px; object-fit: cover; filter: brightness(0.8) contrast(1.1); display: block; transition: all 0.4s; }
@@ -1009,56 +1009,29 @@
         const obs = new IntersectionObserver(entries => { entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }); }, { threshold: 0.15 });
         document.querySelectorAll('[data-scroll]').forEach(el => obs.observe(el));
 
-        // SCROLL-DRIVEN HORIZONTAL with full hijack
+        // SCROLL-DRIVEN HORIZONTAL with smart hijack
         const storySection = document.getElementById('story');
         const storyHorizontal = document.querySelector('.story-horizontal');
         
         if (storySection && storyHorizontal) {
-            // Wheel hijack — FULL prevent vertical scroll
+            // Smart wheel hijack — only when in horizontal scroll range
             storyHorizontal.addEventListener('wheel', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                
                 const maxScroll = storyHorizontal.scrollWidth - storyHorizontal.clientWidth;
+                const atStart = storyHorizontal.scrollLeft <= 0 && e.deltaY < 0;
+                const atEnd = storyHorizontal.scrollLeft >= maxScroll - 1 && e.deltaY > 0;
+                
+                if (atStart || atEnd) {
+                    // At boundary — let vertical scroll pass through
+                    return;
+                }
+                
+                // Within horizontal range — hijack to horizontal
+                e.preventDefault();
                 storyHorizontal.scrollLeft += e.deltaY;
-                
-                if (storyHorizontal.scrollLeft < 0) storyHorizontal.scrollLeft = 0;
-                if (storyHorizontal.scrollLeft > maxScroll) storyHorizontal.scrollLeft = maxScroll;
-                
                 updateActiveCard();
             }, { passive: false });
 
-            // Touch hijack for mobile
-            let touchStartX = 0;
-            let touchStartScrollLeft = 0;
-            let isTouching = false;
-            
-            storyHorizontal.addEventListener('touchstart', (e) => {
-                isTouching = true;
-                touchStartX = e.touches[0].clientX;
-                touchStartScrollLeft = storyHorizontal.scrollLeft;
-            }, { passive: true });
-            
-            storyHorizontal.addEventListener('touchmove', (e) => {
-                if (!isTouching) return;
-                e.preventDefault();
-                e.stopPropagation();
-                
-                const touchX = e.touches[0].clientX;
-                const deltaX = touchStartX - touchX;
-                const maxScroll = storyHorizontal.scrollWidth - storyHorizontal.clientWidth;
-                
-                storyHorizontal.scrollLeft = touchStartScrollLeft + deltaX;
-                
-                if (storyHorizontal.scrollLeft < 0) storyHorizontal.scrollLeft = 0;
-                if (storyHorizontal.scrollLeft > maxScroll) storyHorizontal.scrollLeft = maxScroll;
-                
-                updateActiveCard();
-            }, { passive: false });
-            
-            storyHorizontal.addEventListener('touchend', () => { isTouching = false; });
-
-            // Active card detection
+            // Active card detection on scroll
             storyHorizontal.addEventListener('scroll', () => { updateActiveCard(); }, { passive: true });
             
             function updateActiveCard() {
@@ -1087,7 +1060,7 @@
             
             // Initialize — first item is already centered by CSS padding
             window.addEventListener('load', updateActiveCard);
-            setTimeout(updateActiveCard, 200);
+            setTimeout(updateActiveCard, 300);
         }
 
         // SCROLL INDICATOR CLICK
@@ -1201,12 +1174,14 @@
         resizeCanvas();
         window.addEventListener('resize', resizeCanvas);
 
-        let playing = false, startTime = 0;
-        const DURATION = 39000; // Real audio duration: 7.2 + 23.8 + 7.8 = 38.8s
+        let playing = false;
+        const DURATION = 39000;
+        let currentAudio = null;
+        let audioOffset = 0; // Time offset for current audio segment
 
-        // Script synced to REAL audio durations
+        // Script with timing relative to each audio segment
         const script = [
-            // ACT 1: NEWS (0-7.2s) — МОНОЛИТ реклама (audio1 = 7.2s)
+            // ACT 1: NEWS (0-7.2s) — audio1
             { time: 0,     caption: 'КАЗАНЬ · НОВОСТИ · 2033', color: '#4a90e2', phase: 'news' },
             { time: 1200,  caption: 'МОНОЛИТ v5.3 обеспечивает безопасность', color: '#4a90e2', phase: 'news' },
             { time: 2500,  caption: 'Уровень оптимизации: 94.7%', color: '#4a90e2', phase: 'news' },
@@ -1214,7 +1189,7 @@
             { time: 5200,  caption: 'Экономический рост: +12%', color: '#4a90e2', phase: 'news' },
             { time: 6200,  caption: 'Каждый гражданин счастлив', color: '#4a90e2', phase: 'news' },
 
-            // ACT 2: HIJACK (7.2-31s) — АЗАТ (audio2 = 23.8s)
+            // ACT 2: HIJACK (7.2-31s) — audio2
             { time: 7200,  caption: '⚠ ПЕРЕХВАТ СИГНАЛА', color: '#e94560', phase: 'hijack' },
             { time: 8200,  caption: 'НЕТ! Не слушайте его!', color: '#e94560', phase: 'azat' },
             { time: 9500,  caption: 'Это ложь! МОНОЛИТ контролирует!', color: '#e94560', phase: 'azat' },
@@ -1227,7 +1202,7 @@
             { time: 26000, caption: 'АЗАТЛЫК! СВОБОДА!', color: '#ffd700', phase: 'azat' },
             { time: 28500, caption: 'Мы ещё живы! Мы ещё боремся!', color: '#ffd700', phase: 'azat' },
 
-            // ACT 3: TRACKING (31-39s) — МОНОЛИТ (audio3 = 7.8s)
+            // ACT 3: TRACKING (31-39s) — audio3
             { time: 31000, caption: '⚠ ПЕРЕХВАТ ОБНАРУЖЕН', color: '#e94560', phase: 'track' },
             { time: 32500, caption: 'Перехватчик: KG-2033-0847', color: '#e94560', phase: 'track' },
             { time: 34000, caption: 'Угроза: КРИТИЧЕСКИЙ', color: '#e94560', phase: 'track' },
@@ -1236,6 +1211,12 @@
             { time: 37500, caption: 'Отслеживание завершено.', color: '#e94560', phase: 'track' },
             { time: 38200, caption: 'МОНОЛИТ ЗАБОТИТСЯ.', color: '#e94560', phase: 'track' },
         ];
+
+        // Get current elapsed time from audio.currentTime (perfect sync)
+        function getElapsed() {
+            if (!currentAudio || !currentAudio.currentTime) return 0;
+            return audioOffset + (currentAudio.currentTime * 1000);
+        }
 
         let audio1 = null, audio2 = null, audio3 = null;
 
@@ -1443,8 +1424,8 @@
 
         function drawFrame(timestamp) {
             if (!playing) return;
-            // Use performance.now() directly for perfect sync
-            const elapsed = performance.now() - startTime;
+            // Sync to audio.currentTime for perfect audio-video sync
+            const elapsed = getElapsed();
             const w = canvas.offsetWidth;
             const h = canvas.offsetHeight;
 
@@ -1483,45 +1464,100 @@
             } else {
                 playing = false;
                 overlay.style.display = 'flex';
+                overlay.querySelector('.play-btn').textContent = 'СМОТРЕТЬ';
                 caption.classList.remove('visible');
                 if (audio3) audio3.pause();
+                currentAudio = null;
                 classLabel.textContent = '[ СИГНАЛ ПОТЕРЯН ]';
                 classLabel.style.color = '#555';
             }
         }
 
-        document.getElementById('teaserVideo').addEventListener('click', () => {
+        document.getElementById('teaserVideo').addEventListener('click', async () => {
             if (playing) return;
             haptic(20);
-            playing = true;
-            startTime = performance.now();
-            overlay.style.display = 'none';
-
+            
+            // Show loading state
+            overlay.querySelector('.play-btn').textContent = 'ЗАГРУЗКА...';
+            
+            // Wait for all frame images to load
+            const imagesReady = await Promise.all([
+                frame1.complete || new Promise(r => { frame1.onload = r; frame1.onerror = r; }),
+                frame2.complete || new Promise(r => { frame2.onload = r; frame2.onerror = r; }),
+                frame3.complete || new Promise(r => { frame3.onload = r; frame3.onerror = r; }),
+                frame4.complete || new Promise(r => { frame4.onload = r; frame4.onerror = r; }),
+            ]).then(() => true).catch(() => true);
+            
+            // Create audio elements
             audio1 = new Audio('assets/broadcast_v2_intro.mp3');
             audio2 = new Audio('assets/broadcast_v2_hijack.mp3');
             audio3 = new Audio('assets/broadcast_v2_track.mp3');
             audio1.volume = 0.8; audio2.volume = 0.8; audio3.volume = 0.8;
-            
-            // Preload all audio
             audio1.preload = 'auto'; audio2.preload = 'auto'; audio3.preload = 'auto';
             
-            // Start animation and audio1 immediately
-            audio1.play().catch(() => {});
+            // Wait for audio1 to be ready
+            await new Promise((resolve, reject) => {
+                audio1.addEventListener('canplay', resolve, { once: true });
+                audio1.addEventListener('error', reject, { once: true });
+                audio1.load();
+                // Timeout fallback
+                setTimeout(resolve, 3000);
+            });
+            
+            // Start playing
+            playing = true;
+            overlay.style.display = 'none';
+            currentAudio = audio1;
+            audioOffset = 0;
+            
+            try {
+                await audio1.play();
+            } catch(e) {
+                // If audio can't play, continue without it
+                currentAudio = null;
+            }
+            
             requestAnimationFrame(drawFrame);
             
-            // At 7.2s: stop audio1, start audio2
-            setTimeout(() => {
-                audio1.pause(); audio1.currentTime = 0;
-                audio2.play().catch(() => {});
-                haptic(50);
-            }, 7200);
+            // Switch audio based on timeupdate events (precise sync)
+            let switched2 = false, switched3 = false;
             
-            // At 31s: stop audio2, start audio3
-            setTimeout(() => {
-                audio2.pause(); audio2.currentTime = 0;
-                audio3.play().catch(() => {});
-                haptic(30);
-            }, 31000);
+            audio1.addEventListener('timeupdate', () => {
+                if (!switched2 && audio1.currentTime >= 7.0) {
+                    switched2 = true;
+                    audio1.pause();
+                    currentAudio = audio2;
+                    audioOffset = 7200;
+                    audio2.play().catch(() => {});
+                    haptic(50);
+                }
+            });
+            
+            audio2.addEventListener('timeupdate', () => {
+                if (!switched3 && audio2.currentTime >= 23.6) {
+                    switched3 = true;
+                    audio2.pause();
+                    currentAudio = audio3;
+                    audioOffset = 31000;
+                    audio3.play().catch(() => {});
+                    haptic(30);
+                }
+            });
+        });
+        
+        // VISIBILITY CHANGE — pause/resume everything
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                // Pause all
+                if (audio1) audio1.pause();
+                if (audio2) audio2.pause();
+                if (audio3) audio3.pause();
+            } else if (playing) {
+                // Resume current audio
+                if (currentAudio && currentAudio.paused) {
+                    currentAudio.play().catch(() => {});
+                }
+            }
         });
 
         // COUNTDOWN
