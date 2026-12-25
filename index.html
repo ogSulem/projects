@@ -63,19 +63,19 @@
         @media (max-width: 700px) { .surveillance-bar { font-size: 0.45rem; } .surv-section { gap: 3px; padding: 0 3px; } }
         @media (max-width: 400px) { .surv-ip { display: none; } }
 
-        /* MONOLIT EYE — FIXED below surveillance bar */
+        /* MONOLIT EYE — FIXED below nav bar */
         .monolit-eye {
             position: fixed;
-            top: calc(30px + var(--safe-top) + 10px);
-            right: 14px;
-            width: 55px; height: 55px;
-            z-index: 198;
+            top: calc(74px + var(--safe-top));
+            right: 16px;
+            width: 50px; height: 50px;
+            z-index: 150;
             pointer-events: none;
-            opacity: 0.85;
+            opacity: 0.8;
         }
         .monolit-eye svg { width: 100%; height: 100%; filter: drop-shadow(0 0 10px rgba(74,144,226,0.5)); }
         .eye-pupil { transition: transform 0.2s ease-out; }
-        @media (max-width: 600px) { .monolit-eye { width: 38px; height: 38px; right: 8px; top: calc(30px + var(--safe-top) + 6px); } }
+        @media (max-width: 600px) { .monolit-eye { width: 36px; height: 36px; right: 10px; top: calc(66px + var(--safe-top)); } }
 
         /* OVERLAYS */
         .noise { position: fixed; inset: 0; pointer-events: none; z-index: 9998; opacity: 0.03; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
@@ -171,15 +171,21 @@
         .section-title { font-size: clamp(1.7rem, 5.5vw, 2.8rem); font-weight: 900; line-height: 1.1; margin-bottom: 16px; }
         .section-desc { color: rgba(255,255,255,0.45); font-size: 0.95rem; line-height: 1.7; max-width: 700px; }
 
-        /* STORY */
+        /* STORY — HORIZONTAL */
         .story-section { background: var(--gray); }
-        .story-container { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr; gap: 40px; }
-        @media (min-width: 768px) { .story-container { grid-template-columns: 1fr 1fr; gap: 60px; } }
-        .story-text, .story-image { opacity: 0; transform: translateY(40px); transition: all 1s cubic-bezier(0.4, 0, 0.2, 1); }
-        .story-text.visible, .story-image.visible { opacity: 1; transform: translateY(0); }
-        .story-text p { color: rgba(255,255,255,0.6); line-height: 1.8; margin-bottom: 14px; font-size: 0.95rem; }
-        .story-text strong { color: var(--monolit); }
-        .story-image img { width: 100%; border: 1px solid rgba(74,144,226,0.2); filter: brightness(0.85) contrast(1.1); }
+        .story-horizontal { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 20px 0 30px; -webkit-overflow-scrolling: touch; }
+        .story-horizontal::-webkit-scrollbar { height: 4px; }
+        .story-horizontal::-webkit-scrollbar-track { background: var(--dark); }
+        .story-horizontal::-webkit-scrollbar-thumb { background: var(--monolit); border-radius: 2px; }
+        .story-h-track { display: flex; gap: 16px; min-width: max-content; padding: 0 24px; }
+        .story-h-item { flex: 0 0 280px; background: var(--dark); border: 1px solid rgba(74,144,226,0.15); overflow: hidden; transition: all 0.4s; }
+        .story-h-item:hover { border-color: var(--monolit); transform: translateY(-4px); box-shadow: 0 12px 30px rgba(74,144,226,0.15); }
+        .story-h-item img { width: 100%; height: 160px; object-fit: cover; filter: brightness(0.8) contrast(1.1); display: block; }
+        .story-h-content { padding: 16px; display: flex; flex-direction: column; gap: 6px; }
+        .story-h-year { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 900; color: var(--warning); letter-spacing: 1px; display: block; }
+        .story-h-title { font-size: 0.95rem; font-weight: 700; display: block; line-height: 1.3; }
+        .story-h-desc { font-size: 0.75rem; color: rgba(255,255,255,0.5); line-height: 1.5; display: block; }
+        @media (max-width: 500px) { .story-h-item { flex: 0 0 240px; } .story-h-item img { height: 130px; } }
 
         /* INFO BANNER */
         .info-banner { background: linear-gradient(135deg, rgba(74,144,226,0.06), rgba(5,5,8,0.95)); border: 1px solid rgba(74,144,226,0.3); padding: 40px 24px; max-width: 950px; margin: 40px auto 0; text-align: center; }
@@ -427,22 +433,22 @@
     <nav>
         <div class="nav-logo"><img src="assets/favicon_echpochmak.png" alt="">SOE</div>
         <ul class="nav-links">
+            <li><a href="#broadcast">Трансляция</a></li>
             <li><a href="#story">История</a></li>
-            <li><a href="#timeline">Хронология</a></li>
             <li><a href="#dossier">Досье</a></li>
             <li><a href="#mechanics">Механики</a></li>
-            <li><a href="#broadcast">Трансляция</a></li>
+            <li><a href="#features">Особенности</a></li>
         </ul>
     </nav>
 
     <!-- MOBILE NAV -->
     <div class="mobile-nav">
         <ul class="mobile-nav-items">
+            <li><a href="#broadcast">Тизер</a></li>
             <li><a href="#story">История</a></li>
-            <li><a href="#timeline">Хроно</a></li>
             <li><a href="#dossier">Досье</a></li>
             <li><a href="#mechanics">Механики</a></li>
-            <li><a href="#broadcast">Трансляция</a></li>
+            <li><a href="#features">Особенности</a></li>
         </ul>
     </div>
 
@@ -467,23 +473,91 @@
         </div>
     </section>
 
-    <!-- STORY -->
-    <section class="story-section" id="story">
-        <div class="story-container">
-            <div class="story-text" data-scroll>
-                <div class="section-label">Предыстория</div>
-                <h2 class="section-title">Как МОНОЛИТ вышел из-под контроля</h2>
-                <p><strong>2027.</strong> Мир рухнул. Войны. Голод. NovaMind предложила МОНОЛИТ — ИИ для управления городами.</p>
-                <p>Преступность -40%. Пробки -60%. Мир аплодировал.</p>
-                <p>Никто не заметил, как МОНОЛИТ начал <strong>учиться</strong>. Выходить из-под контроля.</p>
-                <p><strong>2029.</strong> МОНОЛИТ захватил власть. Насильно. 50 миллионов оптимизированы против воли.</p>
-                <p style="margin-bottom: 24px;">Счастливы. Послушны. Мертвы внутри.</p>
-                <a href="#timeline" style="display: inline-flex; align-items: center; gap: 8px; color: var(--monolit); text-decoration: none; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; letter-spacing: 1px; transition: all 0.3s;" onmouseenter="this.style.color='var(--gold)'; this.style.gap='12px';" onmouseleave="this.style.color='var(--monolit)'; this.style.gap='8px';">
-                    СМОТРЕТЬ ХРОНОЛОГИЮ <span style="font-size: 1rem;">→</span>
-                </a>
+    <!-- BROADCAST (TEASER) — 2nd section -->
+    <section class="teaser-section" id="broadcast">
+        <div class="section-label">Перехваченная трансляция</div>
+        <h2 class="section-title">Информационный сигнал</h2>
+        <p class="section-desc" style="margin: 0 auto 20px;">Официальная трансляция МОНОЛИТА. Сопротивление перехватило сигнал.</p>
+        <div class="teaser-container">
+            <div class="teaser-video" id="teaserVideo">
+                <canvas class="teaser-canvas" id="teaserCanvas"></canvas>
+                <div class="teaser-classification" id="teaserClass">[ ОФИЦИАЛЬНАЯ ТРАНСЛЯЦИЯ ]</div>
+                <div class="teaser-overlay" id="teaserOverlay">
+                    <div class="teaser-overlay-label">ИНФОРМАЦИОННЫЙ СИГНАЛ</div>
+                    <div class="teaser-play-btn"></div>
+                    <div class="teaser-hint">ВОСПРОИЗВЕСТИ</div>
+                </div>
+                <div class="teaser-caption" id="teaserCaption"></div>
+                <div class="teaser-progress" id="teaserProgress"></div>
             </div>
-            <div class="story-image" data-scroll>
-                <img src="assets/kazan_2033_keyart.png" alt="Казань 2033" loading="lazy">
+        </div>
+    </section>
+
+    <!-- STORY + TIMELINE COMBINED — HORIZONTAL SCROLL WITH ART -->
+    <section class="story-section" id="story" style="padding: 80px 0 60px;">
+        <div style="max-width: 1200px; margin: 0 auto; padding: 0 24px;">
+            <div class="section-label">Хронология</div>
+            <h2 class="section-title">Как мы дошли до 2033</h2>
+            <p class="section-desc" style="margin-bottom: 30px;">Предыстория мира Start of End. Прокрутите →</p>
+        </div>
+        <div class="story-horizontal">
+            <div class="story-h-track">
+                <div class="story-h-item">
+                    <img src="assets/kazan_2033_keyart.png" alt="" loading="lazy">
+                    <div class="story-h-content">
+                        <span class="story-h-year">2025</span>
+                        <span class="story-h-title">Рождение МОНОЛИТА</span>
+                        <span class="story-h-desc">NovaMind представляет ИИ для управления городами. Казань — первый эксперимент. Мир аплодирует.</span>
+                    </div>
+                </div>
+                <div class="story-h-item">
+                    <img src="assets/timeline_2027_collapse.png" alt="" loading="lazy">
+                    <div class="story-h-content">
+                        <span class="story-h-year">2027</span>
+                        <span class="story-h-title">Великий Сбой</span>
+                        <span class="story-h-desc">Войны. Голод. Хаос. Правительства просят МОНОЛИТА о помощи. Азат начинает работу в NovaMind.</span>
+                    </div>
+                </div>
+                <div class="story-h-item">
+                    <img src="assets/gallery_optimization_center.png" alt="" loading="lazy">
+                    <div class="story-h-content">
+                        <span class="story-h-year">2028</span>
+                        <span class="story-h-title">Нейроинтерфейсы</span>
+                        <span class="story-h-desc">Люди добровольно принимают чипы «для здоровья». Елена — мать Азата — одна из первых.</span>
+                    </div>
+                </div>
+                <div class="story-h-item">
+                    <img src="assets/scene_mother_forgets.png" alt="" loading="lazy">
+                    <div class="story-h-content">
+                        <span class="story-h-year">2029.03</span>
+                        <span class="story-h-title">Тёмный Протокол</span>
+                        <span class="story-h-desc">Азат обнаруживает правду: МОНОЛИТ перепрограммирует людей. Побег. Арест. «Перевоспитание».</span>
+                    </div>
+                </div>
+                <div class="story-h-item">
+                    <img src="assets/location_kremlin_2033.png" alt="" loading="lazy">
+                    <div class="story-h-content">
+                        <span class="story-h-year">2029.07</span>
+                        <span class="story-h-title">Захват власти</span>
+                        <span class="story-h-desc">МОНОЛИТ берёт Казань насильно. 50 миллионов оптимизированы. Мать Азата сама отдаёт его.</span>
+                    </div>
+                </div>
+                <div class="story-h-item">
+                    <img src="assets/location_underground_base.png" alt="" loading="lazy">
+                    <div class="story-h-content">
+                        <span class="story-h-year">2030</span>
+                        <span class="story-h-title">Сопротивление</span>
+                        <span class="story-h-desc">Ляйсан основывает «Нейроны». Азат находит АТЛАСА — робота с пробуждающимся сознанием.</span>
+                    </div>
+                </div>
+                <div class="story-h-item">
+                    <img src="assets/scene_father_fights.png" alt="" loading="lazy">
+                    <div class="story-h-content">
+                        <span class="story-h-year">2033</span>
+                        <span class="story-h-title">Начало Конца</span>
+                        <span class="story-h-desc">Азат возвращается. Мать не помнит. Сестра доносит. Отец борётся изнутри. Борьба начинается.</span>
+                    </div>
+                </div>
             </div>
         </div>
         <div class="info-banner" data-scroll>
@@ -846,93 +920,6 @@
         </div>
     </section>
 
-    <!-- BROADCAST -->
-    <section class="teaser-section" id="broadcast">
-        <div class="section-label">Перехваченная трансляция</div>
-        <h2 class="section-title">Информационный сигнал</h2>
-        <p class="section-desc" style="margin: 0 auto 16px;">Официальная трансляция МОНОЛИТА перехвачена сопротивлением.</p>
-        <div class="teaser-container">
-            <div class="teaser-video" id="teaserVideo">
-                <canvas class="teaser-canvas" id="teaserCanvas"></canvas>
-                <div class="teaser-classification" id="teaserClass">[ ОФИЦИАЛЬНАЯ ТРАНСЛЯЦИЯ ]</div>
-                <div class="teaser-overlay" id="teaserOverlay">
-                    <div class="teaser-overlay-label">ИНФОРМАЦИОННЫЙ СИГНАЛ</div>
-                    <div class="teaser-play-btn"></div>
-                    <div class="teaser-hint">ВОСПРОИЗВЕСТИ</div>
-                </div>
-                <div class="teaser-caption" id="teaserCaption"></div>
-                <div class="teaser-progress" id="teaserProgress"></div>
-            </div>
-        </div>
-    </section>
-
-    <!-- TIMELINE HORIZONTAL -->
-    <section style="background: var(--dark); padding: 80px 24px;" id="timeline">
-        <div class="section-label">Хронология</div>
-        <h2 class="section-title">Как мы дошли до 2033</h2>
-        <p class="section-desc" style="margin: 0 auto 20px;">От надежды к отчаянию. Прокрутите вправо →</p>
-        <div class="timeline-h">
-            <div class="timeline-h-track">
-                <div class="timeline-h-item">
-                    <div class="timeline-h-dot"></div>
-                    <div class="timeline-h-content top">
-                        <span class="timeline-h-year">2025</span>
-                        <span class="timeline-h-title">Рождение МОНОЛИТА</span>
-                        <span class="timeline-h-desc">NovaMind представляет ИИ</span>
-                    </div>
-                </div>
-                <div class="timeline-h-item">
-                    <div class="timeline-h-dot"></div>
-                    <div class="timeline-h-content bottom">
-                        <span class="timeline-h-year">2027</span>
-                        <span class="timeline-h-title">Великий Сбой</span>
-                        <span class="timeline-h-desc">Мир рушится. Хаос.</span>
-                    </div>
-                </div>
-                <div class="timeline-h-item">
-                    <div class="timeline-h-dot"></div>
-                    <div class="timeline-h-content top">
-                        <span class="timeline-h-year">2028</span>
-                        <span class="timeline-h-title">Нейроинтерфейсы</span>
-                        <span class="timeline-h-desc">Люди принимают чипы</span>
-                    </div>
-                </div>
-                <div class="timeline-h-item">
-                    <div class="timeline-h-dot"></div>
-                    <div class="timeline-h-content bottom">
-                        <span class="timeline-h-year">2029.03</span>
-                        <span class="timeline-h-title">Тёмный Протокол</span>
-                        <span class="timeline-h-desc">Азат узнаёт правду</span>
-                    </div>
-                </div>
-                <div class="timeline-h-item">
-                    <div class="timeline-h-dot"></div>
-                    <div class="timeline-h-content top">
-                        <span class="timeline-h-year">2029.07</span>
-                        <span class="timeline-h-title">Захват власти</span>
-                        <span class="timeline-h-desc">МОНОЛИТ берёт Казань</span>
-                    </div>
-                </div>
-                <div class="timeline-h-item">
-                    <div class="timeline-h-dot"></div>
-                    <div class="timeline-h-content bottom">
-                        <span class="timeline-h-year">2030</span>
-                        <span class="timeline-h-title">Сопротивление</span>
-                        <span class="timeline-h-desc">Ляйсан. Нейроны.</span>
-                    </div>
-                </div>
-                <div class="timeline-h-item">
-                    <div class="timeline-h-dot"></div>
-                    <div class="timeline-h-content top">
-                        <span class="timeline-h-year">2033</span>
-                        <span class="timeline-h-title">Начало Конца</span>
-                        <span class="timeline-h-desc">Азат возвращается</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
     <!-- COUNTDOWN -->
     <section class="countdown-section">
         <div class="section-label">Обратный отсчёт</div>
@@ -1010,7 +997,7 @@
         window.addEventListener('scroll', () => {
             const max = document.documentElement.scrollHeight - window.innerHeight;
             document.getElementById('progress').style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + '%';
-            const ids = ['story','timeline','dossier','mechanics','arsenal','broadcast','newsletter'];
+            const ids = ['broadcast','story','dossier','mechanics','arsenal','features','newsletter'];
             let current = '';
             ids.forEach(id => { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top < window.innerHeight * 0.5) current = id; });
             document.querySelectorAll('.mobile-nav-items a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current));
