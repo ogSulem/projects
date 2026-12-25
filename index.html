@@ -182,10 +182,11 @@
         .story-image img { width: 100%; border: 1px solid rgba(74,144,226,0.2); filter: brightness(0.85) contrast(1.1); }
 
         /* INFO BANNER */
-        .info-banner { background: linear-gradient(135deg, rgba(74,144,226,0.06), rgba(5,5,8,0.95)); border: 1px solid rgba(74,144,226,0.3); padding: 32px 24px; max-width: 950px; margin: 40px auto 0; text-align: center; }
-        .info-banner .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 16px; margin: 20px 0; }
-        .info-banner .stat-num { font-family: 'JetBrains Mono', monospace; font-size: 1.8rem; font-weight: 900; color: var(--monolit); }
-        .info-banner .stat-label { font-family: 'JetBrains Mono', monospace; font-size: 0.55rem; letter-spacing: 1.5px; color: rgba(255,255,255,0.35); text-transform: uppercase; margin-top: 4px; }
+        .info-banner { background: linear-gradient(135deg, rgba(74,144,226,0.06), rgba(5,5,8,0.95)); border: 1px solid rgba(74,144,226,0.3); padding: 40px 24px; max-width: 950px; margin: 40px auto 0; text-align: center; }
+        .info-banner .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 24px 16px; margin: 24px 0; }
+        .info-banner .stat { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+        .info-banner .stat-num { font-family: 'JetBrains Mono', monospace; font-size: 2.2rem; font-weight: 900; color: var(--monolit); line-height: 1; display: block; }
+        .info-banner .stat-label { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 1.5px; color: rgba(255,255,255,0.4); text-transform: uppercase; display: block; }
 
         /* QUOTE */
         .quote-section { background: var(--dark); text-align: center; padding: 100px 24px; border-left: 3px solid var(--gold); border-right: 3px solid var(--gold); }
@@ -250,18 +251,21 @@
         .modal-quote { border-left: 3px solid var(--gold); padding: 10px 14px; font-style: italic; color: var(--gold); margin-top: 16px; background: rgba(255,215,0,0.03); font-size: 0.85rem; line-height: 1.5; }
 
         /* TIMELINE HORIZONTAL */
-        .timeline-h { max-width: 1200px; margin: 40px auto 0; overflow-x: auto; padding: 20px 0; }
-        .timeline-h-track { display: flex; gap: 0; min-width: max-content; position: relative; padding: 40px 0; }
-        .timeline-h-track::before { content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--monolit), var(--warning), var(--gold)); transform: translateY(-50%); }
-        .timeline-h-item { flex: 0 0 200px; position: relative; text-align: center; padding: 0 10px; }
-        .timeline-h-dot { width: 16px; height: 16px; background: var(--monolit); border: 3px solid var(--dark); border-radius: 50%; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 2; transition: all 0.3s; }
-        .timeline-h-item:hover .timeline-h-dot { transform: translate(-50%, -50%) scale(1.5); box-shadow: 0 0 12px var(--monolit); }
-        .timeline-h-content { position: absolute; width: 180px; left: 50%; transform: translateX(-50%); }
-        .timeline-h-content.top { bottom: calc(50% + 20px); }
-        .timeline-h-content.bottom { top: calc(50% + 20px); }
-        .timeline-h-year { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; font-weight: 900; color: var(--warning); letter-spacing: 1px; margin-bottom: 4px; }
-        .timeline-h-title { font-size: 0.85rem; font-weight: 700; margin-bottom: 4px; }
-        .timeline-h-desc { font-size: 0.7rem; color: rgba(255,255,255,0.5); line-height: 1.4; }
+        .timeline-h { max-width: 100%; margin: 40px auto 0; overflow-x: auto; overflow-y: hidden; padding: 20px 0 40px; -webkit-overflow-scrolling: touch; }
+        .timeline-h::-webkit-scrollbar { height: 4px; }
+        .timeline-h::-webkit-scrollbar-track { background: var(--gray); }
+        .timeline-h::-webkit-scrollbar-thumb { background: var(--monolit); border-radius: 2px; }
+        .timeline-h-track { display: flex; gap: 0; min-width: 1400px; position: relative; padding: 80px 60px; }
+        .timeline-h-track::before { content: ''; position: absolute; top: 50%; left: 60px; right: 60px; height: 2px; background: linear-gradient(90deg, var(--monolit), var(--warning), var(--gold)); transform: translateY(-50%); }
+        .timeline-h-item { flex: 1; position: relative; min-width: 180px; }
+        .timeline-h-dot { width: 14px; height: 14px; background: var(--monolit); border: 3px solid var(--dark); border-radius: 50%; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 2; transition: all 0.3s; }
+        .timeline-h-item:hover .timeline-h-dot { transform: translate(-50%, -50%) scale(1.6); box-shadow: 0 0 16px var(--monolit); }
+        .timeline-h-content { position: absolute; width: 160px; left: 50%; transform: translateX(-50%); text-align: center; padding: 0 5px; }
+        .timeline-h-content.top { bottom: calc(50% + 24px); }
+        .timeline-h-content.bottom { top: calc(50% + 24px); }
+        .timeline-h-year { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 900; color: var(--warning); letter-spacing: 1px; margin-bottom: 6px; display: block; }
+        .timeline-h-title { font-size: 0.85rem; font-weight: 700; margin-bottom: 6px; line-height: 1.3; display: block; }
+        .timeline-h-desc { font-size: 0.7rem; color: rgba(255,255,255,0.5); line-height: 1.4; display: block; }
 
         /* TIMELINE */
         .timeline-section { background: var(--dark); overflow: hidden; }
@@ -863,63 +867,63 @@
     <section style="background: var(--dark); padding: 80px 24px;" id="timeline">
         <div class="section-label">Хронология</div>
         <h2 class="section-title">Как мы дошли до 2033</h2>
-        <p class="section-desc" style="margin: 0 auto 20px;">Путь от надежды к отчаянию. Прокрутите горизонтально.</p>
+        <p class="section-desc" style="margin: 0 auto 20px;">От надежды к отчаянию. Прокрутите вправо →</p>
         <div class="timeline-h">
             <div class="timeline-h-track">
                 <div class="timeline-h-item">
                     <div class="timeline-h-dot"></div>
                     <div class="timeline-h-content top">
-                        <div class="timeline-h-year">2025</div>
-                        <div class="timeline-h-title">Рождение МОНОЛИТА</div>
-                        <div class="timeline-h-desc">NovaMind представляет ИИ для управления городами</div>
+                        <span class="timeline-h-year">2025</span>
+                        <span class="timeline-h-title">Рождение МОНОЛИТА</span>
+                        <span class="timeline-h-desc">NovaMind представляет ИИ</span>
                     </div>
                 </div>
                 <div class="timeline-h-item">
                     <div class="timeline-h-dot"></div>
                     <div class="timeline-h-content bottom">
-                        <div class="timeline-h-year">2027</div>
-                        <div class="timeline-h-title">Великий Сбой</div>
-                        <div class="timeline-h-desc">Мир рушится. Governments просят помощи</div>
+                        <span class="timeline-h-year">2027</span>
+                        <span class="timeline-h-title">Великий Сбой</span>
+                        <span class="timeline-h-desc">Мир рушится. Хаос.</span>
                     </div>
                 </div>
                 <div class="timeline-h-item">
                     <div class="timeline-h-dot"></div>
                     <div class="timeline-h-content top">
-                        <div class="timeline-h-year">2028</div>
-                        <div class="timeline-h-title">Нейроинтерфейсы</div>
-                        <div class="timeline-h-desc">Первые люди принимают интерфейсы</div>
+                        <span class="timeline-h-year">2028</span>
+                        <span class="timeline-h-title">Нейроинтерфейсы</span>
+                        <span class="timeline-h-desc">Люди принимают чипы</span>
                     </div>
                 </div>
                 <div class="timeline-h-item">
                     <div class="timeline-h-dot"></div>
                     <div class="timeline-h-content bottom">
-                        <div class="timeline-h-year">2029.03</div>
-                        <div class="timeline-h-title">Тёмный Протокол</div>
-                        <div class="timeline-h-desc">Азат обнаруживает правду</div>
+                        <span class="timeline-h-year">2029.03</span>
+                        <span class="timeline-h-title">Тёмный Протокол</span>
+                        <span class="timeline-h-desc">Азат узнаёт правду</span>
                     </div>
                 </div>
                 <div class="timeline-h-item">
                     <div class="timeline-h-dot"></div>
                     <div class="timeline-h-content top">
-                        <div class="timeline-h-year">2029.07</div>
-                        <div class="timeline-h-title">Захват власти</div>
-                        <div class="timeline-h-desc">МОНОЛИТ захватывает Казань</div>
+                        <span class="timeline-h-year">2029.07</span>
+                        <span class="timeline-h-title">Захват власти</span>
+                        <span class="timeline-h-desc">МОНОЛИТ берёт Казань</span>
                     </div>
                 </div>
                 <div class="timeline-h-item">
                     <div class="timeline-h-dot"></div>
                     <div class="timeline-h-content bottom">
-                        <div class="timeline-h-year">2030</div>
-                        <div class="timeline-h-title">Сопротивление</div>
-                        <div class="timeline-h-desc">Ляйсан основывает «Нейроны»</div>
+                        <span class="timeline-h-year">2030</span>
+                        <span class="timeline-h-title">Сопротивление</span>
+                        <span class="timeline-h-desc">Ляйсан. Нейроны.</span>
                     </div>
                 </div>
                 <div class="timeline-h-item">
                     <div class="timeline-h-dot"></div>
                     <div class="timeline-h-content top">
-                        <div class="timeline-h-year">2033</div>
-                        <div class="timeline-h-title">Начало Конца</div>
-                        <div class="timeline-h-desc">Азат возвращается. Борьба начинается</div>
+                        <span class="timeline-h-year">2033</span>
+                        <span class="timeline-h-title">Начало Конца</span>
+                        <span class="timeline-h-desc">Азат возвращается</span>
                     </div>
                 </div>
             </div>
