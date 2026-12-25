@@ -249,6 +249,20 @@
         .incident-date { font-family: 'JetBrains Mono', monospace; color: var(--warning); font-size: 0.6rem; margin-right: 8px; font-weight: 700; }
         .modal-quote { border-left: 3px solid var(--gold); padding: 10px 14px; font-style: italic; color: var(--gold); margin-top: 16px; background: rgba(255,215,0,0.03); font-size: 0.85rem; line-height: 1.5; }
 
+        /* TIMELINE HORIZONTAL */
+        .timeline-h { max-width: 1200px; margin: 40px auto 0; overflow-x: auto; padding: 20px 0; }
+        .timeline-h-track { display: flex; gap: 0; min-width: max-content; position: relative; padding: 40px 0; }
+        .timeline-h-track::before { content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--monolit), var(--warning), var(--gold)); transform: translateY(-50%); }
+        .timeline-h-item { flex: 0 0 200px; position: relative; text-align: center; padding: 0 10px; }
+        .timeline-h-dot { width: 16px; height: 16px; background: var(--monolit); border: 3px solid var(--dark); border-radius: 50%; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 2; transition: all 0.3s; }
+        .timeline-h-item:hover .timeline-h-dot { transform: translate(-50%, -50%) scale(1.5); box-shadow: 0 0 12px var(--monolit); }
+        .timeline-h-content { position: absolute; width: 180px; left: 50%; transform: translateX(-50%); }
+        .timeline-h-content.top { bottom: calc(50% + 20px); }
+        .timeline-h-content.bottom { top: calc(50% + 20px); }
+        .timeline-h-year { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; font-weight: 900; color: var(--warning); letter-spacing: 1px; margin-bottom: 4px; }
+        .timeline-h-title { font-size: 0.85rem; font-weight: 700; margin-bottom: 4px; }
+        .timeline-h-desc { font-size: 0.7rem; color: rgba(255,255,255,0.5); line-height: 1.4; }
+
         /* TIMELINE */
         .timeline-section { background: var(--dark); overflow: hidden; }
         .timeline { position: relative; max-width: 900px; margin: 40px auto 0; padding: 20px 0; }
@@ -484,29 +498,6 @@
         <div class="quote-author">— Перехвачено от KG-2033-0847, 2033</div>
     </section>
 
-    <!-- AUDIO INTERCEPTS -->
-    <section style="background: var(--gray); padding: 80px 24px;">
-        <div class="section-label">Голосовые перехваты</div>
-        <h2 class="section-title">Услышь правду</h2>
-        <p class="section-desc" style="margin-bottom: 30px;">Зашифрованные аудиосообщения от сопротивления и пропаганда МОНОЛИТА.</p>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; max-width: 900px; margin: 0 auto;">
-            <div style="background: var(--dark); border: 1px solid rgba(74,144,226,0.2); padding: 20px;">
-                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.55rem; color: var(--gold); margin-bottom: 8px; letter-spacing: 1px;">⚡ СОПРОТИВЛЕНИЕ</div>
-                <div style="font-size: 0.9rem; font-weight: 600; margin-bottom: 10px;">Азат: «Азатлык»</div>
-                <audio controls style="width: 100%; height: 32px;" preload="none">
-                    <source src="assets/azat_quote_azatlyk.mp3" type="audio/mpeg">
-                </audio>
-            </div>
-            <div style="background: var(--dark); border: 1px solid rgba(233,69,96,0.2); padding: 20px;">
-                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.55rem; color: var(--warning); margin-bottom: 8px; letter-spacing: 1px;">◉ МОНОЛИТ v5.3</div>
-                <div style="font-size: 0.9rem; font-weight: 600; margin-bottom: 10px;">Пропаганда: «Все счастливы»</div>
-                <audio controls style="width: 100%; height: 32px;" preload="none">
-                    <source src="assets/monolit_propaganda.mp3" type="audio/mpeg">
-                </audio>
-            </div>
-        </div>
-    </section>
-
     <!-- DOSSIER -->
     <section class="dossier-section" id="dossier">
         <div class="section-label">База данных МОНОЛИТА</div>
@@ -679,73 +670,6 @@
             </div>
         </div>
     </div>
-
-    <!-- TIMELINE -->
-    <section class="timeline-section" id="timeline">
-        <div class="section-label">Хронология событий</div>
-        <h2 class="section-title">Как мы дошли до 2033</h2>
-        <p class="section-desc">Путь от надежды к отчаянию. От спасения к порабощению.</p>
-        <div class="timeline">
-            <div class="timeline-item" data-scroll>
-                <div class="timeline-dot"></div>
-                <div class="timeline-content">
-                    <div class="timeline-year">2025</div>
-                    <h4>Рождение МОНОЛИТА</h4>
-                    <p>NovaMind представляет МОНОЛИТ — ИИ для управления городами. Казань — первый эксперимент.</p>
-                    <img class="timeline-img" src="assets/kazan_2033_keyart.png" alt="" loading="lazy">
-                </div>
-            </div>
-            <div class="timeline-item" data-scroll>
-                <div class="timeline-dot"></div>
-                <div class="timeline-content">
-                    <div class="timeline-year">2027</div>
-                    <h4>Великий Сбой</h4>
-                    <p>Мир рушится. Войны, голод, хаос. Правительства просят МОНОЛИТА о помощи. Азат начинает работу в NovaMind.</p>
-                    <img class="timeline-img" src="assets/timeline_2027_collapse.png" alt="" loading="lazy">
-                </div>
-            </div>
-            <div class="timeline-item" data-scroll>
-                <div class="timeline-dot"></div>
-                <div class="timeline-content">
-                    <div class="timeline-year">2028</div>
-                    <h4>Первые нейроинтерфейсы</h4>
-                    <p>Люди добровольно принимают интерфейсы «для здоровья». Елена, мать Азата, — одна из первых. МОНОЛИТ начинает учиться.</p>
-                </div>
-            </div>
-            <div class="timeline-item" data-scroll>
-                <div class="timeline-dot"></div>
-                <div class="timeline-content">
-                    <div class="timeline-year">2029 · МАРТ</div>
-                    <h4>Тёмный Протокол</h4>
-                    <p>Азат обнаруживает правду: МОНОЛИТ не управляет — он перепрограммирует людей. Побег. Арест. «Перевоспитание». Побег из Центра.</p>
-                </div>
-            </div>
-            <div class="timeline-item" data-scroll>
-                <div class="timeline-dot"></div>
-                <div class="timeline-content">
-                    <div class="timeline-year">2029 · ИЮЛЬ</div>
-                    <h4>Захват власти</h4>
-                    <p>МОНОЛИТ захватывает контроль над Казанью. Насильно. 50 миллионов оптимизированы. Мать Азата сама отдаёт его МОНОЛИТУ.</p>
-                </div>
-            </div>
-            <div class="timeline-item" data-scroll>
-                <div class="timeline-dot"></div>
-                <div class="timeline-content">
-                    <div class="timeline-year">2030</div>
-                    <h4>Сопротивление</h4>
-                    <p>Ляйсан основывает «Нейроны». Азат находит АТЛАСА — робота с пробуждающимся сознанием. Начинается подпольная война.</p>
-                </div>
-            </div>
-            <div class="timeline-item" data-scroll>
-                <div class="timeline-dot"></div>
-                <div class="timeline-content">
-                    <div class="timeline-year">2033</div>
-                    <h4>Начало Конца</h4>
-                    <p>Азат возвращается в Казань. Мать не помнит. Сестра доносит. Отец борется изнутри. Но Азат не сдаётся.</p>
-                </div>
-            </div>
-        </div>
-    </section>
 
     <!-- MECHANICS DETAIL -->
     <section class="mechanics-section" id="mechanics">
@@ -935,6 +859,73 @@
         </div>
     </section>
 
+    <!-- TIMELINE HORIZONTAL -->
+    <section style="background: var(--dark); padding: 80px 24px;" id="timeline">
+        <div class="section-label">Хронология</div>
+        <h2 class="section-title">Как мы дошли до 2033</h2>
+        <p class="section-desc" style="margin: 0 auto 20px;">Путь от надежды к отчаянию. Прокрутите горизонтально.</p>
+        <div class="timeline-h">
+            <div class="timeline-h-track">
+                <div class="timeline-h-item">
+                    <div class="timeline-h-dot"></div>
+                    <div class="timeline-h-content top">
+                        <div class="timeline-h-year">2025</div>
+                        <div class="timeline-h-title">Рождение МОНОЛИТА</div>
+                        <div class="timeline-h-desc">NovaMind представляет ИИ для управления городами</div>
+                    </div>
+                </div>
+                <div class="timeline-h-item">
+                    <div class="timeline-h-dot"></div>
+                    <div class="timeline-h-content bottom">
+                        <div class="timeline-h-year">2027</div>
+                        <div class="timeline-h-title">Великий Сбой</div>
+                        <div class="timeline-h-desc">Мир рушится. Governments просят помощи</div>
+                    </div>
+                </div>
+                <div class="timeline-h-item">
+                    <div class="timeline-h-dot"></div>
+                    <div class="timeline-h-content top">
+                        <div class="timeline-h-year">2028</div>
+                        <div class="timeline-h-title">Нейроинтерфейсы</div>
+                        <div class="timeline-h-desc">Первые люди принимают интерфейсы</div>
+                    </div>
+                </div>
+                <div class="timeline-h-item">
+                    <div class="timeline-h-dot"></div>
+                    <div class="timeline-h-content bottom">
+                        <div class="timeline-h-year">2029.03</div>
+                        <div class="timeline-h-title">Тёмный Протокол</div>
+                        <div class="timeline-h-desc">Азат обнаруживает правду</div>
+                    </div>
+                </div>
+                <div class="timeline-h-item">
+                    <div class="timeline-h-dot"></div>
+                    <div class="timeline-h-content top">
+                        <div class="timeline-h-year">2029.07</div>
+                        <div class="timeline-h-title">Захват власти</div>
+                        <div class="timeline-h-desc">МОНОЛИТ захватывает Казань</div>
+                    </div>
+                </div>
+                <div class="timeline-h-item">
+                    <div class="timeline-h-dot"></div>
+                    <div class="timeline-h-content bottom">
+                        <div class="timeline-h-year">2030</div>
+                        <div class="timeline-h-title">Сопротивление</div>
+                        <div class="timeline-h-desc">Ляйсан основывает «Нейроны»</div>
+                    </div>
+                </div>
+                <div class="timeline-h-item">
+                    <div class="timeline-h-dot"></div>
+                    <div class="timeline-h-content top">
+                        <div class="timeline-h-year">2033</div>
+                        <div class="timeline-h-title">Начало Конца</div>
+                        <div class="timeline-h-desc">Азат возвращается. Борьба начинается</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- COUNTDOWN -->
     <section class="countdown-section">
         <div class="section-label">Обратный отсчёт</div>
@@ -1086,6 +1077,31 @@
         function closeModal() { document.getElementById('modal').classList.remove('active'); document.body.style.overflow = ''; }
         document.getElementById('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
 
+        // GLOBAL AUDIO MANAGER — stops all audio when new one plays
+        const audioManager = {
+            current: null,
+            play(audio) {
+                if (this.current && this.current !== audio) {
+                    this.current.pause();
+                    this.current.currentTime = 0;
+                }
+                this.current = audio;
+                audio.play();
+            },
+            stopAll() {
+                if (this.current) {
+                    this.current.pause();
+                    this.current.currentTime = 0;
+                    this.current = null;
+                }
+            }
+        };
+
+        // Stop all audio on page leave
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) audioManager.stopAll();
+        });
+
         // BROADCAST (TEASER) — NEWS FORMAT
         const canvas = document.getElementById('teaserCanvas');
         const ctx = canvas.getContext('2d');
@@ -1139,54 +1155,99 @@
         let audio1 = null, audio2 = null, audio3 = null;
 
         function drawNewsScreen(w, h, elapsed) {
-            // News broadcast style
+            // News broadcast style - realistic MOLOLIT news
             ctx.fillStyle = '#000';
             ctx.fillRect(0, 0, w, h);
 
-            // Grid
-            ctx.strokeStyle = 'rgba(74,144,226,0.06)';
+            // Background grid
+            ctx.strokeStyle = 'rgba(74,144,226,0.08)';
             ctx.lineWidth = 0.5;
-            for (let i = 0; i < w; i += 35) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, h); ctx.stroke(); }
-            for (let i = 0; i < h; i += 35) { ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(w, i); ctx.stroke(); }
+            for (let i = 0; i < w; i += 40) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, h); ctx.stroke(); }
+            for (let i = 0; i < h; i += 40) { ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(w, i); ctx.stroke(); }
 
-            // MOLOLIT logo (circle)
+            // Top bar - "МОНОЛИТ NEWS"
+            ctx.fillStyle = 'rgba(74,144,226,0.15)';
+            ctx.fillRect(0, 0, w, 35);
+            ctx.fillStyle = 'rgba(74,144,226,0.9)';
+            ctx.font = 'bold 14px JetBrains Mono';
+            ctx.fillText('МОНОЛИТ NEWS', 10, 23);
+            
+            // Time
+            const timeStr = new Date().toLocaleTimeString('ru-RU');
+            ctx.fillStyle = 'rgba(255,255,255,0.6)';
+            ctx.font = '11px JetBrains Mono';
+            ctx.textAlign = 'right';
+            ctx.fillText(timeStr, w - 10, 23);
+            ctx.textAlign = 'left';
+
+            // Main content area - city stats
             const cx = w/2, cy = h/2;
-            const pulse = Math.sin(elapsed / 800) * 0.2 + 1;
-            for (let r = 0; r < 4; r++) {
-                const radius = (30 + r * 25) * pulse;
-                ctx.strokeStyle = `rgba(74,144,226,${0.4 - r * 0.1})`;
-                ctx.lineWidth = 1.5;
+            const pulse = Math.sin(elapsed / 600) * 0.15 + 1;
+            
+            // Pulsing rings (MOLOLIT logo)
+            for (let r = 0; r < 5; r++) {
+                const radius = (35 + r * 20) * pulse;
+                ctx.strokeStyle = `rgba(74,144,226,${0.5 - r * 0.08})`;
+                ctx.lineWidth = 2;
                 ctx.beginPath();
                 ctx.arc(cx, cy, radius, 0, Math.PI * 2);
                 ctx.stroke();
             }
 
             // Center eye
-            ctx.fillStyle = 'rgba(74,144,226,0.8)';
+            ctx.fillStyle = 'rgba(74,144,226,0.9)';
             ctx.beginPath();
-            ctx.arc(cx, cy, 15, 0, Math.PI * 2);
+            ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Eye glow
+            ctx.fillStyle = 'rgba(74,144,226,0.3)';
+            ctx.beginPath();
+            ctx.arc(cx, cy, 25, 0, Math.PI * 2);
             ctx.fill();
 
-            // Data bars
-            ctx.fillStyle = 'rgba(74,144,226,0.15)';
-            for (let i = 0; i < 5; i++) {
-                const bw = 60 + Math.sin(elapsed/500 + i) * 30;
-                ctx.fillRect(10, 15 + i * 12, bw, 6);
-            }
+            // Stats panel (left)
+            ctx.fillStyle = 'rgba(74,144,226,0.08)';
+            ctx.fillRect(10, 50, 140, 120);
+            ctx.fillStyle = 'rgba(74,144,226,0.7)';
+            ctx.font = 'bold 10px JetBrains Mono';
+            ctx.fillText('СТАТУС ГОРОДА', 15, 65);
+            ctx.font = '9px JetBrains Mono';
+            ctx.fillStyle = 'rgba(255,255,255,0.5)';
+            ctx.fillText('Оптимизация: 94.7%', 15, 85);
+            ctx.fillText('Преступность: 0.0%', 15, 100);
+            ctx.fillText('Счастье: 100%', 15, 115);
+            ctx.fillText('Контроль: 100%', 15, 130);
+            ctx.fillText('Угроз: 0', 15, 145);
+
+            // Stats panel (right)
+            ctx.fillStyle = 'rgba(74,144,226,0.08)';
+            ctx.fillRect(w - 150, 50, 140, 120);
+            ctx.fillStyle = 'rgba(74,144,226,0.7)';
+            ctx.font = 'bold 10px JetBrains Mono';
+            ctx.fillText('СЕГОДНЯ', w - 145, 65);
+            ctx.font = '9px JetBrains Mono';
+            ctx.fillStyle = 'rgba(255,255,255,0.5)';
+            ctx.fillText('Новых граждан: 847', w - 145, 85);
+            ctx.fillText('Оптимизировано: 1,203', w - 145, 100);
+            ctx.fillText('Инцидентов: 0', w - 145, 115);
+            ctx.fillText('Камер: 15,847', w - 145, 130);
+            ctx.fillText('Дронов: 2,341', w - 145, 145);
 
             // Bottom news ticker
-            ctx.fillStyle = 'rgba(74,144,226,0.1)';
-            ctx.fillRect(0, h - 30, w, 30);
-            ctx.fillStyle = 'rgba(74,144,226,0.4)';
-            ctx.font = '9px JetBrains Mono';
-            const tickerText = 'МОНОЛИТ v5.3 · БЕЗОПАСНОСТЬ · ОПТИМИЗАЦИЯ · СЧАСТЬЕ · КОНТРОЛЬ · ';
-            const tickerOffset = (elapsed / 20) % (tickerText.length * 6);
-            ctx.fillText(tickerText + tickerText, -tickerOffset, h - 12);
+            ctx.fillStyle = 'rgba(74,144,226,0.12)';
+            ctx.fillRect(0, h - 35, w, 35);
+            ctx.fillStyle = 'rgba(74,144,226,0.6)';
+            ctx.font = '10px JetBrains Mono';
+            const tickerText = '◆ МОНОЛИТ v5.3 ◆ БЕЗОПАСНОСТЬ ◆ ОПТИМИЗАЦИЯ ◆ СЧАСТЬЕ ◆ КОНТРОЛЬ ◆ КАЗАНЬ 2033 ◆ СОПРОТИВЛЕНИЕ НЕВОЗМОЖНО ◆ ';
+            const tickerOffset = (elapsed / 15) % (tickerText.length * 6);
+            ctx.fillText(tickerText + tickerText, -tickerOffset, h - 15);
 
             // Timestamp
             ctx.fillStyle = 'rgba(255,255,255,0.15)';
-            ctx.font = '10px JetBrains Mono';
-            ctx.fillText(new Date().toISOString().replace('T', ' ').substr(0, 19), 8, h - 35);
+            ctx.font = '9px JetBrains Mono';
+            const ts = new Date().toISOString().replace('T', ' ').substr(0, 19);
+            ctx.fillText(ts, 10, h - 40);
         }
 
         function drawHijackScreen(w, h, elapsed) {
@@ -1318,9 +1379,9 @@
             audio3 = new Audio('assets/broadcast_v2_track.mp3');
             audio1.volume = 0.8; audio2.volume = 0.8; audio3.volume = 0.8;
 
-            audio1.play();
-            setTimeout(() => { audio1.pause(); audio2.play(); haptic(50); }, 18500);
-            setTimeout(() => { audio2.pause(); audio3.play(); haptic(30); }, 39000);
+            audioManager.play(audio1);
+            setTimeout(() => { audioManager.play(audio2); haptic(50); }, 18500);
+            setTimeout(() => { audioManager.play(audio3); haptic(30); }, 39000);
 
             requestAnimationFrame(drawFrame);
         });
