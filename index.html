@@ -805,6 +805,39 @@
         </div>
     </section>
 
+    <!-- KEY SCENES -->
+    <section style="background: var(--gray); padding: 100px 24px;" id="scenes">
+        <div class="section-label">Ключевые моменты</div>
+        <h2 class="section-title">Сцены, которые изменят тебя</h2>
+        <p class="section-desc" style="margin-bottom: 40px;">Эти моменты останутся с тобой надолго. После них уже ничто не будет прежним.</p>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; max-width: 1200px; margin: 0 auto;">
+            <div style="position: relative; overflow: hidden; border: 1px solid rgba(74,144,226,0.15); transition: all 0.5s; cursor: pointer;" onmouseenter="this.querySelector('img').style.transform='scale(1.08)'; this.style.borderColor='var(--warning)';" onmouseleave="this.querySelector('img').style.transform='scale(1)'; this.style.borderColor='rgba(74,144,226,0.15)';">
+                <img src="assets/scene_mother_forgets.png" alt="" loading="lazy" style="width: 100%; height: 200px; object-fit: cover; filter: brightness(0.75) contrast(1.1); transition: transform 0.5s;">
+                <div style="position: absolute; bottom: 0; left: 0; right: 0; padding: 16px; background: linear-gradient(transparent, rgba(0,0,0,0.95));">
+                    <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.5rem; color: var(--warning); letter-spacing: 1px; margin-bottom: 4px;">АКТ 1 · ГЛАВА 3</div>
+                    <div style="font-size: 1.05rem; font-weight: 700; margin-bottom: 4px;">Мать не помнит</div>
+                    <div style="font-size: 0.75rem; color: rgba(255,255,255,0.5); line-height: 1.4;">«Извините, у меня нет сына. Я счастлива.» Но — слеза на секунду.</div>
+                </div>
+            </div>
+            <div style="position: relative; overflow: hidden; border: 1px solid rgba(74,144,226,0.15); transition: all 0.5s; cursor: pointer;" onmouseenter="this.querySelector('img').style.transform='scale(1.08)'; this.style.borderColor='var(--gold)';" onmouseleave="this.querySelector('img').style.transform='scale(1)'; this.style.borderColor='rgba(74,144,226,0.15)';">
+                <img src="assets/scene_father_fights.png" alt="" loading="lazy" style="width: 100%; height: 200px; object-fit: cover; filter: brightness(0.75) contrast(1.1); transition: transform 0.5s;">
+                <div style="position: absolute; bottom: 0; left: 0; right: 0; padding: 16px; background: linear-gradient(transparent, rgba(0,0,0,0.95));">
+                    <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.5rem; color: var(--gold); letter-spacing: 1px; margin-bottom: 4px;">АКТ 2 · ГЛАВА 7</div>
+                    <div style="font-size: 1.05rem; font-weight: 700; margin-bottom: 4px;">Отец борется</div>
+                    <div style="font-size: 0.75rem; color: rgba(255,255,255,0.5); line-height: 1.4;">Шепотом на татарском: «Я борюсь изнутри.» И снова робот. Но рука дрожит.</div>
+                </div>
+            </div>
+            <div style="position: relative; overflow: hidden; border: 1px solid rgba(74,144,226,0.15); transition: all 0.5s; cursor: pointer;" onmouseenter="this.querySelector('img').style.transform='scale(1.08)'; this.style.borderColor='var(--monolit)';" onmouseleave="this.querySelector('img').style.transform='scale(1)'; this.style.borderColor='rgba(74,144,226,0.15)';">
+                <img src="assets/scene_atlas_sacrifice.png" alt="" loading="lazy" style="width: 100%; height: 200px; object-fit: cover; filter: brightness(0.75) contrast(1.1); transition: transform 0.5s;">
+                <div style="position: absolute; bottom: 0; left: 0; right: 0; padding: 16px; background: linear-gradient(transparent, rgba(0,0,0,0.95));">
+                    <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.5rem; color: var(--monolit); letter-spacing: 1px; margin-bottom: 4px;">АКТ 3 · ГЛАВА 12</div>
+                    <div style="font-size: 1.05rem; font-weight: 700; margin-bottom: 4px;">Жертва АТЛАСА</div>
+                    <div style="font-size: 0.75rem; color: rgba(255,255,255,0.5); line-height: 1.4;">«Мин аңладым... нәрсә ул мәхәббәт?» — Я понял... что такое любовь.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- ENDINGS -->
     <section style="background: var(--dark); padding: 100px 24px; border-top: 1px solid rgba(255,215,0,0.1); border-bottom: 1px solid rgba(255,215,0,0.1);">
         <div class="section-label" style="color: var(--gold);">Четыре судьбы</div>
@@ -1304,6 +1337,26 @@
         setInterval(updateCD, 1000); updateCD();
 
         function handleSubscribe(e) { e.preventDefault(); haptic(20); alert('[ СВЯЗЬ УСТАНОВЛЕНА ]'); e.target.reset(); }
+
+        // SECRET KEYBOARD EASTER EGG — type "AZAT" to reveal
+        let easterEggBuffer = '';
+        document.addEventListener('keypress', e => {
+            easterEggBuffer += e.key.toUpperCase();
+            if (easterEggBuffer.length > 10) easterEggBuffer = easterEggBuffer.slice(-10);
+            if (easterEggBuffer.includes('AZAT')) {
+                easterEggBuffer = '';
+                const overlay = document.createElement('div');
+                overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.95);z-index:99999;display:flex;align-items:center;justify-content:center;flex-direction:column;animation:fadeIn 0.5s;';
+                overlay.innerHTML = `
+                    <div style="font-family:'JetBrains Mono',monospace;font-size:0.6rem;color:#ffd700;letter-spacing:2px;margin-bottom:16px;">⚡ СЕКРЕТНЫЙ ПЕРЕХВАТ</div>
+                    <div style="font-size:1.3rem;font-weight:700;text-align:center;max-width:500px;padding:0 20px;line-height:1.5;">«МОНОЛИТ можно остановить. Нейро-дестабилизатор — не единственное оружие. Правда — вот оружие. Расскажи всем. Азатлык.»</div>
+                    <div style="font-family:'JetBrains Mono',monospace;font-size:0.55rem;color:#e94560;margin-top:20px;letter-spacing:1px;">— Азат Галиев, зашифрованное сообщение, 2033</div>
+                    <div style="font-family:'JetBrains Mono',monospace;font-size:0.5rem;color:#444;margin-top:30px;letter-spacing:1px;cursor:pointer;" onclick="this.parentElement.remove()">[ ЗАКРЫТЬ ]</div>
+                `;
+                document.body.appendChild(overlay);
+                haptic(50);
+            }
+        });
 
         console.log('%c⚠ МОНОЛИТ v5.3.1', 'color: #4a90e2; font-size: 20px; font-weight: bold;');
         console.log('%cВас наблюдают.', 'color: #e94560; font-size: 12px;');
