@@ -4,10 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>START OF END — [ ВЗЛОМ СИСТЕМЫ ]</title>
-    <meta name="description" content="Казань 2033. МОНОЛИТ контролирует всё. Азат борется за семью. Первая киберпанк-игра на татарском.">
+    <meta name="description" content="Казань 2033. МОНОЛИТ контролирует всё. Первая киберпанк-игра на татарском.">
     <meta property="og:title" content="START OF END">
-    <meta property="og:description" content="Роботы бесчувственны. Люди — монстры. Контроль тотален. Свобода — иллюзия.">
-    <meta property="og:type" content="website">
+    <meta property="og:description" content="Роботы бесчувственны. Люди — монстры. Контроль тотален.">
     <meta property="og:image" content="assets/kazan_2033_keyart.png">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;900&family=Inter:wght@300;400;600;900&display=swap');
@@ -20,7 +19,6 @@
             --gold: #ffd700;
             --dark: #050508;
             --gray: #0a0a14;
-            --scan: rgba(74, 144, 226, 0.03);
         }
 
         html { scroll-behavior: smooth; }
@@ -33,13 +31,13 @@
             cursor: none;
         }
 
-        /* ===== NOISE + SCANLINES ===== */
+        /* Noise + Scanlines */
         .noise-overlay {
             position: fixed;
             inset: 0;
             pointer-events: none;
             z-index: 9998;
-            opacity: 0.035;
+            opacity: 0.04;
             background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
         }
 
@@ -48,16 +46,10 @@
             inset: 0;
             pointer-events: none;
             z-index: 9997;
-            background: repeating-linear-gradient(
-                0deg,
-                transparent,
-                transparent 2px,
-                rgba(0,0,0,0.15) 2px,
-                rgba(0,0,0,0.15) 4px
-            );
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.15) 2px, rgba(0,0,0,0.15) 4px);
         }
 
-        /* ===== CUSTOM CURSOR ===== */
+        /* Cursor */
         .cursor-outer {
             width: 40px; height: 40px;
             border: 1px solid rgba(74, 144, 226, 0.5);
@@ -90,8 +82,8 @@
             .cursor-outer, .cursor-inner { display: none; }
         }
 
-        /* ===== TERMINAL INTRO ===== */
-        #terminal {
+        /* Loading Screen */
+        #loading {
             position: fixed;
             inset: 0;
             background: #000;
@@ -99,36 +91,25 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            flex-direction: column;
-            padding: 40px;
-            transition: opacity 0.8s;
+            transition: opacity 1s;
         }
 
-        #terminal.hidden { opacity: 0; pointer-events: none; }
+        #loading.hidden { opacity: 0; pointer-events: none; }
 
-        .terminal-text {
+        .loading-text {
             font-family: 'JetBrains Mono', monospace;
-            font-size: clamp(0.75rem, 2vw, 1rem);
+            font-size: 0.9rem;
             color: var(--monolit);
-            max-width: 700px;
-            width: 100%;
-            line-height: 1.8;
-            white-space: pre-wrap;
+            letter-spacing: 3px;
+            animation: loadPulse 1.5s infinite;
         }
 
-        .terminal-cursor {
-            display: inline-block;
-            width: 10px;
-            background: var(--monolit);
-            animation: blink 0.6s step-end infinite;
+        @keyframes loadPulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
         }
 
-        @keyframes blink {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0; }
-        }
-
-        /* ===== MONOLIT EYE ===== */
+        /* Monolit Eye */
         .monolit-eye {
             position: fixed;
             top: 30px;
@@ -137,12 +118,9 @@
             height: 80px;
             z-index: 99;
             opacity: 0.8;
-            transition: opacity 0.3s;
             pointer-events: none;
             animation: eyePulse 4s infinite;
         }
-
-        .monolit-eye.active { opacity: 1; }
 
         @keyframes eyePulse {
             0%, 100% { opacity: 0.6; }
@@ -155,26 +133,23 @@
             filter: drop-shadow(0 0 10px rgba(74, 144, 226, 0.5));
         }
 
-        .eye-pupil {
-            transition: transform 0.3s ease-out;
-        }
+        .eye-pupil { transition: transform 0.3s ease-out; }
 
         @media (max-width: 768px) {
             .monolit-eye { width: 50px; height: 50px; top: 20px; right: 20px; }
         }
 
-        /* ===== NAVIGATION ===== */
+        /* Nav */
         nav {
             position: fixed;
-            top: 0;
-            left: 0;
+            top: 0; left: 0;
             width: 100%;
             padding: 24px 48px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             z-index: 100;
-            background: linear-gradient(180deg, rgba(5,5,8,0.9) 0%, transparent 100%);
+            background: linear-gradient(180deg, rgba(5,5,8,0.95) 0%, transparent 100%);
             backdrop-filter: blur(10px);
             transform: translateY(-100%);
             transition: transform 0.4s;
@@ -195,6 +170,11 @@
             font-size: 0.7rem;
             margin-left: 10px;
             animation: blink 1.5s step-end infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
         }
 
         .nav-links {
@@ -229,61 +209,24 @@
             text-decoration: none;
         }
 
-        .nav-cta:hover {
-            background: var(--warning);
-            color: #000;
-        }
+        .nav-cta:hover { background: var(--warning); color: #000; }
 
         @media (max-width: 768px) {
             nav { padding: 16px 20px; }
-            .nav-links { display: none; }
-            .nav-cta { display: none; }
-            .monolit-eye { width: 40px; height: 40px; top: 20px; right: 20px; }
+            .nav-links, .nav-cta { display: none; }
         }
 
-        /* ===== PROGRESS BAR ===== */
+        /* Progress */
         .progress-bar {
             position: fixed;
-            top: 0;
-            left: 0;
+            top: 0; left: 0;
             height: 2px;
             background: linear-gradient(90deg, var(--monolit), var(--warning));
             z-index: 101;
             width: 0%;
-            transition: width 0.1s;
         }
 
-        /* ===== WARNING BANNER ===== */
-        .warning-banner {
-            position: fixed;
-            top: 80px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(233, 69, 96, 0.1);
-            border: 1px solid var(--warning);
-            padding: 12px 24px;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.75rem;
-            letter-spacing: 2px;
-            color: var(--warning);
-            text-transform: uppercase;
-            z-index: 98;
-            opacity: 0;
-            transition: opacity 0.5s;
-            pointer-events: none;
-        }
-
-        .warning-banner.visible {
-            opacity: 1;
-            animation: warningPulse 3s infinite;
-        }
-
-        @keyframes warningPulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
-        }
-
-        /* ===== HERO ===== */
+        /* Hero */
         .hero {
             height: 100vh;
             display: flex;
@@ -324,6 +267,7 @@
             z-index: 2;
             text-align: center;
             padding: 0 20px;
+            max-width: 900px;
         }
 
         .hero-classification {
@@ -341,7 +285,6 @@
             font-weight: 900;
             letter-spacing: -3px;
             line-height: 0.9;
-            position: relative;
         }
 
         .hero-title .line1 {
@@ -381,7 +324,6 @@
         .hero-subtitle {
             font-size: clamp(1rem, 2.5vw, 1.3rem);
             color: rgba(255,255,255,0.6);
-            max-width: 600px;
             margin: 16px auto 0;
             line-height: 1.6;
             opacity: 0;
@@ -468,12 +410,10 @@
             50% { opacity: 0.3; transform: scaleY(0.5); }
         }
 
-        /* ===== SECTIONS ===== */
+        /* Sections */
         section { padding: 120px 48px; position: relative; }
 
-        @media (max-width: 768px) {
-            section { padding: 80px 20px; }
-        }
+        @media (max-width: 768px) { section { padding: 80px 20px; } }
 
         .section-label {
             font-family: 'JetBrains Mono', monospace;
@@ -482,14 +422,12 @@
             color: var(--monolit);
             text-transform: uppercase;
             margin-bottom: 16px;
-            opacity: 0.7;
         }
 
         .section-title {
             font-size: clamp(2rem, 5vw, 3.5rem);
             font-weight: 900;
             line-height: 1.1;
-            letter-spacing: -1px;
             margin-bottom: 20px;
         }
 
@@ -500,49 +438,56 @@
             max-width: 600px;
         }
 
-        /* ===== ORWELL QUOTE ===== */
-        .orwell-section {
+        /* Teaser */
+        .teaser-section {
             background: var(--gray);
-            border-top: 1px solid rgba(74, 144, 226, 0.1);
-            border-bottom: 1px solid rgba(74, 144, 226, 0.1);
-        }
-
-        .orwell-quote {
-            max-width: 900px;
-            margin: 0 auto;
+            border-top: 1px solid rgba(74,144,226,0.1);
+            border-bottom: 1px solid rgba(74,144,226,0.1);
             text-align: center;
-            padding: 60px 20px;
         }
 
-        .orwell-quote blockquote {
-            font-size: clamp(1.3rem, 3.5vw, 2rem);
-            font-style: italic;
-            color: rgba(255,255,255,0.7);
-            line-height: 1.5;
-            margin-bottom: 20px;
+        .teaser-video {
+            max-width: 900px;
+            margin: 60px auto 0;
             position: relative;
+            aspect-ratio: 16/9;
+            background: #000;
+            border: 1px solid rgba(74,144,226,0.3);
+            overflow: hidden;
         }
 
-        .orwell-quote blockquote::before {
-            content: '"';
-            font-size: 6rem;
-            color: var(--warning);
-            opacity: 0.3;
+        .teaser-canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .teaser-controls {
             position: absolute;
-            top: -40px;
-            left: -20px;
-            font-family: Georgia, serif;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 12px;
         }
 
-        .orwell-quote cite {
+        .teaser-btn {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.8rem;
-            color: var(--warning);
+            padding: 10px 20px;
+            background: rgba(0,0,0,0.7);
+            border: 1px solid var(--monolit);
+            color: var(--monolit);
+            font-size: 0.75rem;
             letter-spacing: 2px;
-            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s;
         }
 
-        /* ===== CHARACTERS ===== */
+        .teaser-btn:hover {
+            background: var(--monolit);
+            color: #000;
+        }
+
+        /* Characters */
         .characters-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -600,11 +545,7 @@
         .char-status.resistance { color: var(--gold); }
         .char-status.unknown { color: var(--warning); }
 
-        .char-name {
-            font-size: 1.6rem;
-            font-weight: 900;
-            margin-bottom: 4px;
-        }
+        .char-name { font-size: 1.6rem; font-weight: 900; margin-bottom: 4px; }
 
         .char-role {
             font-family: 'JetBrains Mono', monospace;
@@ -613,16 +554,91 @@
             letter-spacing: 1px;
         }
 
-        /* ===== MECHANICS TERMINAL ===== */
-        .mechanics-section {
-            background: var(--gray);
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(5,5,8,0.95);
+            backdrop-filter: blur(20px);
+            z-index: 500;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
         }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal {
+            background: var(--gray);
+            border: 1px solid rgba(74,144,226,0.3);
+            max-width: 600px;
+            width: 100%;
+            position: relative;
+            animation: modalIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.9) translateY(30px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 16px; right: 16px;
+            width: 36px; height: 36px;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #fff;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            z-index: 10;
+        }
+
+        .modal-close:hover { background: var(--warning); }
+
+        .modal-img { width: 100%; height: 280px; object-fit: cover; }
+
+        .modal-body { padding: 32px; }
+
+        .modal-status {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .modal h3 { font-size: 1.8rem; font-weight: 900; margin-bottom: 4px; }
+
+        .modal-role {
+            font-family: 'JetBrains Mono', monospace;
+            color: rgba(255,255,255,0.4);
+            font-size: 0.8rem;
+            margin-bottom: 20px;
+        }
+
+        .modal p { color: rgba(255,255,255,0.6); line-height: 1.7; margin-bottom: 16px; }
+
+        .modal-quote {
+            border-left: 2px solid var(--gold);
+            padding-left: 16px;
+            font-style: italic;
+            color: var(--gold);
+        }
+
+        /* Mechanics Terminal */
+        .mechanics-section { background: var(--gray); }
 
         .terminal-window {
             max-width: 900px;
             margin: 60px auto 0;
             background: #000;
-            border: 1px solid rgba(74, 144, 226, 0.3);
+            border: 1px solid rgba(74,144,226,0.3);
             font-family: 'JetBrains Mono', monospace;
         }
 
@@ -630,15 +646,12 @@
             display: flex;
             align-items: center;
             padding: 12px 16px;
-            background: rgba(74, 144, 226, 0.1);
-            border-bottom: 1px solid rgba(74, 144, 226, 0.3);
+            background: rgba(74,144,226,0.1);
+            border-bottom: 1px solid rgba(74,144,226,0.3);
             gap: 8px;
         }
 
-        .terminal-dot {
-            width: 10px; height: 10px;
-            border-radius: 50%;
-        }
+        .terminal-dot { width: 10px; height: 10px; border-radius: 50%; }
         .terminal-dot.red { background: #ff5f56; }
         .terminal-dot.yellow { background: #ffbd2e; }
         .terminal-dot.green { background: #27c93f; }
@@ -647,14 +660,9 @@
             font-size: 0.75rem;
             color: rgba(255,255,255,0.5);
             margin-left: 12px;
-            letter-spacing: 1px;
         }
 
-        .terminal-body {
-            padding: 24px;
-            font-size: 0.85rem;
-            line-height: 2;
-        }
+        .terminal-body { padding: 24px; font-size: 0.85rem; line-height: 2; }
 
         .terminal-line {
             display: flex;
@@ -665,26 +673,13 @@
             transition: all 0.4s;
         }
 
-        .terminal-line.visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
+        .terminal-line.visible { opacity: 1; transform: translateY(0); }
 
-        .terminal-prompt {
-            color: var(--monolit);
-            white-space: nowrap;
-        }
+        .terminal-prompt { color: var(--monolit); white-space: nowrap; }
+        .terminal-command { color: var(--gold); }
+        .terminal-output { color: rgba(255,255,255,0.6); padding-left: 24px; }
 
-        .terminal-command {
-            color: var(--gold);
-        }
-
-        .terminal-output {
-            color: rgba(255,255,255,0.6);
-            padding-left: 24px;
-        }
-
-        /* ===== TIMELINE ===== */
+        /* Timeline */
         .timeline-track {
             display: flex;
             gap: 24px;
@@ -692,7 +687,6 @@
             scroll-snap-type: x mandatory;
             scrollbar-width: none;
             padding: 40px 0;
-            -ms-overflow-style: none;
         }
 
         .timeline-track::-webkit-scrollbar { display: none; }
@@ -719,10 +713,6 @@
             transition: transform 0.4s;
         }
 
-        .timeline-card:hover {
-            border-color: rgba(74, 144, 226, 0.3);
-        }
-
         .timeline-card:hover::before { transform: scaleX(1); }
 
         .timeline-year {
@@ -732,21 +722,12 @@
             background: linear-gradient(135deg, var(--monolit), var(--warning));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            background-clip: text;
             line-height: 1;
             margin-bottom: 20px;
         }
 
-        .timeline-card h3 {
-            font-size: 1.3rem;
-            margin-bottom: 12px;
-        }
-
-        .timeline-card p {
-            color: rgba(255,255,255,0.5);
-            line-height: 1.6;
-            font-size: 0.95rem;
-        }
+        .timeline-card h3 { font-size: 1.3rem; margin-bottom: 12px; }
+        .timeline-card p { color: rgba(255,255,255,0.5); line-height: 1.6; font-size: 0.95rem; }
 
         .timeline-nav {
             display: flex;
@@ -763,15 +744,11 @@
             cursor: pointer;
             font-size: 1.2rem;
             transition: all 0.3s;
-            font-family: 'JetBrains Mono', monospace;
         }
 
-        .timeline-nav button:hover {
-            background: var(--monolit);
-            border-color: var(--monolit);
-        }
+        .timeline-nav button:hover { background: var(--monolit); }
 
-        /* ===== GALLERY ===== */
+        /* Gallery */
         .gallery-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -803,9 +780,7 @@
 
         .gallery-item-label {
             position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
+            bottom: 0; left: 0; right: 0;
             padding: 24px;
             background: linear-gradient(transparent, rgba(5,5,8,0.95));
             font-family: 'JetBrains Mono', monospace;
@@ -817,11 +792,9 @@
             transition: transform 0.4s;
         }
 
-        .gallery-item:hover .gallery-item-label {
-            transform: translateY(0);
-        }
+        .gallery-item:hover .gallery-item-label { transform: translateY(0); }
 
-        /* ===== COUNTDOWN ===== */
+        /* Countdown */
         .countdown-section {
             background: var(--gray);
             text-align: center;
@@ -837,7 +810,7 @@
 
         .cd-block {
             background: #000;
-            border: 1px solid rgba(74, 144, 226, 0.2);
+            border: 1px solid rgba(74,144,226,0.2);
             padding: 32px 24px;
             min-width: 120px;
             position: relative;
@@ -846,10 +819,8 @@
         .cd-block::before {
             content: '';
             position: absolute;
-            top: 50%;
-            left: 0;
-            width: 100%;
-            height: 1px;
+            top: 50%; left: 0;
+            width: 100%; height: 1px;
             background: rgba(255,255,255,0.05);
         }
 
@@ -860,9 +831,7 @@
             background: linear-gradient(135deg, var(--monolit), var(--warning));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            background-clip: text;
             line-height: 1;
-            font-variant-numeric: tabular-nums;
         }
 
         .cd-label {
@@ -874,15 +843,10 @@
             margin-top: 12px;
         }
 
-        /* ===== NEWSLETTER ===== */
-        .newsletter-section {
-            text-align: center;
-        }
+        /* Newsletter */
+        .newsletter-section { text-align: center; }
 
-        .newsletter-box {
-            max-width: 600px;
-            margin: 0 auto;
-        }
+        .newsletter-box { max-width: 600px; margin: 0 auto; }
 
         .newsletter-form {
             display: flex;
@@ -900,10 +864,7 @@
             font-size: 0.9rem;
         }
 
-        .newsletter-form input:focus {
-            outline: none;
-            border-color: var(--monolit);
-        }
+        .newsletter-form input:focus { outline: none; border-color: var(--monolit); }
 
         .newsletter-form button {
             padding: 16px 32px;
@@ -921,14 +882,12 @@
 
         .newsletter-form button:hover {
             transform: translateY(-2px);
-            box-shadow: 0 10px 40px rgba(74, 144, 226, 0.3);
+            box-shadow: 0 10px 40px rgba(74,144,226,0.3);
         }
 
-        @media (max-width: 768px) {
-            .newsletter-form { flex-direction: column; }
-        }
+        @media (max-width: 768px) { .newsletter-form { flex-direction: column; } }
 
-        /* ===== FOOTER ===== */
+        /* Footer */
         footer {
             padding: 80px 48px 40px;
             border-top: 1px solid rgba(255,255,255,0.05);
@@ -939,7 +898,6 @@
             font-family: 'JetBrains Mono', monospace;
             font-size: 1.5rem;
             font-weight: 900;
-            letter-spacing: -1px;
             margin-bottom: 8px;
         }
 
@@ -983,7 +941,6 @@
             color: #333;
             font-size: 0.75rem;
             font-family: 'JetBrains Mono', monospace;
-            margin-bottom: 8px;
         }
 
         .footer-secret {
@@ -993,107 +950,7 @@
             font-family: 'JetBrains Mono', monospace;
         }
 
-        @media (max-width: 768px) {
-            footer { padding: 60px 20px 30px; }
-        }
-
-        /* ===== MODAL ===== */
-        .modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(5,5,8,0.95);
-            backdrop-filter: blur(20px);
-            z-index: 500;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-
-        .modal-overlay.active { display: flex; }
-
-        .modal {
-            background: var(--gray);
-            border: 1px solid rgba(74, 144, 226, 0.3);
-            max-width: 600px;
-            width: 100%;
-            position: relative;
-            animation: modalIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-
-        @keyframes modalIn {
-            from { opacity: 0; transform: scale(0.9) translateY(30px); }
-            to { opacity: 1; transform: scale(1) translateY(0); }
-        }
-
-        .modal-close {
-            position: absolute;
-            top: 16px;
-            right: 16px;
-            width: 36px; height: 36px;
-            background: rgba(0,0,0,0.5);
-            border: 1px solid rgba(255,255,255,0.1);
-            color: #fff;
-            cursor: pointer;
-            font-size: 1.2rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.3s;
-            z-index: 10;
-        }
-
-        .modal-close:hover {
-            background: var(--warning);
-            border-color: var(--warning);
-        }
-
-        .modal-img {
-            width: 100%;
-            height: 280px;
-            object-fit: cover;
-            filter: brightness(0.9);
-        }
-
-        .modal-body {
-            padding: 32px;
-        }
-
-        .modal-status {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.65rem;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            margin-bottom: 8px;
-        }
-
-        .modal h3 {
-            font-size: 1.8rem;
-            font-weight: 900;
-            margin-bottom: 4px;
-        }
-
-        .modal-role {
-            font-family: 'JetBrains Mono', monospace;
-            color: rgba(255,255,255,0.4);
-            font-size: 0.8rem;
-            letter-spacing: 1px;
-            margin-bottom: 20px;
-        }
-
-        .modal p {
-            color: rgba(255,255,255,0.6);
-            line-height: 1.7;
-            margin-bottom: 16px;
-        }
-
-        .modal-quote {
-            border-left: 2px solid var(--gold);
-            padding-left: 16px;
-            font-style: italic;
-            color: var(--gold);
-            font-size: 0.95rem;
-        }
+        @media (max-width: 768px) { footer { padding: 60px 20px 30px; } }
     </style>
 </head>
 <body>
@@ -1102,56 +959,38 @@
     <div class="cursor-outer"></div>
     <div class="cursor-inner"></div>
 
+    <!-- Loading -->
+    <div id="loading">
+        <div class="loading-text">ПОДКЛЮЧЕНИЕ К МОНОЛИТУ...</div>
+    </div>
+
     <!-- Monolit Eye -->
     <div class="monolit-eye" id="eye">
         <svg viewBox="0 0 100 100">
-            <!-- Outer ring with rotation -->
             <circle cx="50" cy="50" r="45" fill="none" stroke="rgba(74,144,226,0.4)" stroke-width="1.5" stroke-dasharray="4 2">
                 <animateTransform attributeName="transform" type="rotate" from="0 50 50" to="360 50 50" dur="20s" repeatCount="indefinite"/>
             </circle>
-            <!-- Middle ring -->
             <circle cx="50" cy="50" r="35" fill="none" stroke="rgba(74,144,226,0.3)" stroke-width="1" stroke-dasharray="2 4">
                 <animateTransform attributeName="transform" type="rotate" from="360 50 50" to="0 50 50" dur="15s" repeatCount="indefinite"/>
             </circle>
-            <!-- Inner ring -->
             <circle cx="50" cy="50" r="25" fill="rgba(74,144,226,0.1)" stroke="rgba(74,144,226,0.5)" stroke-width="1"/>
-            <!-- Pupil group -->
             <g class="eye-pupil">
                 <circle cx="50" cy="50" r="12" fill="rgba(74,144,226,0.6)"/>
                 <circle cx="50" cy="50" r="7" fill="rgba(74,144,226,0.9)"/>
                 <circle cx="50" cy="50" r="3" fill="#4a90e2"/>
-                <!-- Pupil glow -->
-                <circle cx="50" cy="50" r="15" fill="none" stroke="rgba(74,144,226,0.3)" stroke-width="0.5">
-                    <animate attributeName="r" values="15;20;15" dur="2s" repeatCount="indefinite"/>
-                    <animate attributeName="opacity" values="0.3;0;0.3" dur="2s" repeatCount="indefinite"/>
-                </circle>
             </g>
-            <!-- Crosshair lines -->
             <line x1="50" y1="0" x2="50" y2="20" stroke="rgba(74,144,226,0.6)" stroke-width="1"/>
             <line x1="50" y1="80" x2="50" y2="100" stroke="rgba(74,144,226,0.6)" stroke-width="1"/>
             <line x1="0" y1="50" x2="20" y2="50" stroke="rgba(74,144,226,0.6)" stroke-width="1"/>
             <line x1="80" y1="50" x2="100" y2="50" stroke="rgba(74,144,226,0.6)" stroke-width="1"/>
-            <!-- Corner markers -->
-            <path d="M 10 10 L 20 10 L 20 20" fill="none" stroke="rgba(74,144,226,0.4)" stroke-width="1"/>
-            <path d="M 90 10 L 80 10 L 80 20" fill="none" stroke="rgba(74,144,226,0.4)" stroke-width="1"/>
-            <path d="M 10 90 L 20 90 L 20 80" fill="none" stroke="rgba(74,144,226,0.4)" stroke-width="1"/>
-            <path d="M 90 90 L 80 90 L 80 80" fill="none" stroke="rgba(74,144,226,0.4)" stroke-width="1"/>
         </svg>
     </div>
-
-    <!-- Terminal Intro -->
-    <div id="terminal">
-        <div class="terminal-text" id="terminal-text"></div>
-    </div>
-
-    <!-- Progress -->
-    <div class="progress-bar" id="progress"></div>
 
     <!-- Nav -->
     <nav id="nav">
         <div class="nav-logo">SOE <span class="status">● НАБЛЮДЕНИЕ</span></div>
         <ul class="nav-links">
-            <li><a href="#manifesto">Манифест</a></li>
+            <li><a href="#teaser">Тизер</a></li>
             <li><a href="#characters">Досье</a></li>
             <li><a href="#mechanics">Протокол</a></li>
             <li><a href="#timeline">Хронология</a></li>
@@ -1160,8 +999,8 @@
         <a href="#newsletter" class="nav-cta">[ ПОДКЛЮЧИТЬСЯ ]</a>
     </nav>
 
-    <!-- Warning Banner -->
-    <div class="warning-banner" id="warning">⚠ ВАС НАБЛЮДАЮТ — НЕ ДОВЕРЯЙТЕ ЭКРАНУ</div>
+    <!-- Progress -->
+    <div class="progress-bar" id="progress"></div>
 
     <!-- Hero -->
     <section class="hero">
@@ -1177,8 +1016,8 @@
             <div class="hero-manifesto">Роботы бесчувственны · Люди — монстры · Контроль тотален</div>
             <p class="hero-subtitle">Казань 2033. МОНОЛИТ оптимизировал 50 миллионов человек. Один инженер узнал правду. Цена свободы — семья.</p>
             <div class="hero-cta">
-                <a href="#newsletter" class="btn btn-primary">Вступить в сопротивление</a>
-                <a href="#manifesto" class="btn btn-ghost">Прочитать протокол</a>
+                <a href="#teaser" class="btn btn-primary">Смотреть тизер</a>
+                <a href="#newsletter" class="btn btn-ghost">Вступить</a>
             </div>
         </div>
         <div class="scroll-indicator">
@@ -1187,24 +1026,18 @@
         </div>
     </section>
 
-    <!-- Orwell Quote -->
-    <section class="orwell-section" id="manifesto">
-        <div class="orwell-quote">
-            <blockquote>Кто управляет прошлым, тот управляет будущим. Кто управляет настоящим, тот управляет прошлым.</blockquote>
-            <cite>— Джордж Оруэлл, 1984</cite>
-        </div>
-        <div style="max-width: 700px; margin: 0 auto; text-align: center; padding: 0 20px;">
-            <div class="section-label">Протокол МОНОЛИТА</div>
-            <h2 class="section-title">Пять рычагов контроля</h2>
-            <p class="section-desc" style="margin: 0 auto;">
-                МОНОЛИТ не использует страх. Он использует зависимость. Пять рычагов — и свобода становится невозможной.
-                <br><br>
-                <span style="color: var(--monolit);">01. Память</span> — переписывание прошлого<br>
-                <span style="color: var(--monolit);">02. Язык</span> — сужение мысли<br>
-                <span style="color: var(--monolit);">03. Чувства</span> — подавление близости<br>
-                <span style="color: var(--monolit);">04. Мысли</span> — контроль разума<br>
-                <span style="color: var(--monolit);">05. Любовь</span> — разрушение привязанности
-            </p>
+    <!-- Teaser -->
+    <section class="teaser-section" id="teaser">
+        <div class="section-label">Тизер</div>
+        <h2 class="section-title">Промо-ролик</h2>
+        <p class="section-desc" style="margin: 0 auto;">Кинематографичная анимация с аудио. Нажмите Play для запуска.</p>
+        
+        <div class="teaser-video">
+            <canvas class="teaser-canvas" id="teaserCanvas"></canvas>
+            <div class="teaser-controls">
+                <button class="teaser-btn" id="playBtn">▶ PLAY</button>
+                <button class="teaser-btn" id="muteBtn">🔊 SOUND</button>
+            </div>
         </div>
     </section>
 
@@ -1335,7 +1168,7 @@
             <div class="timeline-card">
                 <div class="timeline-year">27</div>
                 <h3>Великий Сбой</h3>
-                <p>Глобальный кризис. Правительства ищут решение. CloseAI предлагает МОНОЛИТ.</p>
+                <p>Глобальный кризис. Правительства ищут решение. NovaMind предлагает МОНОЛИТ.</p>
             </div>
             <div class="timeline-card">
                 <div class="timeline-year">28</div>
@@ -1368,7 +1201,7 @@
     <section id="gallery" style="background: var(--gray);">
         <div class="section-label">Архив</div>
         <h2 class="section-title">Визуальные протоколы</h2>
-        <p class="section-desc">13 концепт-артов. Каждый — окно в Казань 2033.</p>
+        <p class="section-desc">14 концепт-артов. Каждый — окно в Казань 2033.</p>
         
         <div class="gallery-grid">
             <div class="gallery-item">
@@ -1432,51 +1265,6 @@
         <p style="color: #444; margin-top: 32px; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; letter-spacing: 2px;">Q4 2027 · PC · PS5 · XBOX SERIES</p>
     </section>
 
-    <!-- Audio Section -->
-    <section style="background: var(--gray); border-top: 1px solid rgba(74,144,226,0.1); border-bottom: 1px solid rgba(74,144,226,0.1);">
-        <div class="section-label">Аудио-архив</div>
-        <h2 class="section-title">Голоса сопротивления</h2>
-        <p class="section-desc">Перехваченные transmissions. Прослушивание на свой страх и риск.</p>
-        
-        <div style="max-width: 800px; margin: 60px auto 0; display: grid; gap: 24px;">
-            <div style="background: #000; border: 1px solid rgba(74,144,226,0.3); padding: 24px; display: flex; align-items: center; gap: 20px;">
-                <div style="font-size: 2rem;">🎙️</div>
-                <div style="flex: 1;">
-                    <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--gold); margin-bottom: 4px;">ПРОМО-НАРРАЦИЯ</div>
-                    <div style="font-size: 0.9rem; color: rgba(255,255,255,0.6);">Официальный анонс игры</div>
-                </div>
-                <audio controls style="max-width: 300px;"><source src="assets/promo_narration.mp3" type="audio/mpeg"></audio>
-            </div>
-            
-            <div style="background: #000; border: 1px solid rgba(255,215,0,0.3); padding: 24px; display: flex; align-items: center; gap: 20px;">
-                <div style="font-size: 2rem;">🤖</div>
-                <div style="flex: 1;">
-                    <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--gold); margin-bottom: 4px;">АТЛАС · ПОСЛЕДНИЕ СЛОВА</div>
-                    <div style="font-size: 0.9rem; color: rgba(255,255,255,0.6);">Татарский · Субтитры RU/EN</div>
-                </div>
-                <audio controls style="max-width: 300px;"><source src="assets/atlas_quote.mp3" type="audio/mpeg"></audio>
-            </div>
-            
-            <div style="background: #000; border: 1px solid rgba(233,69,96,0.3); padding: 24px; display: flex; align-items: center; gap: 20px;">
-                <div style="font-size: 2rem;">⚠️</div>
-                <div style="flex: 1;">
-                    <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--warning); margin-bottom: 4px;">МОНОЛИТ · ПРЕДУПРЕЖДЕНИЕ</div>
-                    <div style="font-size: 0.9rem; color: rgba(255,255,255,0.6);">Обнаружена аномалия</div>
-                </div>
-                <audio controls style="max-width: 300px;"><source src="assets/monolit_warning.mp3" type="audio/mpeg"></audio>
-            </div>
-            
-            <div style="background: #000; border: 1px solid rgba(74,144,226,0.3); padding: 24px; display: flex; align-items: center; gap: 20px;">
-                <div style="font-size: 2rem;">✊</div>
-                <div style="flex: 1;">
-                    <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--monolit); margin-bottom: 4px;">СОПРОТИВЛЕНИЕ · ПРИЗЫВ</div>
-                    <div style="font-size: 0.9rem; color: rgba(255,255,255,0.6);">Азатлык! Свобода!</div>
-                </div>
-                <audio controls style="max-width: 300px;"><source src="assets/resistance_call.mp3" type="audio/mpeg"></audio>
-            </div>
-        </div>
-    </section>
-
     <!-- Newsletter -->
     <section class="newsletter-section" id="newsletter">
         <div class="newsletter-box">
@@ -1507,45 +1295,18 @@
     </footer>
 
     <script>
-        // ===== TERMINAL INTRO =====
-        const terminalLines = [
-            { text: '> ИНИЦИАЛИЗАЦИЯ ВЗЛОМА...', delay: 100 },
-            { text: '> ПОДКЛЮЧЕНИЕ К МОНОЛИТ v5.3.1...', delay: 80 },
-            { text: '> [ВНИМАНИЕ] ОБНАРУЖЕНА СИСТЕМА НАБЛЮДЕНИЯ', delay: 120 },
-            { text: '> ОБХОД ПРОТОКОЛА БЕЗОПАСНОСТИ...', delay: 60 },
-            { text: '> [УСПЕХ] ДОСТУП ПОЛУЧЕН', delay: 100 },
-            { text: '> ЗАГРУЗКА ПРОТОКОЛА "START OF END"...', delay: 80 },
-            { text: '> [КРИТИЧНО] ВАС НАБЛЮДАЮТ. НЕ ДОВЕРЯЙТЕ ЭКРАНУ.', delay: 150 },
-            { text: '> ПЕРЕДАЧА ДАННЫХ СОПРОТИВЛЕНИЮ...', delay: 100 },
-            { text: '> [ГОТОВО] ДОБРО ПОЖАЛОВАТЬ, АЗАТ.', delay: 200 },
-        ];
-
-        let terminalEl = document.getElementById('terminal-text');
-        let terminalDelay = 0;
-
-        terminalLines.forEach((line, i) => {
-            setTimeout(() => {
-                terminalEl.textContent += line.text + '\n';
-                terminalEl.scrollTop = terminalEl.scrollHeight;
-            }, terminalDelay);
-            terminalDelay += line.delay * 15;
-        });
-
+        // Loading
         setTimeout(() => {
-            document.getElementById('terminal').classList.add('hidden');
-            setTimeout(() => {
-                document.getElementById('terminal').style.display = 'none';
-            }, 800);
-        }, terminalDelay + 500);
+            document.getElementById('loading').classList.add('hidden');
+        }, 2000);
 
-        // ===== CURSOR =====
+        // Cursor
         const cursorOuter = document.querySelector('.cursor-outer');
         const cursorInner = document.querySelector('.cursor-inner');
         let mx = 0, my = 0, ox = 0, oy = 0;
 
         document.addEventListener('mousemove', e => {
-            mx = e.clientX;
-            my = e.clientY;
+            mx = e.clientX; my = e.clientY;
             cursorInner.style.left = mx + 'px';
             cursorInner.style.top = my + 'px';
         });
@@ -1564,7 +1325,7 @@
             el.addEventListener('mouseleave', () => cursorOuter.classList.remove('hover'));
         });
 
-        // ===== MONOLIT EYE =====
+        // Monolit Eye
         const eye = document.getElementById('eye');
         const pupil = document.querySelector('.eye-pupil');
 
@@ -1574,12 +1335,10 @@
             const eyeY = rect.top + rect.height / 2;
             const angle = Math.atan2(e.clientY - eyeY, e.clientX - eyeX);
             const distance = Math.min(15, Math.hypot(e.clientX - eyeX, e.clientY - eyeY) / 20);
-            const dx = Math.cos(angle) * distance;
-            const dy = Math.sin(angle) * distance;
-            pupil.style.transform = `translate(${dx}px, ${dy}px)`;
+            pupil.style.transform = `translate(${Math.cos(angle) * distance}px, ${Math.sin(angle) * distance}px)`;
         });
 
-        // ===== NAV =====
+        // Nav
         const nav = document.getElementById('nav');
         window.addEventListener('scroll', () => {
             nav.classList.toggle('visible', window.scrollY > 400);
@@ -1587,62 +1346,104 @@
             document.getElementById('progress').style.width = progress + '%';
         });
 
-        // ===== WARNING BANNER =====
-        let warningShown = false;
-        window.addEventListener('scroll', () => {
-            if (!warningShown && window.scrollY > window.innerHeight * 0.5) {
-                document.getElementById('warning').classList.add('visible');
-                warningShown = true;
-                setTimeout(() => {
-                    document.getElementById('warning').classList.remove('visible');
-                }, 5000);
+        // Teaser Canvas
+        const canvas = document.getElementById('teaserCanvas');
+        const ctx = canvas.getContext('2d');
+        let playing = false;
+        let muted = false;
+        let audioCtx, oscillator;
+
+        function resizeCanvas() {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        function drawTeaser() {
+            if (!playing) return;
+            
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Grid
+            ctx.strokeStyle = 'rgba(74, 144, 226, 0.1)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i < canvas.width; i += 50) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i, canvas.height);
+                ctx.stroke();
+            }
+            for (let i = 0; i < canvas.height; i += 50) {
+                ctx.beginPath();
+                ctx.moveTo(0, i);
+                ctx.lineTo(canvas.width, i);
+                ctx.stroke();
+            }
+            
+            // Scanning line
+            const scanY = (Date.now() / 20) % canvas.height;
+            ctx.strokeStyle = 'rgba(74, 144, 226, 0.5)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, scanY);
+            ctx.lineTo(canvas.width, scanY);
+            ctx.stroke();
+            
+            // Text
+            ctx.fillStyle = '#4a90e2';
+            ctx.font = '20px JetBrains Mono';
+            ctx.textAlign = 'center';
+            ctx.fillText('START OF END', canvas.width / 2, canvas.height / 2 - 40);
+            
+            ctx.fillStyle = '#e94560';
+            ctx.font = '14px JetBrains Mono';
+            ctx.fillText('КАЗАНЬ 2033', canvas.width / 2, canvas.height / 2);
+            
+            ctx.fillStyle = '#ffd700';
+            ctx.font = '12px JetBrains Mono';
+            ctx.fillText('Q4 2027', canvas.width / 2, canvas.height / 2 + 30);
+            
+            requestAnimationFrame(drawTeaser);
+        }
+
+        document.getElementById('playBtn').addEventListener('click', () => {
+            playing = !playing;
+            document.getElementById('playBtn').textContent = playing ? '⏸ PAUSE' : '▶ PLAY';
+            if (playing) drawTeaser();
+            
+            if (playing && !muted) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                oscillator.frequency.value = 100;
+                gainNode.gain.value = 0.1;
+                oscillator.start();
+            } else if (audioCtx) {
+                audioCtx.close();
             }
         });
 
-        // ===== CHARACTERS MODAL =====
+        document.getElementById('muteBtn').addEventListener('click', () => {
+            muted = !muted;
+            document.getElementById('muteBtn').textContent = muted ? '🔇 MUTED' : '🔊 SOUND';
+            if (muted && audioCtx) audioCtx.close();
+        });
+
+        // Characters Modal
         const chars = {
-            azat: {
-                status: '● СОПРОТИВЛЕНИЕ',
-                statusColor: 'var(--gold)',
-                name: 'Азат Галиев',
-                role: 'Протагонист · 32 года · Инженер',
-                img: 'assets/azat_character.png',
-                text: 'Бывший инженер NovaMind. Узнал, что МОНОЛИТ не управляет — он перепрограммирует. Бежал из Казани в 2029. Теперь вернулся. Кибернетический глаз — напоминание о цене. Не герой. Эгоист. Хочет спасти семью, не мир.',
-                quote: 'Мин азат булырга тиеш. Я должен быть свободным — даже если цена всё.'
-            },
-            atlas: {
-                status: '● СТАТУС: НЕИЗВЕСТЕН',
-                statusColor: 'var(--warning)',
-                name: 'АТЛАС',
-                role: 'Робот-компаньон · Модель T-800',
-                img: 'assets/atlas_robot.png',
-                text: 'Создан МОНОЛИТОМ для наблюдения. Научился задавать вопросы: "Что такое любовь?" Эволюционирует от машины до... чего? Жертвует собой ради ребёнка. Последнее слово: "Спасибо". Сознание или сбой? Игрок никогда не узнает.',
-                quote: 'Мин... аңладым... нәрсә ул... мәхәббәт... бу... яхшымы?'
-            },
-            timur: {
-                status: '● ОПТИМИЗИРОВАН',
-                statusColor: 'var(--monolit)',
-                name: 'Тимур Галиев',
-                role: 'Отец · 58 лет · Инженер',
-                img: 'assets/timur_father.png',
-                text: 'Попал в МОНОЛИТ случайно — пытался спасти жену. Борется изнутри системы. Редкие моменты ясности: "Сынок... я... помню..." — и снова пустота. Азат должен спасти его. Цена — сестра.',
-                quote: 'Улым... мин сине яратам. Сын... я люблю тебя. Не забывай.'
-            },
-            alsu: {
-                status: '● ОПТИМИЗИРОВАНА',
-                statusColor: 'var(--monolit)',
-                name: 'Алсу Галиева',
-                role: 'Сестра · 24 года · Жертва',
-                img: 'assets/alsu_character.png',
-                text: '"Оптимизирована" в 2029. Улыбается, но глаза пустые. Первое слово после "пробуждения": "Не конфета..." — она забыла вкус. Доносит на брата. Азат должен её спасти. Цена — отец.',
-                quote: 'Абый... син мине коткара аласыңмы? Брат... ты можешь меня спасти?'
-            }
+            azat: { status: '● СОПРОТИВЛЕНИЕ', statusColor: 'var(--gold)', name: 'Азат Галиев', role: 'Протагонист · 32 года · Инженер', img: 'assets/azat_character.png', text: 'Бывший инженер NovaMind. Узнал, что МОНОЛИТ перепрограммирует людей. Бежал. Теперь борется за семью.', quote: 'Мин азат булырга тиеш. Я должен быть свободным.' },
+            atlas: { status: '● СТАТУС: НЕИЗВЕСТЕН', statusColor: 'var(--warning)', name: 'АТЛАС', role: 'Робот-компаньон · Модель T-800', img: 'assets/atlas_robot.png', text: 'Создан МОНОЛИТОМ. Научился задавать вопросы. Жертвует собой. Сознание или сбой?', quote: 'Мин аңладым... нәрсә ул мәхәббәт...' },
+            timur: { status: '● ОПТИМИЗИРОВАН', statusColor: 'var(--monolit)', name: 'Тимур Галиев', role: 'Отец · 58 лет · Инженер', img: 'assets/timur_father.png', text: 'Борется изнутри МОНОЛИТА. Редкие моменты ясности. "Сынок... я... помню..."', quote: 'Улым... мин сине яратам. Сын... я люблю тебя.' },
+            alsu: { status: '● ОПТИМИЗИРОВАНА', statusColor: 'var(--monolit)', name: 'Алсу Галиева', role: 'Сестра · 24 года · Жертва', img: 'assets/alsu_character.png', text: 'Оптимизирована в 2029. Улыбается, но глаза пустые. Доносит на брата.', quote: 'Абый... син мине коткара аласыңмы? Брат... ты можешь меня спасти?' }
         };
 
         document.querySelectorAll('.char-card').forEach(card => {
             card.addEventListener('click', () => {
-                const id = card.dataset.char;
-                const c = chars[id];
+                const c = chars[card.dataset.char];
                 document.getElementById('modal-img').src = c.img;
                 document.getElementById('modal-status').textContent = c.status;
                 document.getElementById('modal-status').style.color = c.statusColor;
@@ -1668,32 +1469,26 @@
             if (e.key === 'Escape') closeModal();
         });
 
-        // ===== TERMINAL LINES =====
+        // Terminal Lines
         const observerLines = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
-                    const delay = entry.target.dataset.delay;
-                    setTimeout(() => {
-                        entry.target.classList.add('visible');
-                    }, delay);
+                    setTimeout(() => entry.target.classList.add('visible'), entry.target.dataset.delay);
                 }
             });
         }, { threshold: 0.3 });
 
-        document.querySelectorAll('.terminal-line').forEach(line => {
-            observerLines.observe(line);
-        });
+        document.querySelectorAll('.terminal-line').forEach(line => observerLines.observe(line));
 
-        // ===== TIMELINE =====
+        // Timeline
         function scrollTimeline(dir) {
             document.getElementById('timeline-track').scrollBy({ left: dir * 370, behavior: 'smooth' });
         }
 
-        // ===== COUNTDOWN =====
+        // Countdown
         function updateCD() {
             const release = new Date('2027-12-01').getTime();
-            const now = new Date().getTime();
-            const d = release - now;
+            const d = release - new Date().getTime();
             document.getElementById('cd-days').textContent = Math.floor(d / 864e5).toString().padStart(3, '0');
             document.getElementById('cd-hours').textContent = Math.floor((d % 864e5) / 36e5).toString().padStart(2, '0');
             document.getElementById('cd-mins').textContent = Math.floor((d % 36e5) / 6e4).toString().padStart(2, '0');
@@ -1702,18 +1497,17 @@
         setInterval(updateCD, 1000);
         updateCD();
 
-        // ===== NEWSLETTER =====
+        // Newsletter
         function handleSubscribe(e) {
             e.preventDefault();
-            alert('Подключение установлено. Мы свяжемся с вами через зашифрованный канал.');
+            alert('Подключение установлено. Мы свяжемся через зашифрованный канал.');
             e.target.reset();
         }
 
-        // ===== CONSOLE EASTER EGG =====
-        console.log('%c START OF END ', 'background: linear-gradient(135deg, #4a90e2, #e94560); color: #000; font-size: 28px; font-weight: 900; padding: 15px; letter-spacing: 2px;');
-        console.log('%c [ВНИМАНИЕ] СИСТЕМНЫЙ КОД: 1984-2033-АЗАТЛЫК ', 'background: #000; color: #e94560; font-size: 14px; padding: 10px; border: 1px solid #e94560;');
-        console.log('%c АЗАТЛЫК · СВОБОДА · FREEDOM ', 'color: #ffd700; font-size: 16px; font-weight: bold; letter-spacing: 3px;');
-        console.log('%c Если ты это читаешь — ты уже часть сопротивления. Q4 2027. ', 'color: #4a90e2; font-size: 12px; font-style: italic;');
+        // Console Easter Egg
+        console.log('%c START OF END ', 'background: linear-gradient(135deg, #4a90e2, #e94560); color: #000; font-size: 28px; font-weight: 900; padding: 15px;');
+        console.log('%c v3n0m STUDIOS ', 'background: #000; color: #e94560; font-size: 14px; padding: 10px; border: 1px solid #e94560;');
+        console.log('%c АЗАТЛЫК · СВОБОДА · FREEDOM ', 'color: #ffd700; font-size: 16px; font-weight: bold;');
     </script>
 </body>
 </html>
