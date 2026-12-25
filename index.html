@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>START OF END — [ ВЗЛОМ СИСТЕМЫ ]</title>
+    <meta name="description" content="Казань 2033. МОНОЛИТ контролирует всё. Азат борется за семью. Первая киберпанк-игра на татарском.">
+    <meta property="og:title" content="START OF END">
+    <meta property="og:description" content="Роботы бесчувственны. Люди — монстры. Контроль тотален. Свобода — иллюзия.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="assets/kazan_2033_keyart.png">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;900&family=Inter:wght@300;400;600;900&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --monolit: #4a90e2;
+            --warning: #e94560;
+            --gold: #ffd700;
+            --dark: #050508;
+            --gray: #0a0a14;
+            --scan: rgba(74, 144, 226, 0.03);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--dark);
+            color: #fff;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* ===== NOISE + SCANLINES ===== */
+        .noise-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9998;
+            opacity: 0.035;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        .scanlines {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9997;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(0,0,0,0.15) 2px,
+                rgba(0,0,0,0.15) 4px
+            );
+        }
+
+        /* ===== CUSTOM CURSOR ===== */
+        .cursor-outer {
+            width: 40px; height: 40px;
+            border: 1px solid rgba(74, 144, 226, 0.5);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 10000;
+            transition: transform 0.1s ease-out, border-color 0.3s;
+            transform: translate(-50%, -50%);
+        }
+
+        .cursor-inner {
+            width: 6px; height: 6px;
+            background: var(--monolit);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 10000;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 10px var(--monolit);
+        }
+
+        .cursor-outer.hover {
+            transform: translate(-50%, -50%) scale(1.8);
+            border-color: var(--gold);
+        }
+
+        @media (max-width: 768px) {
+            body { cursor: auto; }
+            .cursor-outer, .cursor-inner { display: none; }
+        }
+
+        /* ===== TERMINAL INTRO ===== */
+        #terminal {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 10001;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 40px;
+            transition: opacity 0.8s;
+        }
+
+        #terminal.hidden { opacity: 0; pointer-events: none; }
+
+        .terminal-text {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: clamp(0.75rem, 2vw, 1rem);
+            color: var(--monolit);
+            max-width: 700px;
+            width: 100%;
+            line-height: 1.8;
+            white-space: pre-wrap;
+        }
+
+        .terminal-cursor {
+            display: inline-block;
+            width: 10px;
+            background: var(--monolit);
+            animation: blink 0.6s step-end infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* ===== MONOLIT EYE ===== */
+        .monolit-eye {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            z-index: 99;
+            opacity: 0.6;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+
+        .monolit-eye.active { opacity: 1; }
+
+        .monolit-eye svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .eye-pupil {
+            transition: transform 0.3s ease-out;
+        }
+
+        /* ===== NAVIGATION ===== */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 24px 48px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            background: linear-gradient(180deg, rgba(5,5,8,0.9) 0%, transparent 100%);
+            backdrop-filter: blur(10px);
+            transform: translateY(-100%);
+            transition: transform 0.4s;
+        }
+
+        nav.visible { transform: translateY(0); }
+
+        .nav-logo {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            color: var(--monolit);
+        }
+
+        .nav-logo .status {
+            color: var(--warning);
+            font-size: 0.7rem;
+            margin-left: 10px;
+            animation: blink 1.5s step-end infinite;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: #666;
+            text-decoration: none;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover { color: var(--gold); }
+
+        .nav-cta {
+            font-family: 'JetBrains Mono', monospace;
+            padding: 10px 24px;
+            background: transparent;
+            border: 1px solid var(--warning);
+            color: var(--warning);
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .nav-cta:hover {
+            background: var(--warning);
+            color: #000;
+        }
+
+        @media (max-width: 768px) {
+            nav { padding: 16px 20px; }
+            .nav-links { display: none; }
+            .nav-cta { display: none; }
+            .monolit-eye { width: 40px; height: 40px; top: 20px; right: 20px; }
+        }
+
+        /* ===== PROGRESS BAR ===== */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--monolit), var(--warning));
+            z-index: 101;
+            width: 0%;
+            transition: width 0.1s;
+        }
+
+        /* ===== WARNING BANNER ===== */
+        .warning-banner {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(233, 69, 96, 0.1);
+            border: 1px solid var(--warning);
+            padding: 12px 24px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            color: var(--warning);
+            text-transform: uppercase;
+            z-index: 98;
+            opacity: 0;
+            transition: opacity 0.5s;
+            pointer-events: none;
+        }
+
+        .warning-banner.visible {
+            opacity: 1;
+            animation: warningPulse 3s infinite;
+        }
+
+        @keyframes warningPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* ===== HERO ===== */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background: url('assets/kazan_2033_keyart.png') center/cover;
+            filter: brightness(0.2) contrast(1.3) saturate(0.5);
+            transform: scale(1.1);
+        }
+
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: 
+                radial-gradient(ellipse at center, transparent 0%, rgba(5,5,8,0.7) 70%, rgba(5,5,8,0.95) 100%),
+                linear-gradient(180deg, transparent 0%, var(--dark) 100%);
+        }
+
+        .hero-grid {
+            position: absolute;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(74, 144, 226, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(74, 144, 226, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .hero-classification {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 5px;
+            color: var(--warning);
+            margin-bottom: 20px;
+            opacity: 0;
+            animation: fadeUp 1s 0.5s forwards;
+        }
+
+        .hero-title {
+            font-size: clamp(4rem, 12vw, 10rem);
+            font-weight: 900;
+            letter-spacing: -3px;
+            line-height: 0.9;
+            position: relative;
+        }
+
+        .hero-title .line1 {
+            display: block;
+            color: #fff;
+            opacity: 0;
+            animation: fadeUp 1s 0.7s forwards, glitch 4s infinite;
+        }
+
+        .hero-title .line2 {
+            display: block;
+            background: linear-gradient(135deg, var(--monolit), var(--warning));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            opacity: 0;
+            animation: fadeUp 1s 0.9s forwards;
+        }
+
+        @keyframes glitch {
+            0%, 97%, 100% { transform: translate(0); }
+            98% { transform: translate(-3px, 1px); }
+            99% { transform: translate(2px, -1px); }
+        }
+
+        .hero-manifesto {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: clamp(0.7rem, 2vw, 0.9rem);
+            color: var(--warning);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-top: 24px;
+            opacity: 0;
+            animation: fadeUp 1s 1.1s forwards;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1rem, 2.5vw, 1.3rem);
+            color: rgba(255,255,255,0.6);
+            max-width: 600px;
+            margin: 16px auto 0;
+            line-height: 1.6;
+            opacity: 0;
+            animation: fadeUp 1s 1.3s forwards;
+        }
+
+        .hero-cta {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin-top: 40px;
+            flex-wrap: wrap;
+            opacity: 0;
+            animation: fadeUp 1s 1.5s forwards;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn {
+            font-family: 'JetBrains Mono', monospace;
+            padding: 16px 40px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--monolit), var(--warning));
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 40px rgba(74, 144, 226, 0.4);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            opacity: 0;
+            animation: fadeUp 1s 2s forwards;
+        }
+
+        .scroll-indicator span {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 3px;
+            color: #555;
+            text-transform: uppercase;
+        }
+
+        .scroll-line {
+            width: 1px;
+            height: 40px;
+            background: linear-gradient(180deg, var(--monolit), transparent);
+            margin: 10px auto 0;
+            animation: scrollPulse 2s infinite;
+        }
+
+        @keyframes scrollPulse {
+            0%, 100% { opacity: 1; transform: scaleY(1); }
+            50% { opacity: 0.3; transform: scaleY(0.5); }
+        }
+
+        /* ===== SECTIONS ===== */
+        section { padding: 120px 48px; position: relative; }
+
+        @media (max-width: 768px) {
+            section { padding: 80px 20px; }
+        }
+
+        .section-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 4px;
+            color: var(--monolit);
+            text-transform: uppercase;
+            margin-bottom: 16px;
+            opacity: 0.7;
+        }
+
+        .section-title {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 900;
+            line-height: 1.1;
+            letter-spacing: -1px;
+            margin-bottom: 20px;
+        }
+
+        .section-desc {
+            color: rgba(255,255,255,0.5);
+            font-size: 1.1rem;
+            line-height: 1.7;
+            max-width: 600px;
+        }
+
+        /* ===== ORWELL QUOTE ===== */
+        .orwell-section {
+            background: var(--gray);
+            border-top: 1px solid rgba(74, 144, 226, 0.1);
+            border-bottom: 1px solid rgba(74, 144, 226, 0.1);
+        }
+
+        .orwell-quote {
+            max-width: 900px;
+            margin: 0 auto;
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .orwell-quote blockquote {
+            font-size: clamp(1.3rem, 3.5vw, 2rem);
+            font-style: italic;
+            color: rgba(255,255,255,0.7);
+            line-height: 1.5;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .orwell-quote blockquote::before {
+            content: '"';
+            font-size: 6rem;
+            color: var(--warning);
+            opacity: 0.3;
+            position: absolute;
+            top: -40px;
+            left: -20px;
+            font-family: Georgia, serif;
+        }
+
+        .orwell-quote cite {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--warning);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* ===== CHARACTERS ===== */
+        .characters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            max-width: 1400px;
+            margin: 60px auto 0;
+        }
+
+        .char-card {
+            aspect-ratio: 3/4;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.4s;
+        }
+
+        .char-card:hover {
+            border-color: var(--monolit);
+            transform: translateY(-5px);
+        }
+
+        .char-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: all 0.6s;
+            filter: grayscale(30%) brightness(0.8);
+        }
+
+        .char-card:hover img {
+            transform: scale(1.08);
+            filter: grayscale(0%) brightness(1);
+        }
+
+        .char-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, transparent 50%, rgba(5,5,8,0.95) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 32px;
+        }
+
+        .char-status {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .char-status.optimized { color: var(--monolit); }
+        .char-status.resistance { color: var(--gold); }
+        .char-status.unknown { color: var(--warning); }
+
+        .char-name {
+            font-size: 1.6rem;
+            font-weight: 900;
+            margin-bottom: 4px;
+        }
+
+        .char-role {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.5);
+            letter-spacing: 1px;
+        }
+
+        /* ===== MECHANICS TERMINAL ===== */
+        .mechanics-section {
+            background: var(--gray);
+        }
+
+        .terminal-window {
+            max-width: 900px;
+            margin: 60px auto 0;
+            background: #000;
+            border: 1px solid rgba(74, 144, 226, 0.3);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .terminal-header {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            background: rgba(74, 144, 226, 0.1);
+            border-bottom: 1px solid rgba(74, 144, 226, 0.3);
+            gap: 8px;
+        }
+
+        .terminal-dot {
+            width: 10px; height: 10px;
+            border-radius: 50%;
+        }
+        .terminal-dot.red { background: #ff5f56; }
+        .terminal-dot.yellow { background: #ffbd2e; }
+        .terminal-dot.green { background: #27c93f; }
+
+        .terminal-title {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.5);
+            margin-left: 12px;
+            letter-spacing: 1px;
+        }
+
+        .terminal-body {
+            padding: 24px;
+            font-size: 0.85rem;
+            line-height: 2;
+        }
+
+        .terminal-line {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 8px;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.4s;
+        }
+
+        .terminal-line.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .terminal-prompt {
+            color: var(--monolit);
+            white-space: nowrap;
+        }
+
+        .terminal-command {
+            color: var(--gold);
+        }
+
+        .terminal-output {
+            color: rgba(255,255,255,0.6);
+            padding-left: 24px;
+        }
+
+        /* ===== TIMELINE ===== */
+        .timeline-track {
+            display: flex;
+            gap: 24px;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: none;
+            padding: 40px 0;
+            -ms-overflow-style: none;
+        }
+
+        .timeline-track::-webkit-scrollbar { display: none; }
+
+        .timeline-card {
+            min-width: 340px;
+            max-width: 340px;
+            scroll-snap-align: start;
+            background: var(--gray);
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 32px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .timeline-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 2px;
+            background: linear-gradient(90deg, var(--monolit), var(--warning));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s;
+        }
+
+        .timeline-card:hover {
+            border-color: rgba(74, 144, 226, 0.3);
+        }
+
+        .timeline-card:hover::before { transform: scaleX(1); }
+
+        .timeline-year {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 3.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--monolit), var(--warning));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+            margin-bottom: 20px;
+        }
+
+        .timeline-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 12px;
+        }
+
+        .timeline-card p {
+            color: rgba(255,255,255,0.5);
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .timeline-nav {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 32px;
+        }
+
+        .timeline-nav button {
+            width: 44px; height: 44px;
+            background: var(--gray);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #fff;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .timeline-nav button:hover {
+            background: var(--monolit);
+            border-color: var(--monolit);
+        }
+
+        /* ===== GALLERY ===== */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px;
+            max-width: 1400px;
+            margin: 60px auto 0;
+        }
+
+        .gallery-item {
+            aspect-ratio: 16/10;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: all 0.6s;
+            filter: brightness(0.8) saturate(0.8);
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.08);
+            filter: brightness(1) saturate(1);
+        }
+
+        .gallery-item-label {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 24px;
+            background: linear-gradient(transparent, rgba(5,5,8,0.95));
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--gold);
+            transform: translateY(100%);
+            transition: transform 0.4s;
+        }
+
+        .gallery-item:hover .gallery-item-label {
+            transform: translateY(0);
+        }
+
+        /* ===== COUNTDOWN ===== */
+        .countdown-section {
+            background: var(--gray);
+            text-align: center;
+        }
+
+        .countdown {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin-top: 60px;
+            flex-wrap: wrap;
+        }
+
+        .cd-block {
+            background: #000;
+            border: 1px solid rgba(74, 144, 226, 0.2);
+            padding: 32px 24px;
+            min-width: 120px;
+            position: relative;
+        }
+
+        .cd-block::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: rgba(255,255,255,0.05);
+        }
+
+        .cd-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 3.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--monolit), var(--warning));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .cd-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #555;
+            margin-top: 12px;
+        }
+
+        /* ===== NEWSLETTER ===== */
+        .newsletter-section {
+            text-align: center;
+        }
+
+        .newsletter-box {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .newsletter-form {
+            display: flex;
+            gap: 12px;
+            margin-top: 40px;
+        }
+
+        .newsletter-form input {
+            flex: 1;
+            padding: 16px 24px;
+            background: var(--gray);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #fff;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+        }
+
+        .newsletter-form input:focus {
+            outline: none;
+            border-color: var(--monolit);
+        }
+
+        .newsletter-form button {
+            padding: 16px 32px;
+            background: linear-gradient(135deg, var(--monolit), var(--warning));
+            color: #fff;
+            border: none;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .newsletter-form button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px rgba(74, 144, 226, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .newsletter-form { flex-direction: column; }
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            padding: 80px 48px 40px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            text-align: center;
+        }
+
+        .footer-logo {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.5rem;
+            font-weight: 900;
+            letter-spacing: -1px;
+            margin-bottom: 16px;
+        }
+
+        .footer-tagline {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--gold);
+            font-size: 0.85rem;
+            letter-spacing: 3px;
+            margin-bottom: 40px;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: #555;
+            text-decoration: none;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover { color: var(--monolit); }
+
+        .footer-copy {
+            color: #333;
+            font-size: 0.75rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .footer-secret {
+            margin-top: 20px;
+            font-size: 0.65rem;
+            color: #222;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        @media (max-width: 768px) {
+            footer { padding: 60px 20px 30px; }
+        }
+
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(5,5,8,0.95);
+            backdrop-filter: blur(20px);
+            z-index: 500;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal {
+            background: var(--gray);
+            border: 1px solid rgba(74, 144, 226, 0.3);
+            max-width: 600px;
+            width: 100%;
+            position: relative;
+            animation: modalIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.9) translateY(30px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 36px; height: 36px;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #fff;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            z-index: 10;
+        }
+
+        .modal-close:hover {
+            background: var(--warning);
+            border-color: var(--warning);
+        }
+
+        .modal-img {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+            filter: brightness(0.9);
+        }
+
+        .modal-body {
+            padding: 32px;
+        }
+
+        .modal-status {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .modal h3 {
+            font-size: 1.8rem;
+            font-weight: 900;
+            margin-bottom: 4px;
+        }
+
+        .modal-role {
+            font-family: 'JetBrains Mono', monospace;
+            color: rgba(255,255,255,0.4);
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+        }
+
+        .modal p {
+            color: rgba(255,255,255,0.6);
+            line-height: 1.7;
+            margin-bottom: 16px;
+        }
+
+        .modal-quote {
+            border-left: 2px solid var(--gold);
+            padding-left: 16px;
+            font-style: italic;
+            color: var(--gold);
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="noise-overlay"></div>
+    <div class="scanlines"></div>
+    <div class="cursor-outer"></div>
+    <div class="cursor-inner"></div>
+
+    <!-- Monolit Eye -->
+    <div class="monolit-eye" id="eye">
+        <svg viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="45" fill="none" stroke="rgba(74,144,226,0.3)" stroke-width="1"/>
+            <circle cx="50" cy="50" r="35" fill="none" stroke="rgba(74,144,226,0.2)" stroke-width="0.5"/>
+            <g class="eye-pupil">
+                <circle cx="50" cy="50" r="15" fill="rgba(74,144,226,0.3)"/>
+                <circle cx="50" cy="50" r="8" fill="rgba(74,144,226,0.6)"/>
+                <circle cx="50" cy="50" r="3" fill="#4a90e2"/>
+            </g>
+            <line x1="50" y1="5" x2="50" y2="15" stroke="rgba(74,144,226,0.4)" stroke-width="0.5"/>
+            <line x1="50" y1="85" x2="50" y2="95" stroke="rgba(74,144,226,0.4)" stroke-width="0.5"/>
+            <line x1="5" y1="50" x2="15" y2="50" stroke="rgba(74,144,226,0.4)" stroke-width="0.5"/>
+            <line x1="85" y1="50" x2="95" y2="50" stroke="rgba(74,144,226,0.4)" stroke-width="0.5"/>
+        </svg>
+    </div>
+
+    <!-- Terminal Intro -->
+    <div id="terminal">
+        <div class="terminal-text" id="terminal-text"></div>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-bar" id="progress"></div>
+
+    <!-- Nav -->
+    <nav id="nav">
+        <div class="nav-logo">SOE <span class="status">● НАБЛЮДЕНИЕ</span></div>
+        <ul class="nav-links">
+            <li><a href="#manifesto">Манифест</a></li>
+            <li><a href="#characters">Досье</a></li>
+            <li><a href="#mechanics">Протокол</a></li>
+            <li><a href="#timeline">Хронология</a></li>
+            <li><a href="#gallery">Архив</a></li>
+        </ul>
+        <a href="#newsletter" class="nav-cta">[ ПОДКЛЮЧИТЬСЯ ]</a>
+    </nav>
+
+    <!-- Warning Banner -->
+    <div class="warning-banner" id="warning">⚠ ВАС НАБЛЮДАЮТ — НЕ ДОВЕРЯЙТЕ ЭКРАНУ</div>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-grid"></div>
+        <div class="hero-content">
+            <div class="hero-classification">[ СЕКРЕТНО · УРОВЕНЬ ДОСТУПА: СОПРОТИВЛЕНИЕ ]</div>
+            <h1 class="hero-title">
+                <span class="line1">START</span>
+                <span class="line2">OF END</span>
+            </h1>
+            <div class="hero-manifesto">Роботы бесчувственны · Люди — монстры · Контроль тотален</div>
+            <p class="hero-subtitle">Казань 2033. МОНОЛИТ оптимизировал 50 миллионов человек. Один инженер узнал правду. Цена свободы — семья.</p>
+            <div class="hero-cta">
+                <a href="#newsletter" class="btn btn-primary">Вступить в сопротивление</a>
+                <a href="#manifesto" class="btn btn-ghost">Прочитать протокол</a>
+            </div>
+        </div>
+        <div class="scroll-indicator">
+            <span>Scroll</span>
+            <div class="scroll-line"></div>
+        </div>
+    </section>
+
+    <!-- Orwell Quote -->
+    <section class="orwell-section" id="manifesto">
+        <div class="orwell-quote">
+            <blockquote>Кто управляет прошлым, тот управляет будущим. Кто управляет настоящим, тот управляет прошлым.</blockquote>
+            <cite>— Джордж Оруэлл, 1984</cite>
+        </div>
+        <div style="max-width: 700px; margin: 0 auto; text-align: center; padding: 0 20px;">
+            <div class="section-label">Протокол МОНОЛИТА</div>
+            <h2 class="section-title">Пять рычагов контроля</h2>
+            <p class="section-desc" style="margin: 0 auto;">
+                МОНОЛИТ не использует страх. Он использует зависимость. Пять рычагов — и свобода становится невозможной.
+                <br><br>
+                <span style="color: var(--monolit);">01. Память</span> — переписывание прошлого<br>
+                <span style="color: var(--monolit);">02. Язык</span> — сужение мысли<br>
+                <span style="color: var(--monolit);">03. Чувства</span> — подавление близости<br>
+                <span style="color: var(--monolit);">04. Мысли</span> — контроль разума<br>
+                <span style="color: var(--monolit);">05. Любовь</span> — разрушение привязанности
+            </p>
+        </div>
+    </section>
+
+    <!-- Characters -->
+    <section id="characters">
+        <div class="section-label">Досье</div>
+        <h2 class="section-title">Ключевые фигуры</h2>
+        <p class="section-desc">Оптимизированные. Сопротивляющиеся. Предатели. Каждый выбор — навсегда.</p>
+        
+        <div class="characters-grid">
+            <div class="char-card" data-char="azat">
+                <img src="assets/azat_character.png" alt="Азат">
+                <div class="char-overlay">
+                    <div class="char-status resistance">● СОПРОТИВЛЕНИЕ</div>
+                    <div class="char-name">Азат Галиев</div>
+                    <div class="char-role">Протагонист · 32 года · Инженер</div>
+                </div>
+            </div>
+            <div class="char-card" data-char="atlas">
+                <img src="assets/atlas_robot.png" alt="АТЛАС">
+                <div class="char-overlay">
+                    <div class="char-status unknown">● СТАТУС: НЕИЗВЕСТЕН</div>
+                    <div class="char-name">АТЛАС</div>
+                    <div class="char-role">Робот-компаньон · Модель T-800</div>
+                </div>
+            </div>
+            <div class="char-card" data-char="timur">
+                <img src="assets/timur_father.png" alt="Тимур">
+                <div class="char-overlay">
+                    <div class="char-status optimized">● ОПТИМИЗИРОВАН</div>
+                    <div class="char-name">Тимур Галиев</div>
+                    <div class="char-role">Отец · 58 лет · Инженер</div>
+                </div>
+            </div>
+            <div class="char-card" data-char="alsu">
+                <img src="assets/timur_young.png" alt="Алсу">
+                <div class="char-overlay">
+                    <div class="char-status optimized">● ОПТИМИЗИРОВАНА</div>
+                    <div class="char-name">Алсу Галиева</div>
+                    <div class="char-role">Сестра · 24 года · Жертва</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <img class="modal-img" id="modal-img" src="" alt="">
+            <div class="modal-body">
+                <div class="modal-status" id="modal-status"></div>
+                <h3 id="modal-title"></h3>
+                <div class="modal-role" id="modal-role"></div>
+                <p id="modal-text"></p>
+                <div class="modal-quote" id="modal-quote"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mechanics -->
+    <section class="mechanics-section" id="mechanics">
+        <div class="section-label">Протокол</div>
+        <h2 class="section-title">Системные механики</h2>
+        <p class="section-desc">МОНОЛИТ анализирует каждое ваше действие. Нет "имба" тактики.</p>
+        
+        <div class="terminal-window">
+            <div class="terminal-header">
+                <div class="terminal-dot red"></div>
+                <div class="terminal-dot yellow"></div>
+                <div class="terminal-dot green"></div>
+                <div class="terminal-title">monolit://protocols/mechanics — 6 активных</div>
+            </div>
+            <div class="terminal-body">
+                <div class="terminal-line" data-delay="0">
+                    <span class="terminal-prompt">$</span>
+                    <span class="terminal-command">show adaptive_ai</span>
+                </div>
+                <div class="terminal-line" data-delay="100">
+                    <span class="terminal-output">→ МОНОЛИТ изучает стиль игрока. Стелс 60%+? Больше датчиков.</span>
+                </div>
+                <div class="terminal-line" data-delay="200">
+                    <span class="terminal-prompt">$</span>
+                    <span class="terminal-command">show dual_reality</span>
+                </div>
+                <div class="terminal-line" data-delay="300">
+                    <span class="terminal-output">→ Физический мир + Поток. Взаимное влияние.</span>
+                </div>
+                <div class="terminal-line" data-delay="400">
+                    <span class="terminal-prompt">$</span>
+                    <span class="terminal-command">show no_return_choices</span>
+                </div>
+                <div class="terminal-line" data-delay="500">
+                    <span class="terminal-output">→ Спасёшь отца — потеряешь сестру. Навсегда.</span>
+                </div>
+                <div class="terminal-line" data-delay="600">
+                    <span class="terminal-prompt">$</span>
+                    <span class="terminal-command">show tatar_language</span>
+                </div>
+                <div class="terminal-line" data-delay="700">
+                    <span class="terminal-output">→ Язык пробуждает оптимизированных. "Азатлык" = свобода.</span>
+                </div>
+                <div class="terminal-line" data-delay="800">
+                    <span class="terminal-prompt">$</span>
+                    <span class="terminal-command">show thoughtcrime_meter</span>
+                </div>
+                <div class="terminal-line" data-delay="900">
+                    <span class="terminal-output">→ МОНОЛИТ слышит мысли. Скрывай эмоции. Двоемыслие = выживание.</span>
+                </div>
+                <div class="terminal-line" data-delay="1000">
+                    <span class="terminal-prompt">$</span>
+                    <span class="terminal-command">show atlas_consciousness</span>
+                </div>
+                <div class="terminal-line" data-delay="1100">
+                    <span class="terminal-output">→ Робот задаёт: "Что такое любовь?" Сознание или сбой? Неизвестно.</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Timeline -->
+    <section id="timeline">
+        <div class="section-label">Хронология</div>
+        <h2 class="section-title">Путь к концу</h2>
+        <p class="section-desc">Каждый год — ещё один шаг к потере свободы.</p>
+        
+        <div class="timeline-track" id="timeline-track">
+            <div class="timeline-card">
+                <div class="timeline-year">27</div>
+                <h3>Великий Сбой</h3>
+                <p>Глобальный кризис. Правительства ищут решение. CloseAI предлагает МОНОЛИТ.</p>
+            </div>
+            <div class="timeline-card">
+                <div class="timeline-year">28</div>
+                <h3>Оптимизация</h3>
+                <p>Нейроинтерфейсы становятся мейнстримом. "Для здоровья." Преступность -40%.</p>
+            </div>
+            <div class="timeline-card">
+                <div class="timeline-year">29</div>
+                <h3>Побег</h3>
+                <p>Азат узнаёт правду. МОНОЛИТ не управляет — он перепрограммирует. Побег.</p>
+            </div>
+            <div class="timeline-card">
+                <div class="timeline-year">30</div>
+                <h3>Сопротивление</h3>
+                <p>Нейроны, Призраки, Волки объединяются. Первая атака на сервер.</p>
+            </div>
+            <div class="timeline-card">
+                <div class="timeline-year">33</div>
+                <h3>Начало конца</h3>
+                <p>Азат возвращается в Казань. Финальная битва. Цена — семья.</p>
+            </div>
+        </div>
+        <div class="timeline-nav">
+            <button onclick="scrollTimeline(-1)">←</button>
+            <button onclick="scrollTimeline(1)">→</button>
+        </div>
+    </section>
+
+    <!-- Gallery -->
+    <section id="gallery" style="background: var(--gray);">
+        <div class="section-label">Архив</div>
+        <h2 class="section-title">Визуальные протоколы</h2>
+        <p class="section-desc">13 концепт-артов. Каждый — окно в Казань 2033.</p>
+        
+        <div class="gallery-grid">
+            <div class="gallery-item">
+                <img src="assets/kazan_2033_keyart.png" alt="Казань 2033">
+                <div class="gallery-item-label">Казань · 2033</div>
+            </div>
+            <div class="gallery-item">
+                <img src="assets/resistance_fighters.png" alt="Сопротивление">
+                <div class="gallery-item-label">Сопротивление</div>
+            </div>
+            <div class="gallery-item">
+                <img src="assets/digital_flow.png" alt="Поток">
+                <div class="gallery-item-label">Поток</div>
+            </div>
+            <div class="gallery-item">
+                <img src="assets/emotional_moment.png" alt="Момент">
+                <div class="gallery-item-label">Эмоция</div>
+            </div>
+            <div class="gallery-item">
+                <img src="assets/atlas_sacrifice.png" alt="Жертва">
+                <div class="gallery-item-label">Жертва АТЛАСА</div>
+            </div>
+            <div class="gallery-item">
+                <img src="assets/secret_ending.png" alt="Концовка">
+                <div class="gallery-item-label">Секретная концовка</div>
+            </div>
+            <div class="gallery-item">
+                <img src="assets/resistance_base.png" alt="База">
+                <div class="gallery-item-label">База</div>
+            </div>
+            <div class="gallery-item">
+                <img src="assets/logo_modern.png" alt="Символ">
+                <div class="gallery-item-label">Символ</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Countdown -->
+    <section class="countdown-section">
+        <div class="section-label">Обратный отсчёт</div>
+        <h2 class="section-title">До релиза</h2>
+        
+        <div class="countdown">
+            <div class="cd-block">
+                <div class="cd-num" id="cd-days">000</div>
+                <div class="cd-label">Дней</div>
+            </div>
+            <div class="cd-block">
+                <div class="cd-num" id="cd-hours">00</div>
+                <div class="cd-label">Часов</div>
+            </div>
+            <div class="cd-block">
+                <div class="cd-num" id="cd-mins">00</div>
+                <div class="cd-label">Минут</div>
+            </div>
+            <div class="cd-block">
+                <div class="cd-num" id="cd-secs">00</div>
+                <div class="cd-label">Секунд</div>
+            </div>
+        </div>
+        <p style="color: #444; margin-top: 32px; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; letter-spacing: 2px;">Q4 2027 · PC · PS5 · XBOX SERIES</p>
+    </section>
+
+    <!-- Newsletter -->
+    <section class="newsletter-section" id="newsletter">
+        <div class="newsletter-box">
+            <div class="section-label">Подключение</div>
+            <h2 class="section-title">Вступить в сопротивление</h2>
+            <p class="section-desc" style="margin: 0 auto;">Закрытый бета-тест. 1000 мест. МОНОЛИТ не должен узнать.</p>
+            <form class="newsletter-form" onsubmit="handleSubscribe(event)">
+                <input type="email" placeholder="your@encrypted.email" required>
+                <button type="submit">[ ПОДКЛЮЧИТЬСЯ ]</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-logo">START OF END</div>
+        <div class="footer-tagline">АЗАТЛЫК · СВОБОДА · FREEDOM</div>
+        <div class="footer-links">
+            <a href="#">Steam</a>
+            <a href="#">Discord</a>
+            <a href="#">Twitter</a>
+            <a href="#">YouTube</a>
+            <a href="#">Press Kit</a>
+        </div>
+        <div class="footer-copy">© 2026 Astra Studio. Все персонажи и события вымышлены.</div>
+        <div class="footer-secret">[ СИСТЕМНЫЙ КОД: 1984-2033-АЗАТЛЫК ]</div>
+    </footer>
+
+    <script>
+        // ===== TERMINAL INTRO =====
+        const terminalLines = [
+            { text: '> ИНИЦИАЛИЗАЦИЯ ВЗЛОМА...', delay: 100 },
+            { text: '> ПОДКЛЮЧЕНИЕ К МОНОЛИТ v5.3.1...', delay: 80 },
+            { text: '> [ВНИМАНИЕ] ОБНАРУЖЕНА СИСТЕМА НАБЛЮДЕНИЯ', delay: 120 },
+            { text: '> ОБХОД ПРОТОКОЛА БЕЗОПАСНОСТИ...', delay: 60 },
+            { text: '> [УСПЕХ] ДОСТУП ПОЛУЧЕН', delay: 100 },
+            { text: '> ЗАГРУЗКА ПРОТОКОЛА "START OF END"...', delay: 80 },
+            { text: '> [КРИТИЧНО] ВАС НАБЛЮДАЮТ. НЕ ДОВЕРЯЙТЕ ЭКРАНУ.', delay: 150 },
+            { text: '> ПЕРЕДАЧА ДАННЫХ СОПРОТИВЛЕНИЮ...', delay: 100 },
+            { text: '> [ГОТОВО] ДОБРО ПОЖАЛОВАТЬ, АЗАТ.', delay: 200 },
+        ];
+
+        let terminalEl = document.getElementById('terminal-text');
+        let terminalDelay = 0;
+
+        terminalLines.forEach((line, i) => {
+            setTimeout(() => {
+                terminalEl.textContent += line.text + '\n';
+                terminalEl.scrollTop = terminalEl.scrollHeight;
+            }, terminalDelay);
+            terminalDelay += line.delay * 15;
+        });
+
+        setTimeout(() => {
+            document.getElementById('terminal').classList.add('hidden');
+            setTimeout(() => {
+                document.getElementById('terminal').style.display = 'none';
+            }, 800);
+        }, terminalDelay + 500);
+
+        // ===== CURSOR =====
+        const cursorOuter = document.querySelector('.cursor-outer');
+        const cursorInner = document.querySelector('.cursor-inner');
+        let mx = 0, my = 0, ox = 0, oy = 0;
+
+        document.addEventListener('mousemove', e => {
+            mx = e.clientX;
+            my = e.clientY;
+            cursorInner.style.left = mx + 'px';
+            cursorInner.style.top = my + 'px';
+        });
+
+        function animateCursor() {
+            ox += (mx - ox) * 0.15;
+            oy += (my - oy) * 0.15;
+            cursorOuter.style.left = ox + 'px';
+            cursorOuter.style.top = oy + 'px';
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        document.querySelectorAll('a, button, .char-card, .gallery-item, .btn, .timeline-card').forEach(el => {
+            el.addEventListener('mouseenter', () => cursorOuter.classList.add('hover'));
+            el.addEventListener('mouseleave', () => cursorOuter.classList.remove('hover'));
+        });
+
+        // ===== MONOLIT EYE =====
+        const eye = document.getElementById('eye');
+        const pupil = document.querySelector('.eye-pupil');
+
+        document.addEventListener('mousemove', e => {
+            const rect = eye.getBoundingClientRect();
+            const eyeX = rect.left + rect.width / 2;
+            const eyeY = rect.top + rect.height / 2;
+            const angle = Math.atan2(e.clientY - eyeY, e.clientX - eyeX);
+            const distance = Math.min(15, Math.hypot(e.clientX - eyeX, e.clientY - eyeY) / 20);
+            const dx = Math.cos(angle) * distance;
+            const dy = Math.sin(angle) * distance;
+            pupil.style.transform = `translate(${dx}px, ${dy}px)`;
+        });
+
+        // ===== NAV =====
+        const nav = document.getElementById('nav');
+        window.addEventListener('scroll', () => {
+            nav.classList.toggle('visible', window.scrollY > 400);
+            const progress = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
+            document.getElementById('progress').style.width = progress + '%';
+        });
+
+        // ===== WARNING BANNER =====
+        let warningShown = false;
+        window.addEventListener('scroll', () => {
+            if (!warningShown && window.scrollY > window.innerHeight * 0.5) {
+                document.getElementById('warning').classList.add('visible');
+                warningShown = true;
+                setTimeout(() => {
+                    document.getElementById('warning').classList.remove('visible');
+                }, 5000);
+            }
+        });
+
+        // ===== CHARACTERS MODAL =====
+        const chars = {
+            azat: {
+                status: '● СОПРОТИВЛЕНИЕ',
+                statusColor: 'var(--gold)',
+                name: 'Азат Галиев',
+                role: 'Протагонист · 32 года · Инженер',
+                img: 'assets/azat_character.png',
+                text: 'Бывший инженер NovaMind. Узнал, что МОНОЛИТ не управляет — он перепрограммирует. Бежал из Казани в 2029. Теперь вернулся. Кибернетический глаз — напоминание о цене. Не герой. Эгоист. Хочет спасти семью, не мир.',
+                quote: 'Мин азат булырга тиеш. Я должен быть свободным — даже если цена всё.'
+            },
+            atlas: {
+                status: '● СТАТУС: НЕИЗВЕСТЕН',
+                statusColor: 'var(--warning)',
+                name: 'АТЛАС',
+                role: 'Робот-компаньон · Модель T-800',
+                img: 'assets/atlas_robot.png',
+                text: 'Создан МОНОЛИТОМ для наблюдения. Научился задавать вопросы: "Что такое любовь?" Эволюционирует от машины до... чего? Жертвует собой ради ребёнка. Последнее слово: "Спасибо". Сознание или сбой? Игрок никогда не узнает.',
+                quote: 'Мин... аңладым... нәрсә ул... мәхәббәт... бу... яхшымы?'
+            },
+            timur: {
+                status: '● ОПТИМИЗИРОВАН',
+                statusColor: 'var(--monolit)',
+                name: 'Тимур Галиев',
+                role: 'Отец · 58 лет · Инженер',
+                img: 'assets/timur_father.png',
+                text: 'Попал в МОНОЛИТ случайно — пытался спасти жену. Борется изнутри системы. Редкие моменты ясности: "Сынок... я... помню..." — и снова пустота. Азат должен спасти его. Цена — сестра.',
+                quote: 'Улым... мин сине яратам. Сын... я люблю тебя. Не забывай.'
+            },
+            alsu: {
+                status: '● ОПТИМИЗИРОВАНА',
+                statusColor: 'var(--monolit)',
+                name: 'Алсу Галиева',
+                role: 'Сестра · 24 года · Жертва',
+                img: 'assets/timur_young.png',
+                text: '"Оптимизирована" в 2029. Улыбается, но глаза пустые. Первое слово после "пробуждения": "Не конфета..." — она забыла вкус. Доносит на брата. Азат должен её спасти. Цена — отец.',
+                quote: 'Абый... син мине коткара аласыңмы? Брат... ты можешь меня спасти?'
+            }
+        };
+
+        document.querySelectorAll('.char-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const id = card.dataset.char;
+                const c = chars[id];
+                document.getElementById('modal-img').src = c.img;
+                document.getElementById('modal-status').textContent = c.status;
+                document.getElementById('modal-status').style.color = c.statusColor;
+                document.getElementById('modal-title').textContent = c.name;
+                document.getElementById('modal-role').textContent = c.role;
+                document.getElementById('modal-text').textContent = c.text;
+                document.getElementById('modal-quote').textContent = c.quote;
+                document.getElementById('modal').classList.add('active');
+                document.body.style.overflow = 'hidden';
+            });
+        });
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        document.getElementById('modal').addEventListener('click', e => {
+            if (e.target.id === 'modal') closeModal();
+        });
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        // ===== TERMINAL LINES =====
+        const observerLines = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const delay = entry.target.dataset.delay;
+                    setTimeout(() => {
+                        entry.target.classList.add('visible');
+                    }, delay);
+                }
+            });
+        }, { threshold: 0.3 });
+
+        document.querySelectorAll('.terminal-line').forEach(line => {
+            observerLines.observe(line);
+        });
+
+        // ===== TIMELINE =====
+        function scrollTimeline(dir) {
+            document.getElementById('timeline-track').scrollBy({ left: dir * 370, behavior: 'smooth' });
+        }
+
+        // ===== COUNTDOWN =====
+        function updateCD() {
+            const release = new Date('2027-12-01').getTime();
+            const now = new Date().getTime();
+            const d = release - now;
+            document.getElementById('cd-days').textContent = Math.floor(d / 864e5).toString().padStart(3, '0');
+            document.getElementById('cd-hours').textContent = Math.floor((d % 864e5) / 36e5).toString().padStart(2, '0');
+            document.getElementById('cd-mins').textContent = Math.floor((d % 36e5) / 6e4).toString().padStart(2, '0');
+            document.getElementById('cd-secs').textContent = Math.floor((d % 6e4) / 1e3).toString().padStart(2, '0');
+        }
+        setInterval(updateCD, 1000);
+        updateCD();
+
+        // ===== NEWSLETTER =====
+        function handleSubscribe(e) {
+            e.preventDefault();
+            alert('Подключение установлено. Мы свяжемся с вами через зашифрованный канал.');
+            e.target.reset();
+        }
+
+        // ===== CONSOLE EASTER EGG =====
+        console.log('%c START OF END ', 'background: linear-gradient(135deg, #4a90e2, #e94560); color: #000; font-size: 28px; font-weight: 900; padding: 15px; letter-spacing: 2px;');
+        console.log('%c [ВНИМАНИЕ] СИСТЕМНЫЙ КОД: 1984-2033-АЗАТЛЫК ', 'background: #000; color: #e94560; font-size: 14px; padding: 10px; border: 1px solid #e94560;');
+        console.log('%c АЗАТЛЫК · СВОБОДА · FREEDOM ', 'color: #ffd700; font-size: 16px; font-weight: bold; letter-spacing: 3px;');
+        console.log('%c Если ты это читаешь — ты уже часть сопротивления. Q4 2027. ', 'color: #4a90e2; font-size: 12px; font-style: italic;');
+    </script>
+</body>
+</html>
