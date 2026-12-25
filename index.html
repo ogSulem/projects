@@ -1009,10 +1009,11 @@
         const obs = new IntersectionObserver(entries => { entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }); }, { threshold: 0.15 });
         document.querySelectorAll('[data-scroll]').forEach(el => obs.observe(el));
 
-        // SCROLL-DRIVEN HORIZONTAL — PRECISE center detection
+        // SCROLL-DRIVEN HORIZONTAL — RELIABLE mode switching
         const storySection = document.getElementById('story');
         const storyHorizontal = document.querySelector('.story-horizontal');
         let scrollMode = 'vertical'; // 'vertical' or 'horizontal'
+        let wasInSection = false;
         
         if (storySection && storyHorizontal) {
             window.addEventListener('wheel', (e) => {
@@ -1022,19 +1023,21 @@
                 const viewportCenter = vh / 2;
                 const distance = Math.abs(sectionCenter - viewportCenter);
                 
-                // Mode switching logic
-                if (scrollMode === 'vertical') {
-                    // Switch to horizontal when section is EXACTLY centered (within 50px)
-                    if (distance < 50) {
-                        scrollMode = 'horizontal';
-                    }
+                // Check if section is in center zone
+                const inCenterZone = distance < vh * 0.15;
+                
+                // Mode switching with hysteresis
+                if (scrollMode === 'vertical' && inCenterZone) {
+                    scrollMode = 'horizontal';
+                    wasInSection = true;
                 } else if (scrollMode === 'horizontal') {
                     const maxScroll = storyHorizontal.scrollWidth - storyHorizontal.clientWidth;
                     const atRight = storyHorizontal.scrollLeft >= maxScroll - 1;
                     const atLeft = storyHorizontal.scrollLeft <= 0;
+                    const tryingToScrollPast = (atRight && e.deltaY > 0) || (atLeft && e.deltaY < 0);
                     
-                    // Switch back to vertical when at boundary AND section is no longer centered
-                    if ((atRight || atLeft) && distance > 100) {
+                    // Switch back to vertical when trying to scroll past boundary
+                    if (tryingToScrollPast) {
                         scrollMode = 'vertical';
                     }
                 }
@@ -1521,33 +1524,31 @@
             audioOffset = 0;
             audio1.play().catch(() => {});
             
+            let switchedTo2 = false, switchedTo3 = false;
+            
             // Switch to audio2 when audio1 reaches 12s
             audio1.addEventListener('timeupdate', function onTimeUpdate() {
-                if (audio1.currentTime >= 12) {
+                if (!switchedTo2 && audio1.currentTime >= 11.5) {
+                    switchedTo2 = true;
                     audio1.removeEventListener('timeupdate', onTimeUpdate);
                     audio1.pause();
                     currentAudio = audio2;
                     audioOffset = 12000;
+                    audio2.currentTime = 0;
                     audio2.play().catch(() => {});
                 }
             });
             
             // Switch to audio3 when audio2 reaches 28s (12+28=40s total)
             audio2.addEventListener('timeupdate', function onTimeUpdate() {
-                if (audio2.currentTime >= 28) {
+                if (!switchedTo3 && audio2.currentTime >= 27.5) {
+                    switchedTo3 = true;
                     audio2.removeEventListener('timeupdate', onTimeUpdate);
                     audio2.pause();
                     currentAudio = audio3;
                     audioOffset = 40000;
+                    audio3.currentTime = 0;
                     audio3.play().catch(() => {});
-                }
-            });
-            
-            // Stop when audio3 reaches 8s (40+8=48s total)
-            audio3.addEventListener('timeupdate', function onTimeUpdate() {
-                if (audio3.currentTime >= 8) {
-                    audio3.removeEventListener('timeupdate', onTimeUpdate);
-                    audio3.pause();
                 }
             });
         });
@@ -1618,6 +1619,14 @@
     </style>
     <script>
     (function(){
+        const term=document.getElementById('pageTerminal');
+        const loader=document.getElementById('pageLoader');
+        
+        // Wait for ALL images to load
+        const images = document.querySelectorAll('img');
+        let loadedCount = 0;
+        const totalImages = images.length;
+        
         const lines=[
             {t:'> Инициализация ядра МОНОЛИТ...',d:200},
             {t:'> Загрузка модулей безопасности... [OK]',d:300,c:'ok'},
@@ -1631,14 +1640,8 @@
             {t:'> Синхронизация данных...',d:350},
             {t:'> Проверка целостности... [OK]',d:300,c:'ok'},
             {t:'> Активация системы слежения... [OK]',d:400,c:'ok'},
-            {t:'> Загрузка ресурсов страницы...',d:500},
-            {t:'> Оптимизация производительности... [OK]',d:300,c:'ok'},
-            {t:'> Установка защищённого канала... [OK]',d:400,c:'ok'},
-            {t:'> МОНОЛИТ АКТИВИРОВАН',d:300,c:'warn'},
-            {t:'> ДОБРО ПОЖАЛОВАТЬ',d:500,c:'ok'},
         ];
-        const term=document.getElementById('pageTerminal');
-        const loader=document.getElementById('pageLoader');
+        
         let i=0;
         function addLine(){
             if(i<lines.length){
@@ -1650,7 +1653,66 @@
                 i++;
                 setTimeout(addLine,l.d);
             }else{
-                setTimeout(()=>{loader.style.display='none';},500);
+                // Show loading progress
+                const progressLine = document.createElement('div');
+                progressLine.className='line';
+                progressLine.textContent = `> Загрузка ресурсов... [0/${totalImages}]`;
+                term.appendChild(progressLine);
+                
+                // Wait for all images
+                images.forEach(img => {
+                    if(img.complete) {
+                        loadedCount++;
+                        progressLine.textContent = `> Загрузка ресурсов... [${loadedCount}/${totalImages}]`;
+                    } else {
+                        img.onload = img.onerror = () => {
+                            loadedCount++;
+                            progressLine.textContent = `> Загрузка ресурсов... [${loadedCount}/${totalImages}]`;
+                            
+                            if(loadedCount >= totalImages) {
+                                // All loaded, finish terminal
+                                setTimeout(() => {
+                                    const doneLine = document.createElement('div');
+                                    doneLine.className='line ok';
+                                    doneLine.textContent = '> Все ресурсы загружены... [OK]';
+                                    term.appendChild(doneLine);
+                                    
+                                    setTimeout(() => {
+                                        const finalLine = document.createElement('div');
+                                        finalLine.className='line warn';
+                                        finalLine.textContent = '> МОНОЛИТ АКТИВИРОВАН';
+                                        term.appendChild(finalLine);
+                                        
+                                        setTimeout(() => {
+                                            loader.style.display='none';
+                                        }, 500);
+                                    }, 300);
+                                }, 200);
+                            }
+                        };
+                    }
+                });
+                
+                // If all already loaded
+                if(loadedCount >= totalImages) {
+                    setTimeout(() => {
+                        const doneLine = document.createElement('div');
+                        doneLine.className='line ok';
+                        doneLine.textContent = '> Все ресурсы загружены... [OK]';
+                        term.appendChild(doneLine);
+                        
+                        setTimeout(() => {
+                            const finalLine = document.createElement('div');
+                            finalLine.className='line warn';
+                            finalLine.textContent = '> МОНОЛИТ АКТИВИРОВАН';
+                            term.appendChild(finalLine);
+                            
+                            setTimeout(() => {
+                                loader.style.display='none';
+                            }, 500);
+                        }, 300);
+                    }, 200);
+                }
             }
         }
         addLine();
