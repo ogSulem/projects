@@ -4,11 +4,10 @@
 
 ## 🚀 Развёртывание
 
-Сайт автоматически развёртывается из ветки `arena/afdaa616-projects`.
+Сайт автоматически развёртывается из ветки `arena/afdaa616-projects` через GitHub Actions.
 
 ### URL:
-- **GitHub Pages:** https://ogsulem.github.io/projects/site/
-- **Custom domain:** startofend.game (требует настройки DNS)
+- **GitHub Pages:** https://ogsulem.github.io/projects/
 
 ## 📁 Структура
 
