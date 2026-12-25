@@ -63,19 +63,19 @@
         @media (max-width: 700px) { .surveillance-bar { font-size: 0.45rem; } .surv-section { gap: 3px; padding: 0 3px; } }
         @media (max-width: 400px) { .surv-ip { display: none; } }
 
-        /* MONOLIT EYE — FIXED below nav bar */
+        /* MONOLIT EYE — FIXED below surveillance bar, enhanced */
         .monolit-eye {
             position: fixed;
-            top: calc(74px + var(--safe-top));
-            right: 16px;
-            width: 50px; height: 50px;
+            top: calc(32px + var(--safe-top));
+            right: 10px;
+            width: 40px; height: 40px;
             z-index: 150;
             pointer-events: none;
-            opacity: 0.8;
+            opacity: 0.9;
         }
-        .monolit-eye svg { width: 100%; height: 100%; filter: drop-shadow(0 0 10px rgba(74,144,226,0.5)); }
-        .eye-pupil { transition: transform 0.2s ease-out; }
-        @media (max-width: 600px) { .monolit-eye { width: 36px; height: 36px; right: 10px; top: calc(66px + var(--safe-top)); } }
+        .monolit-eye svg { width: 100%; height: 100%; filter: drop-shadow(0 0 15px rgba(74,144,226,0.8)); }
+        .eye-pupil { transition: transform 0.1s ease-out; }
+        @media (max-width: 600px) { .monolit-eye { width: 28px; height: 28px; right: 6px; top: calc(30px + var(--safe-top)); } }
 
         /* OVERLAYS */
         .noise { position: fixed; inset: 0; pointer-events: none; z-index: 9998; opacity: 0.03; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
@@ -177,15 +177,15 @@
         .story-horizontal::-webkit-scrollbar { height: 4px; }
         .story-horizontal::-webkit-scrollbar-track { background: var(--dark); }
         .story-horizontal::-webkit-scrollbar-thumb { background: var(--monolit); border-radius: 2px; }
-        .story-h-track { display: flex; gap: 16px; min-width: max-content; padding: 0 24px; }
-        .story-h-item { flex: 0 0 280px; background: var(--dark); border: 1px solid rgba(74,144,226,0.15); overflow: hidden; transition: all 0.4s; }
-        .story-h-item:hover { border-color: var(--monolit); transform: translateY(-4px); box-shadow: 0 12px 30px rgba(74,144,226,0.15); }
-        .story-h-item img { width: 100%; height: 160px; object-fit: cover; filter: brightness(0.8) contrast(1.1); display: block; }
-        .story-h-content { padding: 16px; display: flex; flex-direction: column; gap: 6px; }
-        .story-h-year { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 900; color: var(--warning); letter-spacing: 1px; display: block; }
-        .story-h-title { font-size: 0.95rem; font-weight: 700; display: block; line-height: 1.3; }
-        .story-h-desc { font-size: 0.75rem; color: rgba(255,255,255,0.5); line-height: 1.5; display: block; }
-        @media (max-width: 500px) { .story-h-item { flex: 0 0 240px; } .story-h-item img { height: 130px; } }
+        .story-h-track { display: flex; gap: 20px; min-width: max-content; padding: 0 24px; }
+        .story-h-item { flex: 0 0 320px; background: var(--dark); border: 1px solid rgba(74,144,226,0.15); overflow: hidden; transition: all 0.4s; }
+        .story-h-item:hover { border-color: var(--monolit); transform: translateY(-6px); box-shadow: 0 16px 40px rgba(74,144,226,0.2); }
+        .story-h-item img { width: 100%; height: 180px; object-fit: cover; filter: brightness(0.8) contrast(1.1); display: block; }
+        .story-h-content { padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+        .story-h-year { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; font-weight: 900; color: var(--warning); letter-spacing: 1px; display: block; }
+        .story-h-title { font-size: 1.05rem; font-weight: 700; display: block; line-height: 1.3; }
+        .story-h-desc { font-size: 0.8rem; color: rgba(255,255,255,0.55); line-height: 1.5; display: block; }
+        @media (max-width: 500px) { .story-h-item { flex: 0 0 260px; } .story-h-item img { height: 140px; } .story-h-content { padding: 14px; } }
 
         /* INFO BANNER */
         .info-banner { background: linear-gradient(135deg, rgba(74,144,226,0.06), rgba(5,5,8,0.95)); border: 1px solid rgba(74,144,226,0.3); padding: 40px 24px; max-width: 950px; margin: 40px auto 0; text-align: center; }
@@ -491,6 +491,16 @@
                 <div class="teaser-progress" id="teaserProgress"></div>
             </div>
         </div>
+        <div class="info-banner" data-scroll>
+            <div class="section-label" style="color: var(--monolit);">Официальная информация МОНОЛИТА</div>
+            <div class="stat-row">
+                <div class="stat"><span class="stat-num">94.7%</span><span class="stat-label">Оптимизация</span></div>
+                <div class="stat"><span class="stat-num">0.0%</span><span class="stat-label">Преступность</span></div>
+                <div class="stat"><span class="stat-num">100%</span><span class="stat-label">Счастье</span></div>
+                <div class="stat"><span class="stat-num">50M</span><span class="stat-label">Оптимизировано</span></div>
+            </div>
+            <p style="font-family: 'JetBrains Mono', monospace; font-size: 0.55rem; color: rgba(255,255,255,0.25); letter-spacing: 1px;">МОНОЛИТ ЗАБОТИТСЯ · МОНОЛИТ УПРАВЛЯЕТ · МОНОЛИТ СЛЕДИТ</p>
+        </div>
     </section>
 
     <!-- STORY + TIMELINE COMBINED — HORIZONTAL SCROLL WITH ART -->
@@ -560,16 +570,6 @@
                 </div>
             </div>
         </div>
-        <div class="info-banner" data-scroll>
-            <div class="section-label" style="color: var(--monolit);">Официальная информация МОНОЛИТА</div>
-            <div class="stat-row">
-                <div class="stat"><span class="stat-num">94.7%</span><span class="stat-label">Оптимизация</span></div>
-                <div class="stat"><span class="stat-num">0.0%</span><span class="stat-label">Преступность</span></div>
-                <div class="stat"><span class="stat-num">100%</span><span class="stat-label">Счастье</span></div>
-                <div class="stat"><span class="stat-num">50M</span><span class="stat-label">Оптимизировано</span></div>
-            </div>
-            <p style="font-family: 'JetBrains Mono', monospace; font-size: 0.55rem; color: rgba(255,255,255,0.25); letter-spacing: 1px;">МОНОЛИТ ЗАБОТИТСЯ · МОНОЛИТ УПРАВЛЯЕТ · МОНОЛИТ СЛЕДИТ</p>
-        </div>
     </section>
 
     <!-- QUOTE -->
@@ -582,8 +582,8 @@
     <!-- DOSSIER -->
     <section class="dossier-section" id="dossier">
         <div class="section-label">База данных МОНОЛИТА</div>
-        <h2 class="section-title">Досье граждан</h2>
-        <p class="section-desc">Полный профиль, инциденты, последнее местонахождение.</p>
+        <h2 class="section-title">Разыскиваемые</h2>
+        <p class="section-desc">Особый контроль. Местоположение неизвестно. При обнаружении — сообщить.</p>
         <div class="dossier-grid">
             <div class="dossier-card" data-char="azat">
                 <div class="dossier-img-wrap">
@@ -1007,6 +1007,31 @@
         const obs = new IntersectionObserver(entries => { entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }); }, { threshold: 0.15 });
         document.querySelectorAll('[data-scroll]').forEach(el => obs.observe(el));
 
+        // SCROLL-DRIVEN HORIZONTAL for timeline
+        const storySection = document.getElementById('story');
+        const storyHorizontal = document.querySelector('.story-horizontal');
+        let storyInViewport = false;
+        
+        if (storySection && storyHorizontal) {
+            const storyObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => { storyInViewport = entry.isIntersecting; });
+            }, { threshold: 0.1 });
+            storyObserver.observe(storySection);
+            
+            window.addEventListener('scroll', () => {
+                if (!storyInViewport) return;
+                const rect = storySection.getBoundingClientRect();
+                const sectionHeight = storySection.offsetHeight;
+                const viewportHeight = window.innerHeight;
+                
+                if (rect.top < viewportHeight && rect.bottom > 0) {
+                    const progress = (viewportHeight - rect.top) / (viewportHeight + sectionHeight);
+                    const maxScroll = storyHorizontal.scrollWidth - storyHorizontal.clientWidth;
+                    storyHorizontal.scrollLeft = progress * maxScroll;
+                }
+            }, { passive: true });
+        }
+
         // SCROLL INDICATOR CLICK
         document.querySelector('.scroll-indicator').addEventListener('click', () => {
             document.getElementById('story').scrollIntoView({ behavior: 'smooth' });
@@ -1118,37 +1143,37 @@
         window.addEventListener('resize', resizeCanvas);
 
         let playing = false, startTime = 0;
-        const DURATION = 55000;
+        const DURATION = 45000;
 
-        // Script: NEWS → HIJACK → TRACKING (synced to audio)
+        // Script: NEWS (12s) → HIJACK (20s) → TRACKING (13s) — synced to v2 audio
         const script = [
-            // ACT 1: NEWS (0-18s) — MOLOLIT propaganda
+            // ACT 1: NEWS (0-12s) — МОНОЛИТ реклама
             { time: 0,     caption: 'КАЗАНЬ · НОВОСТИ · 2033', color: '#4a90e2', phase: 'news' },
-            { time: 3500,  caption: 'МОНОЛИТ v5.3 обеспечивает безопасность', color: '#4a90e2', phase: 'news' },
-            { time: 6500,  caption: 'Оптимизация: 94.7%', color: '#4a90e2', phase: 'news' },
-            { time: 9500,  caption: 'Преступность: 0%', color: '#4a90e2', phase: 'news' },
-            { time: 12000, caption: 'Счастье граждан: ГАРАНТИРОВАНО', color: '#4a90e2', phase: 'news' },
-            { time: 15000, caption: 'Сопротивление невозможно. МОНОЛИТ заботится.', color: '#4a90e2', phase: 'news' },
+            { time: 2000,  caption: 'МОНОЛИТ v5.3 обеспечивает безопасность', color: '#4a90e2', phase: 'news' },
+            { time: 4000,  caption: 'Уровень оптимизации: 94.7%', color: '#4a90e2', phase: 'news' },
+            { time: 6000,  caption: 'Преступность: 0%', color: '#4a90e2', phase: 'news' },
+            { time: 8000,  caption: 'Экономический рост: +12%', color: '#4a90e2', phase: 'news' },
+            { time: 10000, caption: 'Каждый гражданин счастлив', color: '#4a90e2', phase: 'news' },
 
-            // ACT 2: HIJACK (18-38s) — AZAT
-            { time: 18500, caption: '⚠ ПЕРЕХВАТ СИГНАЛА', color: '#e94560', phase: 'hijack' },
-            { time: 20500, caption: 'НЕТ! Слушайте меня!', color: '#e94560', phase: 'azat' },
-            { time: 23000, caption: 'Это ложь! МОНОЛИТ УБИВАЕТ!', color: '#e94560', phase: 'azat' },
-            { time: 26000, caption: 'Моя мама не помнит меня.', color: '#ffd700', phase: 'azat' },
-            { time: 29000, caption: 'Сестра доносит. Улыбается... и доносит.', color: '#ffd700', phase: 'azat' },
-            { time: 32000, caption: 'Они забрали нашу свободу!', color: '#ffd700', phase: 'azat' },
-            { time: 34500, caption: 'НО ВЫ МОЖЕТЕ СОПРОТИВЛЯТЬСЯ!', color: '#ffd700', phase: 'azat' },
-            { time: 36500, caption: 'АЗАТЛЫК! СВОБОДА! Мы — начало конца!', color: '#ffd700', phase: 'azat' },
+            // ACT 2: HIJACK (12-32s) — АЗАТ
+            { time: 12000, caption: '⚠ ПЕРЕХВАТ СИГНАЛА', color: '#e94560', phase: 'hijack' },
+            { time: 13500, caption: 'НЕТ! Не слушайте его!', color: '#e94560', phase: 'azat' },
+            { time: 15500, caption: 'Это ложь! МОНОЛИТ контролирует!', color: '#e94560', phase: 'azat' },
+            { time: 18000, caption: 'Моя мама... она больше не моя мама.', color: '#ffd700', phase: 'azat' },
+            { time: 21000, caption: 'Она смотрит пустыми глазами и улыбается.', color: '#ffd700', phase: 'azat' },
+            { time: 24000, caption: 'Моя сестра... она доносит.', color: '#ffd700', phase: 'azat' },
+            { time: 26500, caption: 'Улыбается и доносит.', color: '#ffd700', phase: 'azat' },
+            { time: 28500, caption: 'Но есть надежда! Азатлык! Свобода!', color: '#ffd700', phase: 'azat' },
+            { time: 30500, caption: 'Мы ещё живы! Мы ещё боремся!', color: '#ffd700', phase: 'azat' },
 
-            // ACT 3: TRACKING (38-55s) — MOLOLIT
-            { time: 39000, caption: '⚠ ПЕРЕХВАТ ОБНАРУЖЕН', color: '#e94560', phase: 'track' },
-            { time: 41000, caption: 'Перехватчик: KG-2033-0847', color: '#e94560', phase: 'track' },
-            { time: 43000, caption: 'Угроза: КРИТИЧЕСКИЙ', color: '#e94560', phase: 'track' },
-            { time: 45000, caption: 'Казань, сектор 7', color: '#e94560', phase: 'track' },
-            { time: 47000, caption: 'Отслеживание...', color: '#e94560', phase: 'track' },
-            { time: 49000, caption: 'Отслеживание завершено.', color: '#e94560', phase: 'track' },
-            { time: 51000, caption: 'МОНОЛИТ рекомендует: сообщите о подозрительных.', color: '#e94560', phase: 'track' },
-            { time: 53000, caption: 'МОНОЛИТ ЗАБОТИТСЯ.', color: '#e94560', phase: 'track' },
+            // ACT 3: TRACKING (32-45s) — МОНОЛИТ
+            { time: 32000, caption: '⚠ ПЕРЕХВАТ ОБНАРУЖЕН', color: '#e94560', phase: 'track' },
+            { time: 34000, caption: 'Перехватчик: KG-2033-0847', color: '#e94560', phase: 'track' },
+            { time: 36000, caption: 'Угроза: КРИТИЧЕСКИЙ', color: '#e94560', phase: 'track' },
+            { time: 38000, caption: 'Казань, сектор 7', color: '#e94560', phase: 'track' },
+            { time: 40000, caption: 'Отслеживание...', color: '#e94560', phase: 'track' },
+            { time: 42000, caption: 'Отслеживание завершено.', color: '#e94560', phase: 'track' },
+            { time: 43500, caption: 'МОНОЛИТ ЗАБОТИТСЯ.', color: '#e94560', phase: 'track' },
         ];
 
         let audio1 = null, audio2 = null, audio3 = null;
@@ -1414,8 +1439,8 @@
             audio1.volume = 0.8; audio2.volume = 0.8; audio3.volume = 0.8;
 
             audioManager.play(audio1);
-            setTimeout(() => { audioManager.play(audio2); haptic(50); }, 18500);
-            setTimeout(() => { audioManager.play(audio3); haptic(30); }, 39000);
+            setTimeout(() => { audioManager.play(audio2); haptic(50); }, 12000);
+            setTimeout(() => { audioManager.play(audio3); haptic(30); }, 32000);
 
             requestAnimationFrame(drawFrame);
         });
