@@ -1009,49 +1009,55 @@
         const obs = new IntersectionObserver(entries => { entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }); }, { threshold: 0.15 });
         document.querySelectorAll('[data-scroll]').forEach(el => obs.observe(el));
 
-        // SCROLL-DRIVEN HORIZONTAL — CENTER ZONE hijack
+        // SCROLL-DRIVEN HORIZONTAL — ABSOLUTE hijack with sticky mode
         const storySection = document.getElementById('story');
         const storyHorizontal = document.querySelector('.story-horizontal');
-        let horizontalMode = false;
+        let horizontalLocked = false;
         
         if (storySection && storyHorizontal) {
-            // Window-level wheel hijack — CENTER DETECTION
+            // Window-level wheel hijack — COMPLETE CONTROL
             window.addEventListener('wheel', (e) => {
                 const rect = storySection.getBoundingClientRect();
                 const vh = window.innerHeight;
-                const sectionCenter = rect.top + rect.height / 2;
-                const viewportCenter = vh / 2;
                 
-                // Is section center near viewport center? (within 15% of viewport height)
-                const distance = Math.abs(sectionCenter - viewportCenter);
-                const isInCenter = distance < vh * 0.15;
+                // Check if section is in viewport (any part visible)
+                const isVisible = rect.top < vh && rect.bottom > 0;
                 
-                // Enter horizontal mode when section is centered
-                if (isInCenter) {
-                    horizontalMode = true;
+                if (isVisible && !horizontalLocked) {
+                    // Check if section is near center (within 30% of viewport)
+                    const sectionCenter = rect.top + rect.height / 2;
+                    const viewportCenter = vh / 2;
+                    const distance = Math.abs(sectionCenter - viewportCenter);
+                    
+                    if (distance < vh * 0.3) {
+                        // Lock into horizontal mode
+                        horizontalLocked = true;
+                    }
                 }
                 
-                // If in horizontal mode
-                if (horizontalMode) {
+                // If locked in horizontal mode
+                if (horizontalLocked) {
+                    // ALWAYS prevent vertical scroll
                     e.preventDefault();
                     e.stopPropagation();
                     
                     const maxScroll = storyHorizontal.scrollWidth - storyHorizontal.clientWidth;
                     const currentScroll = storyHorizontal.scrollLeft;
                     
-                    // Convert to horizontal (4x speed)
-                    storyHorizontal.scrollLeft = Math.max(0, Math.min(maxScroll, currentScroll + e.deltaY * 4));
+                    // Convert to horizontal (5x speed for faster response)
+                    storyHorizontal.scrollLeft = Math.max(0, Math.min(maxScroll, currentScroll + e.deltaY * 5));
                     updateActiveCard();
                     
-                    // Exit when at boundary and scrolling past
-                    const atRight = storyHorizontal.scrollLeft >= maxScroll - 1 && e.deltaY > 0;
-                    const atLeft = storyHorizontal.scrollLeft <= 0 && e.deltaY < 0;
+                    // Unlock ONLY when at boundary AND user continues scrolling past
+                    const atRight = storyHorizontal.scrollLeft >= maxScroll - 1;
+                    const atLeft = storyHorizontal.scrollLeft <= 0;
+                    const scrollingRight = e.deltaY > 0;
+                    const scrollingLeft = e.deltaY < 0;
                     
-                    if (atRight || atLeft) {
-                        horizontalMode = false;
+                    if ((atRight && scrollingRight) || (atLeft && scrollingLeft)) {
+                        horizontalLocked = false;
                     }
                 }
-                // Otherwise vertical scroll passes through
             }, { passive: false });
 
             // Active card detection
@@ -1204,42 +1210,42 @@
         window.addEventListener('resize', resizeCanvas);
 
         let playing = false, startTime = 0;
-        const DURATION = 44000; // 10 + 26 + 8 = 44s total
+        const DURATION = 48000; // 12 + 28 + 8 = 48s total (more time for audio)
         let audio1 = null, audio2 = null, audio3 = null;
 
-        // Script with BALANCED pacing — no rushing, no lagging
+        // Script with SLOW pacing — audio has plenty of time
         const script = [
-            // ACT 1: NEWS (0-10s) — МОНОЛИТ реклама (6 captions over 10s = ~1.7s each)
+            // ACT 1: NEWS (0-12s) — МОНОЛИТ реклама (6 captions over 12s = 2s each)
             { time: 0,     caption: 'КАЗАНЬ · НОВОСТИ · 2033', color: '#4a90e2', phase: 'news' },
-            { time: 1700,  caption: 'МОНОЛИТ v5.3 обеспечивает безопасность', color: '#4a90e2', phase: 'news' },
-            { time: 3400,  caption: 'Уровень оптимизации: 94.7%', color: '#4a90e2', phase: 'news' },
-            { time: 5100,  caption: 'Преступность: 0%', color: '#4a90e2', phase: 'news' },
-            { time: 6800,  caption: 'Экономический рост: +12%', color: '#4a90e2', phase: 'news' },
-            { time: 8500,  caption: 'Каждый гражданин счастлив', color: '#4a90e2', phase: 'news' },
+            { time: 2000,  caption: 'МОНОЛИТ v5.3 обеспечивает безопасность', color: '#4a90e2', phase: 'news' },
+            { time: 4000,  caption: 'Уровень оптимизации: 94.7%', color: '#4a90e2', phase: 'news' },
+            { time: 6000,  caption: 'Преступность: 0%', color: '#4a90e2', phase: 'news' },
+            { time: 8000,  caption: 'Экономический рост: +12%', color: '#4a90e2', phase: 'news' },
+            { time: 10000, caption: 'Каждый гражданин счастлив', color: '#4a90e2', phase: 'news' },
 
-            // ACT 2: HIJACK (10-36s) — АЗАТ (13 captions over 26s = 2s each)
-            { time: 10000, caption: '⚠ ПЕРЕХВАТ СИГНАЛА', color: '#e94560', phase: 'hijack' },
-            { time: 12000, caption: 'НЕТ! Не слушайте его!', color: '#e94560', phase: 'azat' },
-            { time: 14000, caption: 'Это ложь! МОНОЛИТ контролирует!', color: '#e94560', phase: 'azat' },
-            { time: 16000, caption: 'Моя мама... она больше не моя мама.', color: '#ffd700', phase: 'azat' },
-            { time: 18000, caption: 'Она смотрит пустыми глазами.', color: '#ffd700', phase: 'azat' },
-            { time: 20000, caption: 'Моя сестра... она доносит.', color: '#ffd700', phase: 'azat' },
-            { time: 22000, caption: 'Улыбается... и доносит.', color: '#ffd700', phase: 'azat' },
-            { time: 24000, caption: 'Они забрали нашу свободу!', color: '#ffd700', phase: 'azat' },
-            { time: 26000, caption: 'НО ВЫ МОЖЕТЕ СОПРОТИВЛЯТЬСЯ!', color: '#ffd700', phase: 'azat' },
-            { time: 28000, caption: 'АЗАТЛЫК! СВОБОДА!', color: '#ffd700', phase: 'azat' },
-            { time: 30000, caption: 'Мы ещё живы!', color: '#ffd700', phase: 'azat' },
-            { time: 32000, caption: 'Мы ещё боремся!', color: '#ffd700', phase: 'azat' },
-            { time: 34000, caption: 'СОПРОТИВЛЕНИЕ НАЧИНАЕТСЯ!', color: '#ffd700', phase: 'azat' },
+            // ACT 2: HIJACK (12-40s) — АЗАТ (13 captions over 28s = ~2.2s each)
+            { time: 12000, caption: '⚠ ПЕРЕХВАТ СИГНАЛА', color: '#e94560', phase: 'hijack' },
+            { time: 14200, caption: 'НЕТ! Не слушайте его!', color: '#e94560', phase: 'azat' },
+            { time: 16400, caption: 'Это ложь! МОНОЛИТ контролирует!', color: '#e94560', phase: 'azat' },
+            { time: 18600, caption: 'Моя мама... она больше не моя мама.', color: '#ffd700', phase: 'azat' },
+            { time: 20800, caption: 'Она смотрит пустыми глазами.', color: '#ffd700', phase: 'azat' },
+            { time: 23000, caption: 'Моя сестра... она доносит.', color: '#ffd700', phase: 'azat' },
+            { time: 25200, caption: 'Улыбается... и доносит.', color: '#ffd700', phase: 'azat' },
+            { time: 27400, caption: 'Они забрали нашу свободу!', color: '#ffd700', phase: 'azat' },
+            { time: 29600, caption: 'НО ВЫ МОЖЕТЕ СОПРОТИВЛЯТЬСЯ!', color: '#ffd700', phase: 'azat' },
+            { time: 31800, caption: 'АЗАТЛЫК! СВОБОДА!', color: '#ffd700', phase: 'azat' },
+            { time: 34000, caption: 'Мы ещё живы!', color: '#ffd700', phase: 'azat' },
+            { time: 36200, caption: 'Мы ещё боремся!', color: '#ffd700', phase: 'azat' },
+            { time: 38400, caption: 'СОПРОТИВЛЕНИЕ НАЧИНАЕТСЯ!', color: '#ffd700', phase: 'azat' },
 
-            // ACT 3: TRACKING (36-44s) — МОНОЛИТ (7 captions over 8s = ~1.1s each)
-            { time: 36000, caption: '⚠ ПЕРЕХВАТ ОБНАРУЖЕН', color: '#e94560', phase: 'track' },
-            { time: 37100, caption: 'Перехватчик: KG-2033-0847', color: '#e94560', phase: 'track' },
-            { time: 38200, caption: 'Угроза: КРИТИЧЕСКИЙ', color: '#e94560', phase: 'track' },
-            { time: 39300, caption: 'Казань, сектор 7', color: '#e94560', phase: 'track' },
-            { time: 40400, caption: 'Отслеживание...', color: '#e94560', phase: 'track' },
-            { time: 41500, caption: 'Отслеживание завершено.', color: '#e94560', phase: 'track' },
-            { time: 42600, caption: 'МОНОЛИТ ЗАБОТИТСЯ.', color: '#e94560', phase: 'track' },
+            // ACT 3: TRACKING (40-48s) — МОНОЛИТ (7 captions over 8s = ~1.1s each)
+            { time: 40000, caption: '⚠ ПЕРЕХВАТ ОБНАРУЖЕН', color: '#e94560', phase: 'track' },
+            { time: 41100, caption: 'Перехватчик: KG-2033-0847', color: '#e94560', phase: 'track' },
+            { time: 42200, caption: 'Угроза: КРИТИЧЕСКИЙ', color: '#e94560', phase: 'track' },
+            { time: 43300, caption: 'Казань, сектор 7', color: '#e94560', phase: 'track' },
+            { time: 44400, caption: 'Отслеживание...', color: '#e94560', phase: 'track' },
+            { time: 45500, caption: 'Отслеживание завершено.', color: '#e94560', phase: 'track' },
+            { time: 46600, caption: 'МОНОЛИТ ЗАБОТИТСЯ.', color: '#e94560', phase: 'track' },
         ];
 
         function drawNewsScreen(w, h, elapsed) {
@@ -1494,6 +1500,14 @@
             }
         }
 
+        // PRELOAD audio during page load (terminal gives us time)
+        audio1 = new Audio('assets/broadcast_v2_intro.mp3');
+        audio2 = new Audio('assets/broadcast_v2_hijack.mp3');
+        audio3 = new Audio('assets/broadcast_v2_track.mp3');
+        audio1.volume = 0.8; audio2.volume = 0.8; audio3.volume = 0.8;
+        audio1.preload = 'auto'; audio2.preload = 'auto'; audio3.preload = 'auto';
+        audio1.load(); audio2.load(); audio3.load();
+        
         document.getElementById('teaserVideo').addEventListener('click', () => {
             if (playing) return;
             
@@ -1501,35 +1515,26 @@
             startTime = performance.now();
             overlay.style.display = 'none';
             
-            // Create audio elements
-            audio1 = new Audio('assets/broadcast_v2_intro.mp3');
-            audio2 = new Audio('assets/broadcast_v2_hijack.mp3');
-            audio3 = new Audio('assets/broadcast_v2_track.mp3');
-            audio1.volume = 0.8; audio2.volume = 0.8; audio3.volume = 0.8;
-            audio1.preload = 'auto'; audio2.preload = 'auto'; audio3.preload = 'auto';
-            
             // Start animation
             requestAnimationFrame(drawFrame);
             
-            // Start audio synchronized
-            setTimeout(() => {
-                audio1.play().catch(() => {});
-            }, 100);
+            // Start audio immediately (already preloaded)
+            audio1.play().catch(() => {});
             
-            // Audio sequence
+            // Audio sequence (synced to real durations with buffer)
             setTimeout(() => {
                 audio1.pause();
                 audio2.play().catch(() => {});
-            }, 10000);
+            }, 12000);
             
             setTimeout(() => {
                 audio2.pause();
                 audio3.play().catch(() => {});
-            }, 36000);
+            }, 40000);
             
             setTimeout(() => {
                 audio3.pause();
-            }, 44000);
+            }, 48000);
         });
         
         // VISIBILITY CHANGE — pause/resume
@@ -1544,9 +1549,9 @@
                 pausedByVisibility = false;
                 // Resume the audio that should be playing based on elapsed time
                 const elapsed = performance.now() - startTime;
-                if (elapsed < 10000 && audio1) audio1.play().catch(() => {});
-                else if (elapsed < 36000 && audio2) audio2.play().catch(() => {});
-                else if (elapsed < 44000 && audio3) audio3.play().catch(() => {});
+                if (elapsed < 12000 && audio1) audio1.play().catch(() => {});
+                else if (elapsed < 40000 && audio2) audio2.play().catch(() => {});
+                else if (elapsed < 48000 && audio3) audio3.play().catch(() => {});
             }
         });
 
