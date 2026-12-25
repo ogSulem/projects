@@ -171,14 +171,14 @@
         .section-title { font-size: clamp(1.7rem, 5.5vw, 2.8rem); font-weight: 900; line-height: 1.1; margin-bottom: 16px; }
         .section-desc { color: rgba(255,255,255,0.45); font-size: 0.95rem; line-height: 1.7; max-width: 700px; }
 
-        /* STORY — HORIZONTAL with snap scroll */
+        /* STORY — HORIZONTAL smooth scroll */
         .story-section { background: var(--gray); }
-        .story-horizontal { width: 100%; overflow-x: auto; overflow-y: hidden; padding: 40px 0 50px; -webkit-overflow-scrolling: touch; scroll-snap-type: x mandatory; }
+        .story-horizontal { width: 100%; overflow-x: auto; overflow-y: hidden; padding: 40px 0 50px; -webkit-overflow-scrolling: touch; }
         .story-horizontal::-webkit-scrollbar { height: 4px; }
         .story-horizontal::-webkit-scrollbar-track { background: var(--dark); }
         .story-horizontal::-webkit-scrollbar-thumb { background: var(--monolit); border-radius: 2px; }
         .story-h-track { display: flex; gap: 20px; min-width: max-content; padding: 0 calc(50vw - 150px); }
-        .story-h-item { flex: 0 0 300px; background: var(--dark); border: 1px solid rgba(74,144,226,0.15); overflow: hidden; transition: all 0.4s cubic-bezier(0.4,0,0.2,1); scroll-snap-align: center; transform: scale(0.85); opacity: 0.5; }
+        .story-h-item { flex: 0 0 300px; background: var(--dark); border: 1px solid rgba(74,144,226,0.15); overflow: hidden; transition: all 0.4s cubic-bezier(0.4,0,0.2,1); transform: scale(0.85); opacity: 0.5; }
         .story-h-item.active { transform: scale(1.05); opacity: 1; border-color: var(--monolit); box-shadow: 0 20px 50px rgba(74,144,226,0.25); }
         .story-h-item:hover { border-color: var(--monolit); }
         .story-h-item img { width: 100%; height: 180px; object-fit: cover; filter: brightness(0.8) contrast(1.1); display: block; transition: all 0.4s; }
@@ -1009,26 +1009,32 @@
         const obs = new IntersectionObserver(entries => { entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }); }, { threshold: 0.15 });
         document.querySelectorAll('[data-scroll]').forEach(el => obs.observe(el));
 
-        // SCROLL-DRIVEN HORIZONTAL with smart hijack
+        // SCROLL-DRIVEN HORIZONTAL — hijack at window level
         const storySection = document.getElementById('story');
         const storyHorizontal = document.querySelector('.story-horizontal');
         
         if (storySection && storyHorizontal) {
-            // Smart wheel hijack — only when in horizontal scroll range
-            storyHorizontal.addEventListener('wheel', (e) => {
-                const maxScroll = storyHorizontal.scrollWidth - storyHorizontal.clientWidth;
-                const atStart = storyHorizontal.scrollLeft <= 0 && e.deltaY < 0;
-                const atEnd = storyHorizontal.scrollLeft >= maxScroll - 1 && e.deltaY > 0;
+            // Window-level wheel hijack
+            window.addEventListener('wheel', (e) => {
+                const rect = storySection.getBoundingClientRect();
+                const viewportHeight = window.innerHeight;
+                const sectionMiddle = rect.top + (rect.height / 2);
+                const viewportMiddle = viewportHeight / 2;
+                const distanceFromMiddle = Math.abs(sectionMiddle - viewportMiddle);
                 
-                if (atStart || atEnd) {
-                    // At boundary — let vertical scroll pass through
-                    return;
+                // Hijack when section is near viewport center (within 200px)
+                if (distanceFromMiddle < 200 && rect.top < viewportHeight && rect.bottom > 0) {
+                    const maxScroll = storyHorizontal.scrollWidth - storyHorizontal.clientWidth;
+                    const atStart = storyHorizontal.scrollLeft <= 0 && e.deltaY < 0;
+                    const atEnd = storyHorizontal.scrollLeft >= maxScroll - 1 && e.deltaY > 0;
+                    
+                    if (!atStart && !atEnd) {
+                        e.preventDefault();
+                        // Amplify scroll speed (3x multiplier)
+                        storyHorizontal.scrollLeft += e.deltaY * 3;
+                        updateActiveCard();
+                    }
                 }
-                
-                // Within horizontal range — hijack to horizontal
-                e.preventDefault();
-                storyHorizontal.scrollLeft += e.deltaY;
-                updateActiveCard();
             }, { passive: false });
 
             // Active card detection on scroll
@@ -1473,20 +1479,12 @@
             }
         }
 
-        document.getElementById('teaserVideo').addEventListener('click', async () => {
+        document.getElementById('teaserVideo').addEventListener('click', () => {
             if (playing) return;
             haptic(20);
             
             // Show loading state
             overlay.querySelector('.play-btn').textContent = 'ЗАГРУЗКА...';
-            
-            // Wait for all frame images to load
-            const imagesReady = await Promise.all([
-                frame1.complete || new Promise(r => { frame1.onload = r; frame1.onerror = r; }),
-                frame2.complete || new Promise(r => { frame2.onload = r; frame2.onerror = r; }),
-                frame3.complete || new Promise(r => { frame3.onload = r; frame3.onerror = r; }),
-                frame4.complete || new Promise(r => { frame4.onload = r; frame4.onerror = r; }),
-            ]).then(() => true).catch(() => true);
             
             // Create audio elements
             audio1 = new Audio('assets/broadcast_v2_intro.mp3');
@@ -1495,29 +1493,20 @@
             audio1.volume = 0.8; audio2.volume = 0.8; audio3.volume = 0.8;
             audio1.preload = 'auto'; audio2.preload = 'auto'; audio3.preload = 'auto';
             
-            // Wait for audio1 to be ready
-            await new Promise((resolve, reject) => {
-                audio1.addEventListener('canplay', resolve, { once: true });
-                audio1.addEventListener('error', reject, { once: true });
-                audio1.load();
-                // Timeout fallback
-                setTimeout(resolve, 3000);
-            });
-            
-            // Start playing
+            // Start playing immediately (don't wait for perfect sync)
             playing = true;
             overlay.style.display = 'none';
             currentAudio = audio1;
             audioOffset = 0;
             
-            try {
-                await audio1.play();
-            } catch(e) {
+            // Start animation
+            requestAnimationFrame(drawFrame);
+            
+            // Try to play audio (non-blocking)
+            audio1.play().catch(() => {
                 // If audio can't play, continue without it
                 currentAudio = null;
-            }
-            
-            requestAnimationFrame(drawFrame);
+            });
             
             // Switch audio based on timeupdate events (precise sync)
             let switched2 = false, switched3 = false;
@@ -1543,6 +1532,11 @@
                     haptic(30);
                 }
             });
+            
+            // Reset button text after short delay
+            setTimeout(() => {
+                overlay.querySelector('.play-btn').textContent = 'СМОТРЕТЬ';
+            }, 500);
         });
         
         // VISIBILITY CHANGE — pause/resume everything
