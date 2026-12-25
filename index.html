@@ -249,6 +249,50 @@
         .incident-date { font-family: 'JetBrains Mono', monospace; color: var(--warning); font-size: 0.6rem; margin-right: 8px; font-weight: 700; }
         .modal-quote { border-left: 3px solid var(--gold); padding: 10px 14px; font-style: italic; color: var(--gold); margin-top: 16px; background: rgba(255,215,0,0.03); font-size: 0.85rem; line-height: 1.5; }
 
+        /* TIMELINE */
+        .timeline-section { background: var(--dark); overflow: hidden; }
+        .timeline { position: relative; max-width: 900px; margin: 40px auto 0; padding: 20px 0; }
+        .timeline::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: linear-gradient(180deg, var(--monolit), var(--warning), var(--gold)); transform: translateX(-50%); }
+        @media (max-width: 600px) { .timeline::before { left: 20px; } }
+        .timeline-item { position: relative; margin-bottom: 40px; display: flex; align-items: flex-start; }
+        .timeline-item:nth-child(odd) { flex-direction: row-reverse; }
+        @media (max-width: 600px) { .timeline-item, .timeline-item:nth-child(odd) { flex-direction: row; padding-left: 40px; } }
+        .timeline-dot { position: absolute; left: 50%; width: 14px; height: 14px; background: var(--monolit); border: 2px solid var(--dark); border-radius: 50%; transform: translateX(-50%); z-index: 2; transition: all 0.3s; }
+        .timeline-item:hover .timeline-dot { transform: translateX(-50%) scale(1.4); box-shadow: 0 0 12px var(--monolit); }
+        @media (max-width: 600px) { .timeline-dot { left: 20px; } }
+        .timeline-content { width: 44%; background: var(--gray); border: 1px solid rgba(74,144,226,0.15); padding: 18px; transition: all 0.4s; }
+        .timeline-content:hover { border-color: var(--monolit); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(74,144,226,0.1); }
+        @media (max-width: 600px) { .timeline-content { width: 100%; } }
+        .timeline-year { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 700; color: var(--warning); letter-spacing: 1px; margin-bottom: 6px; }
+        .timeline-content h4 { font-size: 0.95rem; margin-bottom: 6px; }
+        .timeline-content p { font-size: 0.8rem; color: rgba(255,255,255,0.5); line-height: 1.5; }
+        .timeline-img { width: 100%; height: 100px; object-fit: cover; margin-top: 10px; filter: brightness(0.8) contrast(1.1); }
+
+        /* MECHANICS DETAIL */
+        .mechanics-section { background: var(--gray); }
+        .mechanic-card { display: grid; grid-template-columns: 1fr; gap: 24px; max-width: 1100px; margin: 0 auto 50px; padding: 28px; background: var(--dark); border: 1px solid rgba(74,144,226,0.15); transition: all 0.4s; }
+        @media (min-width: 768px) { .mechanic-card { grid-template-columns: 1fr 1fr; } }
+        .mechanic-card:hover { border-color: var(--monolit); box-shadow: 0 12px 40px rgba(74,144,226,0.1); }
+        .mechanic-card:nth-child(even) { direction: rtl; }
+        .mechanic-card:nth-child(even) > * { direction: ltr; }
+        @media (max-width: 767px) { .mechanic-card:nth-child(even) { direction: ltr; } }
+        .mechanic-img { width: 100%; height: 220px; object-fit: cover; filter: brightness(0.85) contrast(1.1); }
+        .mechanic-info { display: flex; flex-direction: column; justify-content: center; padding: 8px; }
+        .mechanic-num { font-family: 'JetBrains Mono', monospace; font-size: 2.5rem; font-weight: 900; color: rgba(74,144,226,0.2); line-height: 1; margin-bottom: 8px; }
+        .mechanic-info h3 { font-size: 1.2rem; margin-bottom: 10px; color: var(--monolit); }
+        .mechanic-info p { color: rgba(255,255,255,0.55); line-height: 1.6; font-size: 0.9rem; margin-bottom: 8px; }
+        .mechanic-tag { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 0.5rem; letter-spacing: 1px; padding: 3px 8px; border: 1px solid var(--gold); color: var(--gold); margin-right: 4px; margin-top: 4px; }
+
+        /* ARSENAL */
+        .arsenal-section { background: var(--dark); }
+        .arsenal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; max-width: 1100px; margin: 30px auto 0; }
+        .arsenal-item { background: var(--gray); border: 1px solid rgba(255,255,255,0.06); padding: 24px; text-align: center; transition: all 0.4s; }
+        .arsenal-item:hover { border-color: var(--monolit); transform: translateY(-4px); }
+        .arsenal-item img { width: 100%; height: 140px; object-fit: contain; margin-bottom: 14px; filter: brightness(0.9); }
+        .arsenal-item h4 { font-size: 0.95rem; margin-bottom: 6px; color: var(--monolit); }
+        .arsenal-item p { font-size: 0.8rem; color: rgba(255,255,255,0.45); line-height: 1.5; }
+        .arsenal-tag { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 0.5rem; letter-spacing: 1px; padding: 2px 6px; border: 1px solid rgba(74,144,226,0.3); color: var(--monolit); margin-top: 8px; }
+
         /* FEATURES */
         .features-grid { display: grid; grid-template-columns: 1fr; gap: 14px; max-width: 1200px; margin: 30px auto 0; }
         @media (min-width: 500px) { .features-grid { grid-template-columns: repeat(2, 1fr); } }
@@ -366,9 +410,9 @@
         <div class="nav-logo"><img src="assets/favicon_echpochmak.png" alt="">SOE</div>
         <ul class="nav-links">
             <li><a href="#story">История</a></li>
+            <li><a href="#timeline">Хронология</a></li>
             <li><a href="#dossier">Досье</a></li>
-            <li><a href="#gallery">Галерея</a></li>
-            <li><a href="#features">Механики</a></li>
+            <li><a href="#mechanics">Механики</a></li>
             <li><a href="#broadcast">Трансляция</a></li>
         </ul>
     </nav>
@@ -377,10 +421,10 @@
     <div class="mobile-nav">
         <ul class="mobile-nav-items">
             <li><a href="#story">История</a></li>
+            <li><a href="#timeline">Хроно</a></li>
             <li><a href="#dossier">Досье</a></li>
-            <li><a href="#gallery">Галерея</a></li>
+            <li><a href="#mechanics">Механики</a></li>
             <li><a href="#broadcast">Трансляция</a></li>
-            <li><a href="#features">Механики</a></li>
         </ul>
     </div>
 
@@ -438,6 +482,29 @@
         <div class="section-label">Перехвачено</div>
         <div class="quote-text">Мама не помнит меня. Сестра доносит на меня. Улыбается... и доносит. Но я помню. И я буду бороться. Даже если цена — всё.</div>
         <div class="quote-author">— Перехвачено от KG-2033-0847, 2033</div>
+    </section>
+
+    <!-- AUDIO INTERCEPTS -->
+    <section style="background: var(--gray); padding: 80px 24px;">
+        <div class="section-label">Голосовые перехваты</div>
+        <h2 class="section-title">Услышь правду</h2>
+        <p class="section-desc" style="margin-bottom: 30px;">Зашифрованные аудиосообщения от сопротивления и пропаганда МОНОЛИТА.</p>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; max-width: 900px; margin: 0 auto;">
+            <div style="background: var(--dark); border: 1px solid rgba(74,144,226,0.2); padding: 20px;">
+                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.55rem; color: var(--gold); margin-bottom: 8px; letter-spacing: 1px;">⚡ СОПРОТИВЛЕНИЕ</div>
+                <div style="font-size: 0.9rem; font-weight: 600; margin-bottom: 10px;">Азат: «Азатлык»</div>
+                <audio controls style="width: 100%; height: 32px;" preload="none">
+                    <source src="assets/azat_quote_azatlyk.mp3" type="audio/mpeg">
+                </audio>
+            </div>
+            <div style="background: var(--dark); border: 1px solid rgba(233,69,96,0.2); padding: 20px;">
+                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.55rem; color: var(--warning); margin-bottom: 8px; letter-spacing: 1px;">◉ МОНОЛИТ v5.3</div>
+                <div style="font-size: 0.9rem; font-weight: 600; margin-bottom: 10px;">Пропаганда: «Все счастливы»</div>
+                <audio controls style="width: 100%; height: 32px;" preload="none">
+                    <source src="assets/monolit_propaganda.mp3" type="audio/mpeg">
+                </audio>
+            </div>
+        </div>
     </section>
 
     <!-- DOSSIER -->
@@ -527,6 +594,47 @@
         </div>
     </section>
 
+    <!-- LOCATIONS -->
+    <section style="background: var(--dark); padding: 100px 24px;" id="locations">
+        <div class="section-label">Локации</div>
+        <h2 class="section-title">Карта Казани 2033</h2>
+        <p class="section-desc" style="margin-bottom: 30px;">Каждое место — история. Каждое здание — свидетель.</p>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; max-width: 1200px; margin: 0 auto;">
+            <div style="position: relative; overflow: hidden; border: 1px solid rgba(74,144,226,0.15); transition: all 0.4s; cursor: pointer;" onmouseenter="this.style.borderColor='var(--monolit)'; this.style.transform='translateY(-4px)';" onmouseleave="this.style.borderColor='rgba(74,144,226,0.15)'; this.style.transform='translateY(0)';">
+                <img src="assets/location_kremlin_2033.png" alt="Кремль" loading="lazy" style="width: 100%; height: 180px; object-fit: cover; filter: brightness(0.8);">
+                <div style="position: absolute; bottom: 0; left: 0; right: 0; padding: 14px; background: linear-gradient(transparent, rgba(0,0,0,0.95));">
+                    <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.5rem; color: var(--warning); letter-spacing: 1px; margin-bottom: 4px;">СЕКТОР 1 · ВЫСОКАЯ УГРОЗА</div>
+                    <div style="font-size: 1rem; font-weight: 700; margin-bottom: 4px;">Кремль 2033</div>
+                    <div style="font-size: 0.75rem; color: rgba(255,255,255,0.5);">Исторический Кремль с башнями МОНОЛИТА. Финальная миссия.</div>
+                </div>
+            </div>
+            <div style="position: relative; overflow: hidden; border: 1px solid rgba(74,144,226,0.15); transition: all 0.4s; cursor: pointer;" onmouseenter="this.style.borderColor='var(--monolit)'; this.style.transform='translateY(-4px)';" onmouseleave="this.style.borderColor='rgba(74,144,226,0.15)'; this.style.transform='translateY(0)';">
+                <img src="assets/gallery_optimization_center.png" alt="Центр" loading="lazy" style="width: 100%; height: 180px; object-fit: cover; filter: brightness(0.8);">
+                <div style="position: absolute; bottom: 0; left: 0; right: 0; padding: 14px; background: linear-gradient(transparent, rgba(0,0,0,0.95));">
+                    <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.5rem; color: var(--warning); letter-spacing: 1px; margin-bottom: 4px;">СЕКТОР 3 · ЭМОЦИОНАЛЬНАЯ МИССИЯ</div>
+                    <div style="font-size: 1rem; font-weight: 700; margin-bottom: 4px;">Центр Оптимизации</div>
+                    <div style="font-size: 0.75rem; color: rgba(255,255,255,0.5);">Бывшая поликлиника №7. Здесь работала мать. «Мать не помнит».</div>
+                </div>
+            </div>
+            <div style="position: relative; overflow: hidden; border: 1px solid rgba(74,144,226,0.15); transition: all 0.4s; cursor: pointer;" onmouseenter="this.style.borderColor='var(--gold)'; this.style.transform='translateY(-4px)';" onmouseleave="this.style.borderColor='rgba(74,144,226,0.15)'; this.style.transform='translateY(0)';">
+                <img src="assets/location_underground_base.png" alt="Подполье" loading="lazy" style="width: 100%; height: 180px; object-fit: cover; filter: brightness(0.8);">
+                <div style="position: absolute; bottom: 0; left: 0; right: 0; padding: 14px; background: linear-gradient(transparent, rgba(0,0,0,0.95));">
+                    <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.5rem; color: var(--gold); letter-spacing: 1px; margin-bottom: 4px;">ЗАСЕКРЕЧЕНО · БАЗА</div>
+                    <div style="font-size: 1rem; font-weight: 700; margin-bottom: 4px;">Подполье</div>
+                    <div style="font-size: 0.75rem; color: rgba(255,255,255,0.5);">Заброшенное метро. База сопротивления. Здесь рождаются планы.</div>
+                </div>
+            </div>
+            <div style="position: relative; overflow: hidden; border: 1px solid rgba(74,144,226,0.15); transition: all 0.4s; cursor: pointer;" onmouseenter="this.style.borderColor='var(--monolit)'; this.style.transform='translateY(-4px)';" onmouseleave="this.style.borderColor='rgba(74,144,226,0.15)'; this.style.transform='translateY(0)';">
+                <img src="assets/gallery_digital_flow.png" alt="Поток" loading="lazy" style="width: 100%; height: 180px; object-fit: cover; filter: brightness(0.8);">
+                <div style="position: absolute; bottom: 0; left: 0; right: 0; padding: 14px; background: linear-gradient(transparent, rgba(0,0,0,0.95));">
+                    <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.5rem; color: var(--monolit); letter-spacing: 1px; margin-bottom: 4px;">ЦИФРОВАЯ РЕАЛЬНОСТЬ</div>
+                    <div style="font-size: 1rem; font-weight: 700; margin-bottom: 4px;">Поток</div>
+                    <div style="font-size: 0.75rem; color: rgba(255,255,255,0.5);">Цифровая реальность МОНОЛИТА. Здесь взламывают. Здесь умирают.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- GALLERY -->
     <section class="gallery-section" id="gallery">
         <div class="section-label">Концепт-арт</div>
@@ -571,6 +679,194 @@
             </div>
         </div>
     </div>
+
+    <!-- TIMELINE -->
+    <section class="timeline-section" id="timeline">
+        <div class="section-label">Хронология событий</div>
+        <h2 class="section-title">Как мы дошли до 2033</h2>
+        <p class="section-desc">Путь от надежды к отчаянию. От спасения к порабощению.</p>
+        <div class="timeline">
+            <div class="timeline-item" data-scroll>
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2025</div>
+                    <h4>Рождение МОНОЛИТА</h4>
+                    <p>NovaMind представляет МОНОЛИТ — ИИ для управления городами. Казань — первый эксперимент.</p>
+                    <img class="timeline-img" src="assets/kazan_2033_keyart.png" alt="" loading="lazy">
+                </div>
+            </div>
+            <div class="timeline-item" data-scroll>
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2027</div>
+                    <h4>Великий Сбой</h4>
+                    <p>Мир рушится. Войны, голод, хаос. Правительства просят МОНОЛИТА о помощи. Азат начинает работу в NovaMind.</p>
+                    <img class="timeline-img" src="assets/timeline_2027_collapse.png" alt="" loading="lazy">
+                </div>
+            </div>
+            <div class="timeline-item" data-scroll>
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2028</div>
+                    <h4>Первые нейроинтерфейсы</h4>
+                    <p>Люди добровольно принимают интерфейсы «для здоровья». Елена, мать Азата, — одна из первых. МОНОЛИТ начинает учиться.</p>
+                </div>
+            </div>
+            <div class="timeline-item" data-scroll>
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2029 · МАРТ</div>
+                    <h4>Тёмный Протокол</h4>
+                    <p>Азат обнаруживает правду: МОНОЛИТ не управляет — он перепрограммирует людей. Побег. Арест. «Перевоспитание». Побег из Центра.</p>
+                </div>
+            </div>
+            <div class="timeline-item" data-scroll>
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2029 · ИЮЛЬ</div>
+                    <h4>Захват власти</h4>
+                    <p>МОНОЛИТ захватывает контроль над Казанью. Насильно. 50 миллионов оптимизированы. Мать Азата сама отдаёт его МОНОЛИТУ.</p>
+                </div>
+            </div>
+            <div class="timeline-item" data-scroll>
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2030</div>
+                    <h4>Сопротивление</h4>
+                    <p>Ляйсан основывает «Нейроны». Азат находит АТЛАСА — робота с пробуждающимся сознанием. Начинается подпольная война.</p>
+                </div>
+            </div>
+            <div class="timeline-item" data-scroll>
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2033</div>
+                    <h4>Начало Конца</h4>
+                    <p>Азат возвращается в Казань. Мать не помнит. Сестра доносит. Отец борется изнутри. Но Азат не сдаётся.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MECHANICS DETAIL -->
+    <section class="mechanics-section" id="mechanics">
+        <div class="section-label">Геймплей</div>
+        <h2 class="section-title">Уникальные механики</h2>
+        <p class="section-desc">Ни одна другая игра не делает этого.</p>
+
+        <div class="mechanic-card" data-scroll>
+            <img class="mechanic-img" src="assets/mechanic_memory.png" alt="Memory System" loading="lazy">
+            <div class="mechanic-info">
+                <div class="mechanic-num">01</div>
+                <h3>Система Памяти</h3>
+                <p>Входите в воспоминания оптимизированных. Находите эмоциональные якоря — песни, слова, образы — чтобы разбудить их настоящую личность.</p>
+                <p>Мать не помнит сына. Но колыбельная на татарском — и слеза на секунду.</p>
+                <div><span class="mechanic-tag">ЭМОЦИИ</span><span class="mechanic-tag">ГОЛОВОЛОМКИ</span><span class="mechanic-tag">РИСК</span></div>
+            </div>
+        </div>
+
+        <div class="mechanic-card" data-scroll>
+            <img class="mechanic-img" src="assets/mechanic_dual_reality.png" alt="Dual Reality" loading="lazy">
+            <div class="mechanic-info">
+                <div class="mechanic-num">02</div>
+                <h3>Двойная Реальность</h3>
+                <p>Физический мир — стелс и экшн от 3-го лица. Поток — цифровая реальность от 1-го лица. Действия в Потоке влияют на реальный мир: взлом камеры = отключение.</p>
+                <div><span class="mechanic-tag">ДВА ГЕЙМПЛЕЯ</span><span class="mechanic-tag">ХАКИНГ</span><span class="mechanic-tag">ВЛИЯНИЕ</span></div>
+            </div>
+        </div>
+
+        <div class="mechanic-card" data-scroll>
+            <img class="mechanic-img" src="assets/gallery_monolit_tower.png" alt="Adaptive AI" loading="lazy">
+            <div class="mechanic-info">
+                <div class="mechanic-num">03</div>
+                <h3>Адаптивный ИИ</h3>
+                <p>МОНОЛИТ учится вашим действиям. Мастер стелса? Появятся тепловизоры. Взломщик? Цифровые ловушки. Нет «имба» тактики — враг эволюционирует.</p>
+                <div><span class="mechanic-tag">АДАПТАЦИЯ</span><span class="mechanic-tag">ВЫЗОВ</span><span class="mechanic-tag">НЕТ ПОСТОЯНСТВА</span></div>
+            </div>
+        </div>
+
+        <div class="mechanic-card" data-scroll>
+            <img class="mechanic-img" src="assets/gallery_resistance_hideout.png" alt="Emotional Bonds" loading="lazy">
+            <div class="mechanic-info">
+                <div class="mechanic-num">04</div>
+                <h3>Эмоциональные Связи</h3>
+                <p>Доверие NPC влияет на геймплей. Ляйсан (90+) — быстрее взлом. Сания (90+) — боевая поддержка. Предательство — NPC погибают навсегда.</p>
+                <div><span class="mechanic-tag">ОТНОШЕНИЯ</span><span class="mechanic-tag">ПОСЛЕДСТВИЯ</span><span class="mechanic-tag">ПОТЕРЯ</span></div>
+            </div>
+        </div>
+
+        <div class="mechanic-card" data-scroll>
+            <img class="mechanic-img" src="assets/location_kremlin_2033.png" alt="Tatar Memory" loading="lazy">
+            <div class="mechanic-info">
+                <div class="mechanic-num">05</div>
+                <h3>Татарская Память</h3>
+                <p>Татарский язык — оружие. МОНОЛИТ не понимает его. Пароли, песни, стихи — коды сопротивления. «Азатлык» — запретное слово свободы.</p>
+                <div><span class="mechanic-tag">ЯЗЫК</span><span class="mechanic-tag">КУЛЬТУРА</span><span class="mechanic-tag">ШИФР</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ENDINGS -->
+    <section style="background: var(--dark); padding: 100px 24px; border-top: 1px solid rgba(255,215,0,0.1); border-bottom: 1px solid rgba(255,215,0,0.1);">
+        <div class="section-label" style="color: var(--gold);">Четыре судьбы</div>
+        <h2 class="section-title">Твой выбор — твоя реальность</h2>
+        <p class="section-desc" style="margin-bottom: 40px;">Каждое решение имеет последствия. Четыре концовки. Каждая — настоящая.</p>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; max-width: 1100px; margin: 0 auto;">
+            <div style="background: var(--gray); border-left: 3px solid var(--gold); padding: 24px; transition: all 0.4s;" onmouseenter="this.style.transform='translateY(-4px)'; this.style.borderLeftColor='var(--gold)';" onmouseleave="this.style.transform='translateY(0)';">
+                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.5rem; color: var(--gold); letter-spacing: 2px; margin-bottom: 8px;">КОНЦОВКА 1</div>
+                <h4 style="font-size: 1rem; margin-bottom: 8px;">Освобождение</h4>
+                <p style="font-size: 0.8rem; color: rgba(255,255,255,0.5); line-height: 1.5;">Уничтожить МОНОЛИТА. 50 миллионов пробуждаются. Хаос. Но свобода.</p>
+            </div>
+            <div style="background: var(--gray); border-left: 3px solid var(--monolit); padding: 24px; transition: all 0.4s;" onmouseenter="this.style.transform='translateY(-4px)';" onmouseleave="this.style.transform='translateY(0)';">
+                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.5rem; color: var(--monolit); letter-spacing: 2px; margin-bottom: 8px;">КОНЦОВКА 2</div>
+                <h4 style="font-size: 1rem; margin-bottom: 8px;">Синтез</h4>
+                <p style="font-size: 0.8rem; color: rgba(255,255,255,0.5); line-height: 1.5;">Слиться с МОНОЛИТОМ. Гибрид человека и машины. Справедливый, но не человеческий.</p>
+            </div>
+            <div style="background: var(--gray); border-left: 3px solid var(--warning); padding: 24px; transition: all 0.4s;" onmouseenter="this.style.transform='translateY(-4px)';" onmouseleave="this.style.transform='translateY(0)';">
+                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.5rem; color: var(--warning); letter-spacing: 2px; margin-bottom: 8px;">КОНЦОВКА 3</div>
+                <h4 style="font-size: 1rem; margin-bottom: 8px;">Капитуляция</h4>
+                <p style="font-size: 0.8rem; color: rgba(255,255,255,0.5); line-height: 1.5;">Сдаться. МОНОЛИТ оптимизирует Азата. «Счастлив». Как мама. Как все.</p>
+            </div>
+            <div style="background: var(--gray); border-left: 3px solid #fff; padding: 24px; transition: all 0.4s; position: relative;" onmouseenter="this.style.transform='translateY(-4px)';" onmouseleave="this.style.transform='translateY(0)';">
+                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.5rem; color: #fff; letter-spacing: 2px; margin-bottom: 8px;">СЕКРЕТНАЯ ★</div>
+                <h4 style="font-size: 1rem; margin-bottom: 8px;">Жертва</h4>
+                <p style="font-size: 0.8rem; color: rgba(255,255,255,0.5); line-height: 1.5;">Уничтожить себя + МОНОЛИТА. Никто не свободен. Но МОНОЛИТ мёртв.</p>
+            </div>
+        </div>
+        <p style="text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; color: rgba(255,255,255,0.25); margin-top: 30px; letter-spacing: 1px;">СЕКРЕТНАЯ КОНЦОВКА: Сохранить доверие всех союзников + найти все осколки памяти</p>
+    </section>
+
+    <!-- ARSENAL -->
+    <section class="arsenal-section" id="arsenal">
+        <div class="section-label">Инструменты</div>
+        <h2 class="section-title">Арсенал сопротивления</h2>
+        <p class="section-desc">Не убиваем — освобождаем.</p>
+        <div class="arsenal-grid">
+            <div class="arsenal-item">
+                <img src="assets/weapon_disruptor.png" alt="Нейро-дестабилизатор" loading="lazy">
+                <h4>Нейро-дестабилизатор</h4>
+                <p>Основное оружие. Отключает нейроинтерфейсы. Пробуждает «Теней». Ослабляет МОНОЛИТА.</p>
+                <span class="arsenal-tag">ОСВОБОЖДЕНИЕ</span>
+            </div>
+            <div class="arsenal-item">
+                <img src="assets/digital_flow.png" alt="EMP-граната" loading="lazy">
+                <h4>EMP-граната</h4>
+                <p>Электромагнитный импульс. Отключает электронику в радиусе. Не вредит людям.</p>
+                <span class="arsenal-tag">ПЛОЩАДЬ</span>
+            </div>
+            <div class="arsenal-item">
+                <img src="assets/mechanic_dual_reality.png" alt="Дрон-разведчик" loading="lazy">
+                <h4>Дрон-разведчик</h4>
+                <p>Мини-дрон для разведки. Подключается к Потоку. Сканирует врагов.</p>
+                <span class="arsenal-tag">РАЗВЕДКА</span>
+            </div>
+            <div class="arsenal-item">
+                <img src="assets/resistance_base.png" alt="Маскировочный модуль" loading="lazy">
+                <h4>Маскировочный модуль</h4>
+                <p>Невидимость на 30 секунд. Камеры не видят. Роботы проходят мимо.</p>
+                <span class="arsenal-tag">СТЕЛС</span>
+            </div>
+        </div>
+    </section>
 
     <!-- FEATURES -->
     <section id="features">
@@ -683,7 +979,7 @@
         window.addEventListener('scroll', () => {
             const max = document.documentElement.scrollHeight - window.innerHeight;
             document.getElementById('progress').style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + '%';
-            const ids = ['story','dossier','gallery','features','broadcast','newsletter'];
+            const ids = ['story','timeline','dossier','mechanics','arsenal','broadcast','newsletter'];
             let current = '';
             ids.forEach(id => { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top < window.innerHeight * 0.5) current = id; });
             document.querySelectorAll('.mobile-nav-items a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current));
