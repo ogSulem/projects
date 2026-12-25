@@ -221,5 +221,5 @@ atmosphere of remembrance and loss
 ---
 
 *Арт-ассеты v7.0 — ФИНАЛЬНАЯ ВЕРСИЯ*
-*Автор: Astra Studio*
+*Автор: v3n0m Studios*
 *Все промпты оптимизированы для AI генерации*

@@ -171,7 +171,7 @@
 
 ## 📞 КОНТАКТЫ
 
-**Astra Studio**
+**v3n0m Studios**
 - Email: contact@astrastudio.dev
 - GitHub: github.com/ogSulem/projects
 - Сайт: ogsulem.github.io/projects
@@ -179,5 +179,5 @@
 ---
 
 *Pitch Deck v1.0*  
-*Автор: Astra Studio*  
+*Автор: v3n0m Studios*  
 *Дата: Декабрь 2026*

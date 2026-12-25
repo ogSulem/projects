@@ -286,7 +286,7 @@
 
 ## 📞 КОНТАКТЫ
 
-**Astra Studio**
+**v3n0m Studios**
 - **GitHub:** github.com/ogSulem/projects
 - **Сайт:** ogsulem.github.io/projects
 - **Email:** contact@astrastudio.dev
@@ -295,12 +295,12 @@
 
 ## 📄 ЛИЦЕНЗИЯ
 
-© 2026 Astra Studio. Все права защищены.
+© 2026 v3n0m Studios. Все права защищены.
 Все персонажи и события вымышлены. Любые совпадения случайны.
 
 ---
 
 *Финальная сводка v13.0 — ПОЛНАЯ ГОТОВНОСТЬ*
-*Автор: Astra Studio*
+*Автор: v3n0m Studios*
 *Роботы бесчувственны. Люди — монстры. Контроль тотален.*
 *Релиз: Q4 2027*

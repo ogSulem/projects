@@ -353,5 +353,5 @@ NPC имеют:
 ---
 
 *Immersive Sim дизайн v13.0 — ФИНАЛЬНАЯ ВЕРСИЯ*
-*Автор: Astra Studio*
+*Автор: v3n0m Studios*
 *Основано на анализе Deus Ex, Prey, Dishonored, Hitman, MGS V*

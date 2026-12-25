@@ -133,23 +133,34 @@
             position: fixed;
             top: 30px;
             right: 30px;
-            width: 60px;
-            height: 60px;
+            width: 80px;
+            height: 80px;
             z-index: 99;
-            opacity: 0.6;
+            opacity: 0.8;
             transition: opacity 0.3s;
             pointer-events: none;
+            animation: eyePulse 4s infinite;
         }
 
         .monolit-eye.active { opacity: 1; }
 
+        @keyframes eyePulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
         .monolit-eye svg {
             width: 100%;
             height: 100%;
+            filter: drop-shadow(0 0 10px rgba(74, 144, 226, 0.5));
         }
 
         .eye-pupil {
             transition: transform 0.3s ease-out;
+        }
+
+        @media (max-width: 768px) {
+            .monolit-eye { width: 50px; height: 50px; top: 20px; right: 20px; }
         }
 
         /* ===== NAVIGATION ===== */
@@ -929,6 +940,14 @@
             font-size: 1.5rem;
             font-weight: 900;
             letter-spacing: -1px;
+            margin-bottom: 8px;
+        }
+
+        .footer-studio {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--warning);
+            letter-spacing: 2px;
             margin-bottom: 16px;
         }
 
@@ -964,10 +983,11 @@
             color: #333;
             font-size: 0.75rem;
             font-family: 'JetBrains Mono', monospace;
+            margin-bottom: 8px;
         }
 
         .footer-secret {
-            margin-top: 20px;
+            margin-top: 12px;
             font-size: 0.65rem;
             color: #222;
             font-family: 'JetBrains Mono', monospace;
@@ -1085,17 +1105,37 @@
     <!-- Monolit Eye -->
     <div class="monolit-eye" id="eye">
         <svg viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r="45" fill="none" stroke="rgba(74,144,226,0.3)" stroke-width="1"/>
-            <circle cx="50" cy="50" r="35" fill="none" stroke="rgba(74,144,226,0.2)" stroke-width="0.5"/>
+            <!-- Outer ring with rotation -->
+            <circle cx="50" cy="50" r="45" fill="none" stroke="rgba(74,144,226,0.4)" stroke-width="1.5" stroke-dasharray="4 2">
+                <animateTransform attributeName="transform" type="rotate" from="0 50 50" to="360 50 50" dur="20s" repeatCount="indefinite"/>
+            </circle>
+            <!-- Middle ring -->
+            <circle cx="50" cy="50" r="35" fill="none" stroke="rgba(74,144,226,0.3)" stroke-width="1" stroke-dasharray="2 4">
+                <animateTransform attributeName="transform" type="rotate" from="360 50 50" to="0 50 50" dur="15s" repeatCount="indefinite"/>
+            </circle>
+            <!-- Inner ring -->
+            <circle cx="50" cy="50" r="25" fill="rgba(74,144,226,0.1)" stroke="rgba(74,144,226,0.5)" stroke-width="1"/>
+            <!-- Pupil group -->
             <g class="eye-pupil">
-                <circle cx="50" cy="50" r="15" fill="rgba(74,144,226,0.3)"/>
-                <circle cx="50" cy="50" r="8" fill="rgba(74,144,226,0.6)"/>
+                <circle cx="50" cy="50" r="12" fill="rgba(74,144,226,0.6)"/>
+                <circle cx="50" cy="50" r="7" fill="rgba(74,144,226,0.9)"/>
                 <circle cx="50" cy="50" r="3" fill="#4a90e2"/>
+                <!-- Pupil glow -->
+                <circle cx="50" cy="50" r="15" fill="none" stroke="rgba(74,144,226,0.3)" stroke-width="0.5">
+                    <animate attributeName="r" values="15;20;15" dur="2s" repeatCount="indefinite"/>
+                    <animate attributeName="opacity" values="0.3;0;0.3" dur="2s" repeatCount="indefinite"/>
+                </circle>
             </g>
-            <line x1="50" y1="5" x2="50" y2="15" stroke="rgba(74,144,226,0.4)" stroke-width="0.5"/>
-            <line x1="50" y1="85" x2="50" y2="95" stroke="rgba(74,144,226,0.4)" stroke-width="0.5"/>
-            <line x1="5" y1="50" x2="15" y2="50" stroke="rgba(74,144,226,0.4)" stroke-width="0.5"/>
-            <line x1="85" y1="50" x2="95" y2="50" stroke="rgba(74,144,226,0.4)" stroke-width="0.5"/>
+            <!-- Crosshair lines -->
+            <line x1="50" y1="0" x2="50" y2="20" stroke="rgba(74,144,226,0.6)" stroke-width="1"/>
+            <line x1="50" y1="80" x2="50" y2="100" stroke="rgba(74,144,226,0.6)" stroke-width="1"/>
+            <line x1="0" y1="50" x2="20" y2="50" stroke="rgba(74,144,226,0.6)" stroke-width="1"/>
+            <line x1="80" y1="50" x2="100" y2="50" stroke="rgba(74,144,226,0.6)" stroke-width="1"/>
+            <!-- Corner markers -->
+            <path d="M 10 10 L 20 10 L 20 20" fill="none" stroke="rgba(74,144,226,0.4)" stroke-width="1"/>
+            <path d="M 90 10 L 80 10 L 80 20" fill="none" stroke="rgba(74,144,226,0.4)" stroke-width="1"/>
+            <path d="M 10 90 L 20 90 L 20 80" fill="none" stroke="rgba(74,144,226,0.4)" stroke-width="1"/>
+            <path d="M 90 90 L 80 90 L 80 80" fill="none" stroke="rgba(74,144,226,0.4)" stroke-width="1"/>
         </svg>
     </div>
 
@@ -1200,7 +1240,7 @@
                 </div>
             </div>
             <div class="char-card" data-char="alsu">
-                <img src="assets/timur_young.png" alt="Алсу">
+                <img src="assets/alsu_character.png" alt="Алсу">
                 <div class="char-overlay">
                     <div class="char-status optimized">● ОПТИМИЗИРОВАНА</div>
                     <div class="char-name">Алсу Галиева</div>
@@ -1453,6 +1493,7 @@
     <!-- Footer -->
     <footer>
         <div class="footer-logo">START OF END</div>
+        <div class="footer-studio">v3n0m STUDIOS</div>
         <div class="footer-tagline">АЗАТЛЫК · СВОБОДА · FREEDOM</div>
         <div class="footer-links">
             <a href="#">Steam</a>
@@ -1461,7 +1502,7 @@
             <a href="#">YouTube</a>
             <a href="#">Press Kit</a>
         </div>
-        <div class="footer-copy">© 2026 Astra Studio. Все персонажи и события вымышлены.</div>
+        <div class="footer-copy">© 2026 v3n0m Studios. Все персонажи и события вымышлены.</div>
         <div class="footer-secret">[ СИСТЕМНЫЙ КОД: 1984-2033-АЗАТЛЫК ]</div>
     </footer>
 
@@ -1592,7 +1633,7 @@
                 statusColor: 'var(--monolit)',
                 name: 'Алсу Галиева',
                 role: 'Сестра · 24 года · Жертва',
-                img: 'assets/timur_young.png',
+                img: 'assets/alsu_character.png',
                 text: '"Оптимизирована" в 2029. Улыбается, но глаза пустые. Первое слово после "пробуждения": "Не конфета..." — она забыла вкус. Доносит на брата. Азат должен её спасти. Цена — отец.',
                 quote: 'Абый... син мине коткара аласыңмы? Брат... ты можешь меня спасти?'
             }

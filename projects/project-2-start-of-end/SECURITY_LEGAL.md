@@ -209,5 +209,5 @@ NeuraLink → CortexLink / MindBridge / NeuroSync
 ---
 
 *Юридическая безопасность v10.0 — ФИНАЛЬНАЯ ВЕРСИЯ*
-*Автор: Astra Studio*
+*Автор: v3n0m Studios*
 *Все риски учтены и минимизированы*
