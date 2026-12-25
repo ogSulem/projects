@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>START OF END — Киберпанк-триллер о свободе и человечности</title>
+    <meta name="description" content="Первая киберпанк-игра на татарском языке. Казань 2033. МОНОЛИТ контролирует всё. Азат борется за свободу.">
+    <meta property="og:title" content="START OF END">
+    <meta property="og:description" content="Киберпанк-триллер о свободе и человечности. Релиз 2027.">
+    <meta property="og:type" content="website">
     <style>
         * {
             margin: 0;
@@ -291,6 +295,148 @@
             color: #e94560;
         }
 
+        /* Scroll animations */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s, transform 0.6s;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Counter animation */
+        .stat-number {
+            font-size: 3rem;
+            font-weight: bold;
+            background: linear-gradient(90deg, #4a90e2, #e94560);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Interactive cards */
+        .feature-card {
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(74, 144, 226, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .feature-card:hover::before {
+            left: 100%;
+        }
+
+        /* Typing effect */
+        .typing {
+            overflow: hidden;
+            white-space: nowrap;
+            border-right: 3px solid #4a90e2;
+            animation: typing 3.5s steps(40, end), blink-caret 0.75s step-end infinite;
+        }
+
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+
+        @keyframes blink-caret {
+            from, to { border-color: transparent }
+            50% { border-color: #4a90e2 }
+        }
+
+        /* Parallax */
+        .parallax {
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+
+        /* Video section */
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            max-width: 100%;
+            background: #000;
+            margin: 50px 0;
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Newsletter */
+        .newsletter {
+            background: linear-gradient(135deg, #1a1a2e 0%, #0a0a0a 100%);
+            padding: 80px 20px;
+            text-align: center;
+        }
+
+        .newsletter-form {
+            max-width: 500px;
+            margin: 30px auto;
+            display: flex;
+            gap: 10px;
+        }
+
+        .newsletter-form input {
+            flex: 1;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+        }
+
+        .newsletter-form input:focus {
+            outline: none;
+            border-color: #4a90e2;
+        }
+
+        /* Countdown */
+        .countdown {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 50px 0;
+        }
+
+        .countdown-item {
+            text-align: center;
+        }
+
+        .countdown-number {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #4a90e2;
+        }
+
+        .countdown-label {
+            color: #888;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+
         /* Responsive */
         @media (max-width: 768px) {
             .logo {
@@ -307,6 +453,18 @@
             
             .quote {
                 font-size: 1.5rem;
+            }
+
+            .countdown {
+                gap: 15px;
+            }
+
+            .countdown-number {
+                font-size: 2rem;
+            }
+
+            .newsletter-form {
+                flex-direction: column;
             }
         }
 
@@ -432,6 +590,66 @@
         </p>
     </section>
 
+    <!-- Stats Section -->
+    <section style="background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%); text-align: center;">
+        <h2>Цифры</h2>
+        <div class="features-grid" style="margin-top: 50px;">
+            <div>
+                <div class="stat-number">13</div>
+                <p style="color: #888;">Концепт-артов</p>
+            </div>
+            <div>
+                <div class="stat-number">16</div>
+                <p style="color: #888;">Уникальных механик</p>
+            </div>
+            <div>
+                <div class="stat-number">10</div>
+                <p style="color: #888;">Эмоциональных сцен</p>
+            </div>
+            <div>
+                <div class="stat-number">4</div>
+                <p style="color: #888;">Концовки</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Countdown Section -->
+    <section style="text-align: center;">
+        <h2>До релиза</h2>
+        <div class="countdown">
+            <div class="countdown-item">
+                <div class="countdown-number" id="days">000</div>
+                <div class="countdown-label">дней</div>
+            </div>
+            <div class="countdown-item">
+                <div class="countdown-number" id="hours">00</div>
+                <div class="countdown-label">часов</div>
+            </div>
+            <div class="countdown-item">
+                <div class="countdown-number" id="minutes">00</div>
+                <div class="countdown-label">минут</div>
+            </div>
+            <div class="countdown-item">
+                <div class="countdown-number" id="seconds">00</div>
+                <div class="countdown-label">секунд</div>
+            </div>
+        </div>
+        <p style="color: #888; font-style: italic;">Целевая дата: Q4 2027</p>
+    </section>
+
+    <!-- Newsletter Section -->
+    <div class="newsletter">
+        <h2 style="margin-bottom: 20px;">Будь первым</h2>
+        <p style="color: #aaa; margin-bottom: 30px;">Подпишись, чтобы получить доступ к бета-тесту</p>
+        <form class="newsletter-form" onsubmit="event.preventDefault(); alert('Спасибо! Мы свяжемся с тобой.');">
+            <input type="email" placeholder="your@email.com" required>
+            <button type="submit" class="btn btn-primary" style="padding: 15px 30px;">Подписаться</button>
+        </form>
+        <p style="color: #666; font-size: 0.9rem; margin-top: 20px;">
+            Никакого спама. Только важные новости о разработке.
+        </p>
+    </div>
+
     <!-- Footer -->
     <footer>
         <p>© 2026 Astra Studio. Все права защищены.</p>
@@ -442,6 +660,71 @@
             <a href="#">Twitter</a>
             <a href="#">YouTube</a>
         </div>
+        <p style="color: #666; margin-top: 30px; font-size: 0.9rem;">
+            Все персонажи и события вымышлены. Любые совпадения случайны.
+        </p>
     </footer>
+
+    <script>
+        // Scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+        // Countdown timer
+        function updateCountdown() {
+            const releaseDate = new Date('2027-12-01').getTime();
+            const now = new Date().getTime();
+            const distance = releaseDate - now;
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById('days').textContent = days.toString().padStart(3, '0');
+            document.getElementById('hours').textContent = hours.toString().padStart(2, '0');
+            document.getElementById('minutes').textContent = minutes.toString().padStart(2, '0');
+            document.getElementById('seconds').textContent = seconds.toString().padStart(2, '0');
+        }
+
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        // Parallax effect for hero
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const hero = document.querySelector('.hero');
+            if (hero) {
+                hero.style.transform = `translateY(${scrolled * 0.5}px)`;
+            }
+        });
+
+        // Feature cards interaction
+        document.querySelectorAll('.feature-card').forEach(card => {
+            card.addEventListener('click', function() {
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = '';
+                }, 200);
+            });
+        });
+
+        // Console Easter egg
+        console.log('%c START OF END ', 'background: linear-gradient(90deg, #4a90e2, #e94560); color: #000; font-size: 20px; font-weight: bold; padding: 10px;');
+        console.log('%c Азатлык | Свобода | Freedom ', 'color: #ffd700; font-size: 14px;');
+        console.log('%c Ищешь пасхалки? Ты на правильном пути. ', 'color: #4a90e2; font-size: 12px;');
+    </script>
 </body>
 </html>
