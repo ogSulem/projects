@@ -1,0 +1,281 @@
+{
+  "quests": {
+    "find_mother": {
+      "id": "find_mother",
+      "name": "Найти мать",
+      "description": "Моя мать живёт в Центральном районе. Но она оптимизирована. Нужно найти её и попытаться восстановить воспоминания.",
+      "chapter": 1,
+      "type": "main",
+      "stages": [
+        {
+          "id": "start",
+          "name": "Поиск дома",
+          "description": "Найти дом семьи в Центральном районе",
+          "objectives": [
+            {
+              "type": "reach_location",
+              "location": "central_district_home",
+              "completed": false
+            }
+          ]
+        },
+        {
+          "id": "first_contact",
+          "name": "Первая встреча",
+          "description": "Поговорить с матерью",
+          "objectives": [
+            {
+              "type": "dialogue",
+              "npc": "leyla",
+              "dialog_id": "intro_mother",
+              "completed": false
+            }
+          ]
+        },
+        {
+          "id": "decision",
+          "name": "Решение",
+          "description": "Выбрать: спасти мать сейчас или собрать информацию",
+          "objectives": [
+            {
+              "type": "choice",
+              "options": [
+                {
+                  "id": "save_now",
+                  "text": "Спасти мать",
+                  "effects": {
+                    "leyla_memory": 20,
+                    "next_quest": "mother_escape"
+                  }
+                },
+                {
+                  "id": "gather_intel",
+                  "text": "Собрать информацию",
+                  "effects": {
+                    "intel_monolit": 1,
+                    "next_quest": "infiltrate_center"
+                  }
+                }
+              ],
+              "completed": false
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "xp": 500,
+        "karma": 10
+      }
+    },
+    "find_atlas": {
+      "id": "find_atlas",
+      "name": "Найти АТЛАСА",
+      "description": "Сопротивление говорит о rogue ИИ который помогает им. Нужно найти его в Подземельях.",
+      "chapter": 1,
+      "type": "main",
+      "stages": [
+        {
+          "id": "start",
+          "name": "Спуск в Подземелья",
+          "description": "Найти вход в систему подземелий",
+          "objectives": [
+            {
+              "type": "reach_location",
+              "location": "underground_entrance",
+              "completed": false
+            }
+          ]
+        },
+        {
+          "id": "navigate",
+          "name": "Путь через тьму",
+          "description": "Добраться до узла АТЛАСА",
+          "objectives": [
+            {
+              "type": "reach_location",
+              "location": "underground_node",
+              "completed": false
+            }
+          ]
+        },
+        {
+          "id": "meeting",
+          "name": "Встреча с АТЛАСОМ",
+          "description": "Поговорить с rogue ИИ",
+          "objectives": [
+            {
+              "type": "dialogue",
+              "npc": "atlas",
+              "dialog_id": "atlas_first_meeting",
+              "completed": false
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "xp": 750,
+        "item": "hacking_tool_basic"
+      }
+    },
+    "join_resistance": {
+      "id": "join_resistance",
+      "name": "Присоединиться к сопротивлению",
+      "description": "Марат готов принять тебя в сопротивление, но сначала нужно доказать свою ценность.",
+      "chapter": 1,
+      "type": "main",
+      "stages": [
+        {
+          "id": "start",
+          "name": "Встреча с Маратом",
+          "description": "Поговорить с лидером сопротивления",
+          "objectives": [
+            {
+              "type": "dialogue",
+              "npc": "marat",
+              "dialog_id": "marat_interview",
+              "completed": false
+            }
+          ]
+        },
+        {
+          "id": "test",
+          "name": "Испытание",
+          "description": "Выполнить задание: саботировать узел МОНОЛИТА",
+          "objectives": [
+            {
+              "type": "hack_terminal",
+              "location": "industrial_zone_node",
+              "difficulty": 2,
+              "completed": false
+            }
+          ]
+        },
+        {
+          "id": "join",
+          "name": "Принятие",
+          "description": "Получить доступ к базе сопротивления",
+          "objectives": [
+            {
+              "type": "dialogue",
+              "npc": "marat",
+              "dialog_id": "marat_acceptance",
+              "completed": false
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "xp": 1000,
+        "faction": "resistance",
+        "location_unlock": "resistance_base"
+      }
+    },
+    "infiltrate_center": {
+      "id": "infiltrate_center",
+      "name": "Проникнуть в Центр Оптимизации",
+      "description": "Центр Оптимизации — сердце МОНОЛИТА в Казани. Нужно проникнуть внутрь и собрать информацию.",
+      "chapter": 1,
+      "type": "main",
+      "stages": [
+        {
+          "id": "plan",
+          "name": "Планирование",
+          "description": "Разработать план проникновения",
+          "objectives": [
+            {
+              "type": "dialogue",
+              "npc": "atlas",
+              "dialog_id": "atlas_plan_center",
+              "completed": false
+            }
+          ]
+        },
+        {
+          "id": "approach",
+          "name": "Подход",
+          "description": "Добраться до Центра Оптимизации незамеченным",
+          "objectives": [
+            {
+              "type": "stealth_reach",
+              "location": "optimization_center_entrance",
+              "detection_limit": 0,
+              "completed": false
+            }
+          ]
+        },
+        {
+          "id": "infiltrate",
+          "name": "Проникновение",
+          "description": "Взломать системы безопасности и проникнуть внутрь",
+          "objectives": [
+            {
+              "type": "hack_sequence",
+              "terminals": 3,
+              "difficulty": 3,
+              "completed": false
+            }
+          ]
+        },
+        {
+          "id": "collect",
+          "name": "Сбор данных",
+          "description": "Скачать данные о слабостях МОНОЛИТА",
+          "objectives": [
+            {
+              "type": "collect_item",
+              "item": "monolit_data",
+              "location": "optimization_center_server",
+              "completed": false
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "xp": 1500,
+        "item": "monolit_data",
+        "intel_monolit": 1
+      }
+    },
+    "sabotage_node": {
+      "id": "sabotage_node",
+      "name": "Саботировать узел МОНОЛИТА",
+      "description": "Марат поручил тебе отключить узел МОНОЛИТА в Промзоне.",
+      "chapter": 1,
+      "type": "side",
+      "stages": [
+        {
+          "id": "start",
+          "name": "Получить задание",
+          "description": "Поговорить с Маратом",
+          "objectives": [
+            {
+              "type": "dialogue",
+              "npc": "marat",
+              "dialog_id": "marat_sabotage",
+              "completed": false
+            }
+          ]
+        },
+        {
+          "id": "sabotage",
+          "name": "Саботаж",
+          "description": "Взломать и отключить узел",
+          "objectives": [
+            {
+              "type": "hack_terminal",
+              "location": "industrial_zone_node",
+              "difficulty": 2,
+              "stealth_required": true,
+              "completed": false
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "xp": 500,
+        "marat_trust": 15,
+        "resistance_rep": 10
+      }
+    }
+  }
+}

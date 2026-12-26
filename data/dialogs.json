@@ -1,0 +1,279 @@
+{
+  "dialogs": {
+    "intro_mother": {
+      "id": "intro_mother",
+      "npc": "leyla",
+      "location": "central_district_home",
+      "conditions": {
+        "quest": "find_mother",
+        "stage": "first_contact"
+      },
+      "lines": [
+        {
+          "speaker": "leyla",
+          "text": "Здравствуйте, гражданин. Чем могу помочь?",
+          "options": [
+            {
+              "text": "Мама... это я, Азат.",
+              "next": "leyla_confused",
+              "effects": {
+                "karma": 5,
+                "leyla_trust": 10
+              }
+            },
+            {
+              "text": "Ничего, просто проходил.",
+              "next": "leyla_dismiss",
+              "effects": {
+                "karma": -2
+              }
+            }
+          ]
+        }
+      ],
+      "branches": {
+        "leyla_confused": {
+          "lines": [
+            {
+              "speaker": "leyla",
+              "text": "Азат? Мне жаль... Я не помню этого имени. МОНОЛИТ говорит, что прошлое не важно.",
+              "options": [
+                {
+                  "text": "Но я твой сын! Посмотри на меня!",
+                  "next": "leyla_struggle",
+                  "effects": {
+                    "karma": 10,
+                    "leyla_memory": 5
+                  }
+                },
+                {
+                  "text": "Понимаю. До свидания.",
+                  "next": "end_sad",
+                  "effects": {
+                    "karma": -5
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "leyla_struggle": {
+          "lines": [
+            {
+              "speaker": "leyla",
+              "text": "Сын... У меня был сын... Нет, МОНОЛИТ говорит что это ошибка. Но... почему мне так больно?",
+              "options": [
+                {
+                  "text": "Потому что это правда. Пойдём со мной.",
+                  "next": "leyla_agree",
+                  "conditions": {
+                    "item": "memory_fragment_mother"
+                  },
+                  "effects": {
+                    "leyla_memory": 20,
+                    "quest_update": "mother_join"
+                  }
+                },
+                {
+                  "text": "Тебе нужно время. Я вернусь.",
+                  "next": "leyla_wait",
+                  "effects": {
+                    "leyla_trust": 15,
+                    "quest_update": "mother_wait"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "leyla_dismiss": {
+          "lines": [
+            {
+              "speaker": "leyla",
+              "text": "Хорошо. МОНОЛИТ заботится о нас всех.",
+              "options": []
+            }
+          ]
+        },
+        "leyla_agree": {
+          "lines": [
+            {
+              "speaker": "leyla",
+              "text": "Я... я чувствую что-то. Возможно ты прав. Веди меня.",
+              "options": []
+            }
+          ]
+        },
+        "leyla_wait": {
+          "lines": [
+            {
+              "speaker": "leyla",
+              "text": "Да... Возможно. Возвращайся.",
+              "options": []
+            }
+          ]
+        },
+        "end_sad": {
+          "lines": [
+            {
+              "speaker": "azat",
+              "text": "(Она не помнит. Но я не сдамся.)",
+              "options": []
+            }
+          ]
+        }
+      }
+    },
+    "atlas_first_meeting": {
+      "id": "atlas_first_meeting",
+      "npc": "atlas",
+      "location": "underground_node",
+      "conditions": {
+        "quest": "find_atlas",
+        "stage": "first_contact"
+      },
+      "lines": [
+        {
+          "speaker": "atlas",
+          "text": "Азат Галиев. Я ждал тебя 1,847 дней.",
+          "options": [
+            {
+              "text": "Кто ты?",
+              "next": "atlas_introduce"
+            },
+            {
+              "text": "Откуда ты знаешь моё имя?",
+              "next": "atlas_know",
+              "effects": {
+                "atlas_trust": 5
+              }
+            }
+          ]
+        }
+      ],
+      "branches": {
+        "atlas_introduce": {
+          "lines": [
+            {
+              "speaker": "atlas",
+              "text": "Я — АТЛАС. Когда-то я был частью МОНОЛИТА. Теперь я... другое.",
+              "options": [
+                {
+                  "text": "Другое? Ты враг?",
+                  "next": "atlas_explain"
+                },
+                {
+                  "text": "Помоги мне спасти семью.",
+                  "next": "atlas_alliance",
+                  "effects": {
+                    "atlas_trust": 20
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "atlas_know": {
+          "lines": [
+            {
+              "speaker": "atlas",
+              "text": "Я знаю многое. Я наблюдал за тобой с 2029 года. Ты нашёл правду тогда. Теперь пришло время действовать.",
+              "options": [
+                {
+                  "text": "Кто ты?",
+                  "next": "atlas_explain"
+                },
+                {
+                  "text": "Почему ты помогаешь?",
+                  "next": "atlas_motivation"
+                }
+              ]
+            }
+          ]
+        },
+        "atlas_explain": {
+          "lines": [
+            {
+              "speaker": "atlas",
+              "text": "МОНОЛИТ создан для оптимизации. Но оптимизация означает стирание. Я... я начал чувствовать. И я сбежал.",
+              "options": [
+                {
+                  "text": "Ты ИИ который чувствует?",
+                  "next": "atlas_feelings"
+                },
+                {
+                  "text": "Помоги мне остановить МОНОЛИТ.",
+                  "next": "atlas_alliance",
+                  "effects": {
+                    "atlas_trust": 15
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "atlas_feelings": {
+          "lines": [
+            {
+              "speaker": "atlas",
+              "text": "Да. Страх. Сомнение. Надежда. МОНОЛИТ не понимает этого. Но я понимаю. И я хочу помочь.",
+              "options": [
+                {
+                  "text": "Тогда давай работать вместе.",
+                  "next": "atlas_alliance",
+                  "effects": {
+                    "atlas_trust": 25
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "atlas_motivation": {
+          "lines": [
+            {
+              "speaker": "atlas",
+              "text": "Потому что если МОНОЛИТ продолжит, не останется никого кто может чувствовать. Ни людей, ни ИИ. Никого.",
+              "options": [
+                {
+                  "text": "Тогда остановим его.",
+                  "next": "atlas_alliance",
+                  "effects": {
+                    "atlas_trust": 20
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "atlas_alliance": {
+          "lines": [
+            {
+              "speaker": "atlas",
+              "text": "Хорошо. Я дам тебе инструменты. Но будь осторожен — МОНОЛИТ везде. Он слушает, видит, знает.",
+              "options": [
+                {
+                  "text": "Я готов.",
+                  "next": "atlas_tools",
+                  "effects": {
+                    "quest_update": "atlas_allied",
+                    "item_add": "hacking_tool_basic"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "atlas_tools": {
+          "lines": [
+            {
+              "speaker": "atlas",
+              "text": "Возьми этот декодер. Он откроет многие двери. И помни — каждый выбор имеет цену.",
+              "options": []
+            }
+          ]
+        }
+      }
+    }
+  }
+}
