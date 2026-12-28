@@ -1269,6 +1269,65 @@
             { time: 47000, caption: 'МОНОЛИТ ЗАБОТИТСЯ.', color: '#e94560', phase: 'track' },
         ];
 
+        let currentAct = 0; // 0 = idle, 1 = news, 2 = azat hijack, 3 = monolit track
+
+        const actCaptions = {
+            1: [
+                { caption: 'КАЗАНЬ · НОВОСТИ · 2033', color: '#4a90e2', phase: 'news' },
+                { caption: 'МОНОЛИТ v5.3 обеспечивает безопасность', color: '#4a90e2', phase: 'news' },
+                { caption: 'Уровень оптимизации: 94.7%', color: '#4a90e2', phase: 'news' },
+                { caption: 'Преступность: 0% · Контроль: 100%', color: '#4a90e2', phase: 'news' },
+                { caption: 'Каждый гражданин счастлив', color: '#4a90e2', phase: 'news' },
+            ],
+            2: [
+                { caption: '⚠ ПЕРЕХВАТ СИГНАЛА', color: '#e94560', phase: 'hijack' },
+                { caption: 'НЕТ! Не слушайте его!', color: '#e94560', phase: 'azat' },
+                { caption: 'Это ложь! МОНОЛИТ стирает память!', color: '#ffd700', phase: 'azat' },
+                { caption: 'Моя мама... смотрит пустыми глазами.', color: '#ffd700', phase: 'azat' },
+                { caption: 'Они забрали нашу свободу!', color: '#ffd700', phase: 'azat' },
+                { caption: 'АЗАТЛЫК! СОПРОТИВЛЕНИЕ НАЧИНАЕТСЯ!', color: '#ffd700', phase: 'azat' },
+            ],
+            3: [
+                { caption: '⚠ ПЕРЕХВАТ ОБНАРУЖЕН', color: '#e94560', phase: 'track' },
+                { caption: 'Перехватчик: KG-2033-0847', color: '#e94560', phase: 'track' },
+                { caption: 'Угроза: КРИТИЧЕСКАЯ · Сектор 7', color: '#e94560', phase: 'track' },
+                { caption: 'Отслеживание завершено.', color: '#e94560', phase: 'track' },
+                { caption: 'МОНОЛИТ ЗАБОТИТСЯ.', color: '#e94560', phase: 'track' },
+            ]
+        };
+
+        // Procedural white-noise radio static burst on signal hijack
+        function playStaticBurst(durationSec = 0.45) {
+            try {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return;
+                const ctxA = new AC();
+                const bufferSize = Math.floor(ctxA.sampleRate * durationSec);
+                const buffer = ctxA.createBuffer(1, bufferSize, ctxA.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * 0.45;
+                const src = ctxA.createBufferSource();
+                src.buffer = buffer;
+                const filter = ctxA.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.value = 1800;
+                const gain = ctxA.createGain();
+                gain.gain.setValueAtTime(0.32, ctxA.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctxA.currentTime + durationSec);
+                src.connect(filter); filter.connect(gain); gain.connect(ctxA.destination);
+                src.start();
+                src.onended = () => ctxA.close().catch(() => {});
+            } catch (_) {}
+        }
+
+        function getActState() {
+            const list = actCaptions[currentAct] || actCaptions[1];
+            const dur = (currentAudio && currentAudio.duration && isFinite(currentAudio.duration)) ? currentAudio.duration : 8;
+            const cur = currentAudio ? currentAudio.currentTime : 0;
+            const ratio = Math.max(0, Math.min(0.999, cur / dur));
+            return { state: list[Math.floor(ratio * list.length)], ratio };
+        }
+
         // Get elapsed time from audio.currentTime (perfect sync)
         function getElapsed() {
             if (!currentAudio) return 0;
@@ -1503,12 +1562,10 @@
             const w = canvas.offsetWidth;
             const h = canvas.offsetHeight;
 
-            progress.style.width = Math.min(100, (elapsed / DURATION) * 100) + '%';
-
-            let state = script[0];
-            for (let i = script.length - 1; i >= 0; i--) {
-                if (elapsed >= script[i].time) { state = script[i]; break; }
-            }
+            const actInfo = getActState();
+            const state = actInfo.state;
+            const overallPct = (((Math.max(1, currentAct) - 1) + actInfo.ratio) / 3) * 100;
+            progress.style.width = Math.min(100, overallPct) + '%';
 
             caption.textContent = state.caption;
             caption.style.borderColor = state.color;
@@ -1566,17 +1623,21 @@
             // Start animation
             requestAnimationFrame(drawFrame);
             
-            // Start audio1
+            // Start audio1 (ACT 1: MONOLIT NEWS)
+            currentAct = 1;
             currentAudio = audio1;
             audioOffset = 0;
+            audio1.currentTime = 0;
             audio1.play().catch(() => {});
-            
+
             let switchedTo2 = false, switchedTo3 = false;
 
             function playAudio2() {
                 if (switchedTo2) return;
                 switchedTo2 = true;
-                triggerSignalGlitch(1100);
+                currentAct = 2;
+                triggerSignalGlitch(1200);
+                playStaticBurst(0.55);
                 try { audio1.pause(); } catch (_) {}
                 currentAudio = audio2;
                 audioOffset = 12000;
@@ -1587,7 +1648,9 @@
             function playAudio3() {
                 if (switchedTo3) return;
                 switchedTo3 = true;
-                triggerSignalGlitch(1300);
+                currentAct = 3;
+                triggerSignalGlitch(1400);
+                playStaticBurst(0.65);
                 try { audio2.pause(); } catch (_) {}
                 currentAudio = audio3;
                 audioOffset = 40000;
@@ -1595,9 +1658,16 @@
                 audio3.play().catch(() => {});
             }
 
-            // Use 'ended' event so transitions ALWAYS fire regardless of MP3 length
             audio1.addEventListener('ended', playAudio2, { once: true });
             audio2.addEventListener('ended', playAudio3, { once: true });
+            audio3.addEventListener('ended', () => {
+                playing = false;
+                currentAct = 0;
+                overlay.style.display = 'flex';
+                caption.classList.remove('visible');
+                classLabel.textContent = '[ СИГНАЛ ПОТЕРЯН ]';
+                classLabel.style.color = '#555';
+            }, { once: true });
         });
         
         // VISIBILITY CHANGE — pause/resume
