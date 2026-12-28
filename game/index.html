@@ -461,6 +461,11 @@ canvas {
     <div class="title-main">START OF END</div>
     <div class="title-sub">СТЕЛС · ВЗЛОМ · ДВОЙНАЯ РЕАЛЬНОСТЬ</div>
     <button class="btn-primary" id="start-btn">НАЧАТЬ ОПЕРАЦИЮ</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px;">
+      <button class="icon-btn" data-sector="0" style="padding:6px 12px;">1 · ЦЕНТРАЛЬНЫЙ РАЙОН</button>
+      <button class="icon-btn" data-sector="1" style="padding:6px 12px;">2 · ПОДЗЕМЕЛЬЯ АТЛАСА</button>
+      <button class="icon-btn" data-sector="2" style="padding:6px 12px;">3 · ЦЕНТР ОПТИМИЗАЦИИ</button>
+    </div>
     <div class="start-meta">
       <span><b style="color:#38bdf8;">Q</b> — переключить реальность</span>
       <span><b style="color:#fbbf24;">E / SPACE</b> — взлом и диалоги</span>
@@ -1615,6 +1620,21 @@ canvas {
   window.addEventListener('keyup', e => { state.keys[e.key.toLowerCase()] = false; });
 
   $('hack-track').addEventListener('click', () => { if (state.mode === 'hack') confirmHack(); });
+  document.querySelectorAll('[data-sector]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      ensureAudio();
+      state.levels = createLevels();
+      state.totalAlerts = 0;
+      state.memoriesCollected = 0;
+      state.time = 0;
+      state.realWorld = false;
+      const idx = parseInt(btn.dataset.sector, 10) || 0;
+      loadLevel(idx);
+      setMode('playing');
+      showToast(`Сектор ${idx + 1}: десантирование выполнено`, '#38bdf8');
+    });
+  });
+
   $('start-btn').addEventListener('click', startNewGame);
   $('resume-btn').addEventListener('click', () => setMode('playing'));
   $('restart-pause-btn').addEventListener('click', startNewGame);
