@@ -425,11 +425,8 @@
         </svg>
     </div>
 
-    <!-- LOADING -->
-    <div id="loading">
-        <div class="loading-text">УСТАНОВКА СОЕДИНЕНИЯ</div>
-        <div class="loading-bar"><div class="loading-bar-fill"></div></div>
-    </div>
+    <!-- LOADING - INSTANT HIDE -->
+    <div id="loading" style="display:none"></div>
 
     <!-- NAV -->
     <nav>
@@ -972,19 +969,7 @@
             el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
         });
 
-        // LOADING - AGGRESSIVE FAILSAFE
-        // Hide after 1 second no matter what - site must be usable
-        setTimeout(() => { 
-            const loader = document.getElementById('loading');
-            if (loader) loader.classList.add('hidden');
-        }, 1000);
-        // Secondary hide on window load
-        window.addEventListener('load', () => {
-            setTimeout(() => {
-                const loader = document.getElementById('loading');
-                if (loader) loader.classList.add('hidden');
-            }, 300);
-        });
+        // LOADING - REMOVED (instant load)
 
         // SURVEILLANCE
         function updateTime() { document.getElementById('currentTime').textContent = new Date().toTimeString().split(' ')[0]; }
