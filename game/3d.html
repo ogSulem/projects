@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>START OF END — 3D · Казань 2033</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  background: #03060d; color: #f1f5f9;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+#canvas-wrap { position: fixed; inset: 0; }
+canvas { display: block; width: 100%; height: 100%; }
+#hud {
+  position: fixed; inset: 0; pointer-events: none; z-index: 10;
+  padding: 16px; display: flex; flex-direction: column; justify-content: space-between;
+}
+.row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.pill {
+  background: rgba(5, 10, 20, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  backdrop-filter: blur(10px);
+  padding: 10px 14px; border-radius: 10px;
+  font-size: 12px; letter-spacing: 0.8px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+}
+.pill b { color: #38bdf8; }
+.pill.real { border-color: rgba(233, 69, 96, 0.65); }
+.pill.real b { color: #ff6b81; }
+#center-prompt {
+  position: fixed; bottom: 92px; left: 50%; transform: translateX(-50%);
+  background: rgba(5, 10, 20, 0.9); border: 1px solid #fbbf24; color: #fbbf24;
+  padding: 8px 18px; border-radius: 99px; font-size: 12px; font-weight: 700;
+  letter-spacing: 1.4px; z-index: 12; display: none; pointer-events: none;
+}
+#center-prompt.visible { display: block; }
+#dialog {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  width: min(680px, 92vw);
+  background: rgba(5, 10, 22, 0.94); border: 1px solid #38bdf8;
+  border-radius: 12px; padding: 16px; display: none; gap: 14px;
+  z-index: 25; pointer-events: auto; backdrop-filter: blur(12px);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+}
+#dialog.visible { display: flex; }
+#dialog img { width: 78px; height: 78px; border-radius: 8px; object-fit: cover; object-position: top; border: 1px solid rgba(56,189,248,0.4); }
+#dialog-speaker { font-size: 11px; letter-spacing: 2px; color: #38bdf8; font-weight: 800; margin-bottom: 5px; }
+#dialog-text { font-size: 13.5px; line-height: 1.5; color: #e2e8f0; margin-bottom: 10px; }
+#dialog-btn {
+  background: rgba(56,189,248,0.18); border: 1px solid #38bdf8; color: #fff;
+  padding: 7px 14px; border-radius: 6px; font-size: 12px; cursor: pointer;
+}
+#start-overlay {
+  position: fixed; inset: 0; z-index: 40;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 24px;
+  background: radial-gradient(circle at 50% 40%, rgba(14,32,60,0.68), rgba(2,5,12,0.92));
+  backdrop-filter: blur(4px);
+}
+#start-overlay.hidden { display: none; }
+#start-overlay h1 {
+  font-size: clamp(34px, 6vw, 66px); font-weight: 900; letter-spacing: 8px;
+  background: linear-gradient(135deg, #fff 10%, #38bdf8 55%, #e94560 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  margin-bottom: 8px;
+}
+#start-overlay p { color: #cbd5e1; letter-spacing: 3px; font-size: 13px; margin-bottom: 28px; }
+.btn {
+  background: rgba(56,189,248,0.2); border: 1.5px solid #38bdf8; color: #fff;
+  padding: 13px 36px; border-radius: 8px; font-size: 14px; font-weight: 700;
+  letter-spacing: 3px; cursor: pointer; text-transform: uppercase;
+  transition: all 0.2s;
+}
+.btn:hover { background: #38bdf8; color: #04101f; transform: translateY(-2px); box-shadow: 0 0 35px rgba(56,189,248,0.5); }
+.back-link {
+  pointer-events: auto; color: #cbd5e1; text-decoration: none; font-size: 11px;
+  border: 1px solid rgba(255,255,255,0.22); padding: 6px 10px; border-radius: 6px;
+  background: rgba(5,10,20,0.7);
+}
+.back-link:hover { border-color: #38bdf8; color: #fff; }
+#touch-ui {
+  position: fixed; inset: 0; pointer-events: none; z-index: 15; display: none;
+}
+@media (hover: none) and (pointer: coarse), (max-width: 780px) {
+  #touch-ui { display: block; }
+  .desktop-hint { display: none; }
+}
+.t-pad { position: fixed; bottom: 20px; left: 16px; display: grid; grid-template-columns: repeat(3,44px); gap: 4px; pointer-events: auto; }
+.t-acts { position: fixed; bottom: 20px; right: 16px; display: flex; gap: 8px; pointer-events: auto; }
+.t-btn {
+  width: 44px; height: 44px; border-radius: 10px;
+  background: rgba(5,10,20,0.75); border: 1px solid rgba(56,189,248,0.45);
+  color: #fff; font-weight: 700; font-size: 12px; touch-action: none;
+}
+</style>
+</head>
+<body>
+<div id="canvas-wrap"></div>
+
+<div id="hud">
+  <div class="row">
+    <div class="pill" id="status-pill">
+      <div>РЕАЛЬНОСТЬ: <b id="reality-txt">ОПТИМИЗИРОВАННЫЙ</b></div>
+      <div style="margin-top:4px;font-size:11px;color:#94a3b8;">СИГНАЛЫ: <b id="obj-txt">0/4</b> · ЭМП: <b id="emp-txt">ГОТОВ</b></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <a class="back-link" href="index.html">2D-ВЕРСИЯ</a>
+      <a class="back-link" href="../index.html">НА САЙТ</a>
+    </div>
+  </div>
+  <div class="row desktop-hint" style="justify-content:center;">
+    <div class="pill" style="font-size:11px;color:#cbd5e1;padding:7px 14px;">
+      <b>WASD</b> движение · <b>Q</b> смена реальности · <b>E / SPACE</b> взаимодействие · <b>R</b> ЭМП-импульс
+    </div>
+  </div>
+</div>
+
+<div id="center-prompt">[SPACE / E] ВЗАИМОДЕЙСТВОВАТЬ</div>
+
+<div id="dialog">
+  <img id="dialog-img" src="../assets/azat_character.png" alt="">
+  <div>
+    <div id="dialog-speaker">АЗАТ</div>
+    <div id="dialog-text"></div>
+    <button id="dialog-btn">ПРОДОЛЖИТЬ</button>
+  </div>
+</div>
+
+<div id="touch-ui">
+  <div class="t-pad">
+    <div></div><button class="t-btn" data-k="w">▲</button><div></div>
+    <button class="t-btn" data-k="a">◀</button><button class="t-btn" data-k="s">▼</button><button class="t-btn" data-k="d">▶</button>
+  </div>
+  <div class="t-acts">
+    <button class="t-btn" id="btn-q" style="border-color:#e94560;color:#ff6b81;">Q</button>
+    <button class="t-btn" id="btn-e" style="border-color:#fbbf24;color:#fbbf24;">E</button>
+    <button class="t-btn" id="btn-r" style="border-color:#34d399;color:#34d399;">R</button>
+  </div>
+</div>
+
+<div id="start-overlay">
+  <h1>START OF END</h1>
+  <p>3D EXPERIENCE · КАЗАНЬ 2033</p>
+  <button class="btn" id="start-btn">ВОЙТИ В ГОРОД</button>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+const wrap = document.getElementById('canvas-wrap');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x040914);
+scene.fog = new THREE.FogExp2(0x061224, 0.024);
+
+const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 180);
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+wrap.appendChild(renderer.domElement);
+
+// Lighting
+const amb = new THREE.AmbientLight(0x4a90e2, 0.65);
+scene.add(amb);
+const dir = new THREE.DirectionalLight(0x7dd3fc, 1.15);
+dir.position.set(16, 32, 18);
+scene.add(dir);
+const rim = new THREE.DirectionalLight(0xe94560, 0.5);
+rim.position.set(-20, 14, -18);
+scene.add(rim);
+
+// Ground + glowing grid
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(140, 140),
+  new THREE.MeshStandardMaterial({ color: 0x070d18, roughness: 0.22, metalness: 0.78 })
+);
+ground.rotation.x = -Math.PI / 2;
+scene.add(ground);
+
+const grid = new THREE.GridHelper(140, 56, 0x38bdf8, 0x0e2a47);
+grid.position.y = 0.03;
+scene.add(grid);
+
+// Stylized Kazan 2033 neon monolith towers
+const towers = [];
+const towerGeo = new THREE.BoxGeometry(1, 1, 1);
+for (let i = 0; i < 36; i++) {
+  const angle = (i / 36) * Math.PI * 2;
+  const radius = 22 + (i % 4) * 7 + Math.random() * 5;
+  const h = 10 + Math.random() * 28;
+  const w = 3 + Math.random() * 4;
+  const mat = new THREE.MeshStandardMaterial({
+    color: 0x091326, roughness: 0.3, metalness: 0.7,
+    emissive: 0x0ea5e9, emissiveIntensity: 0.08
+  });
+  const m = new THREE.Mesh(towerGeo, mat);
+  m.scale.set(w, h, w);
+  m.position.set(Math.cos(angle) * radius, h / 2, Math.sin(angle) * radius);
+  scene.add(m);
+
+  // Glowing top strip
+  const cap = new THREE.Mesh(
+    new THREE.BoxGeometry(w + 0.15, 0.35, w + 0.15),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+  );
+  cap.position.set(m.position.x, h - 0.6, m.position.z);
+  scene.add(cap);
+  towers.push({ mat, cap });
+}
+
+// Player (Azat)
+const player = new THREE.Group();
+const body = new THREE.Mesh(
+  new THREE.CapsuleGeometry(0.5, 1.0, 6, 12),
+  new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35, metalness: 0.5, emissive: 0x38bdf8, emissiveIntensity: 0.25 })
+);
+body.position.y = 1.05;
+player.add(body);
+const visor = new THREE.Mesh(
+  new THREE.BoxGeometry(0.55, 0.18, 0.25),
+  new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+);
+visor.position.set(0, 1.48, 0.42);
+player.add(visor);
+const pLight = new THREE.PointLight(0x38bdf8, 4, 12);
+pLight.position.set(0, 2.2, 0);
+player.add(pLight);
+scene.add(player);
+
+// Interactive Beacons (Memory Fragments + Atlas Node)
+const nodes = [
+  { id: 'leyla', x: 0, z: -10, color: 0x38bdf8, realOnly: false, speaker: 'ЛЕЙЛА ГАЛИЕВА', img: '../assets/elena_mother.png', voice: '../assets/monolit_welcome.mp3', text: 'МОНОЛИТ заботится о нас. Шум ушёл. Но... я помню запах дождя на Баумана.', done: false },
+  { id: 'mem1', x: -12, z: -6, color: 0xe94560, realOnly: true, speaker: 'ФРАГМЕНТ ПАМЯТИ #1', img: '../assets/digital_flow.png', text: 'Запись 2029: В коде фильтрации эмоций найдена твоя подпись, Азат.', done: false },
+  { id: 'atlas', x: 12, z: -8, color: 0x34d399, realOnly: false, speaker: 'АТЛАС (ROGUE AI)', img: '../assets/atlas_robot.png', voice: '../assets/atlas_quote.mp3', text: 'Переключи реальность (Q), чтобы увидеть скрытые узлы МОНОЛИТА.', done: false },
+  { id: 'mem2', x: 6, z: 10, color: 0xfbbf24, realOnly: true, speaker: 'ФРАГМЕНТ ПАМЯТИ #2', img: '../assets/gallery_monolit_tower.png', text: 'Передача готова. Продолжай путь в полной версии START OF END.', done: false }
+];
+
+nodes.forEach(n => {
+  const g = new THREE.Group();
+  const crystal = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.75, 0),
+    new THREE.MeshBasicMaterial({ color: n.color, wireframe: false })
+  );
+  crystal.position.y = 1.6;
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(1.1, 1.35, 32),
+    new THREE.MeshBasicMaterial({ color: n.color, side: THREE.DoubleSide, transparent: true, opacity: 0.7 })
+  );
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.08;
+  g.add(crystal, ring);
+  g.position.set(n.x, 0, n.z);
+  scene.add(g);
+  n.mesh = g;
+  n.crystal = crystal;
+});
+
+// Patrolling Security Drones with light cones
+const drones = [];
+for (let i = 0; i < 3; i++) {
+  const g = new THREE.Group();
+  const core = new THREE.Mesh(
+    new THREE.SphereGeometry(0.55, 16, 16),
+    new THREE.MeshStandardMaterial({ color: 0x1e293b, emissive: 0xe94560, emissiveIntensity: 0.7 })
+  );
+  const cone = new THREE.Mesh(
+    new THREE.ConeGeometry(2.6, 5.5, 24, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0xe94560, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false })
+  );
+  cone.position.y = -2.8;
+  g.add(core, cone);
+  g.position.y = 4.2;
+  scene.add(g);
+  drones.push({ group: g, angle: (i / 3) * Math.PI * 2, radius: 9 + i * 3, speed: 0.45 + i * 0.1, stun: 0, core });
+}
+
+// Rain particles
+const rainCount = 900;
+const rainGeo = new THREE.BufferGeometry();
+const rainPos = new Float32Array(rainCount * 3);
+for (let i = 0; i < rainCount; i++) {
+  rainPos[i * 3] = (Math.random() - 0.5) * 90;
+  rainPos[i * 3 + 1] = Math.random() * 40;
+  rainPos[i * 3 + 2] = (Math.random() - 0.5) * 90;
+}
+rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
+const rain = new THREE.Points(rainGeo, new THREE.PointsMaterial({ color: 0x7dd3fc, size: 0.16, transparent: true, opacity: 0.55 }));
+scene.add(rain);
+
+// State
+let started = false;
+let realWorld = false;
+let dialogOpen = false;
+let empCd = 0;
+let foundCount = 0;
+const keys = {};
+
+function toggleReality() {
+  realWorld = !realWorld;
+  const col = realWorld ? 0xe94560 : 0x38bdf8;
+  scene.fog.color.setHex(realWorld ? 0x1a040d : 0x061224);
+  scene.background.setHex(realWorld ? 0x12030a : 0x040914);
+  pLight.color.setHex(col);
+  visor.material.color.setHex(col);
+  rain.material.color.setHex(realWorld ? 0xff6b81 : 0x7dd3fc);
+  towers.forEach(t => {
+    t.mat.emissive.setHex(realWorld ? 0xe94560 : 0x0ea5e9);
+    t.cap.material.color.setHex(col);
+  });
+  document.getElementById('reality-txt').textContent = realWorld ? 'РЕАЛЬНЫЙ МИР' : 'ОПТИМИЗИРОВАННЫЙ';
+  document.getElementById('status-pill').classList.toggle('real', realWorld);
+}
+
+function triggerEMP() {
+  if (empCd > 0) return;
+  empCd = 6;
+  drones.forEach(d => {
+    if (d.group.position.distanceTo(player.position) < 16) {
+      d.stun = 5;
+      d.core.material.emissive.setHex(0x38bdf8);
+    }
+  });
+}
+
+function openNode(n) {
+  dialogOpen = true;
+  if (!n.done) {
+    n.done = true;
+    foundCount++;
+    n.mesh.visible = false;
+    document.getElementById('obj-txt').textContent = `${foundCount}/${nodes.length}`;
+  }
+  document.getElementById('dialog-speaker').textContent = n.speaker;
+  document.getElementById('dialog-text').textContent = n.text;
+  document.getElementById('dialog-img').src = n.img;
+  document.getElementById('dialog').classList.add('visible');
+  if (n.voice) new Audio(n.voice).play().catch(() => {});
+}
+
+let activeNode = null;
+document.getElementById('dialog-btn').onclick = () => {
+  dialogOpen = false;
+  document.getElementById('dialog').classList.remove('visible');
+};
+
+document.getElementById('start-btn').onclick = () => {
+  started = true;
+  document.getElementById('start-overlay').classList.add('hidden');
+  new Audio('../assets/monolit_welcome.mp3').play().catch(() => {});
+};
+
+window.addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  keys[k] = true;
+  if (!started || dialogOpen) return;
+  if (k === 'q' || k === 'й') toggleReality();
+  if (k === 'r' || k === 'к') triggerEMP();
+  if ((k === 'e' || k === 'у' || k === ' ') && activeNode) openNode(activeNode);
+});
+window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+document.querySelectorAll('[data-k]').forEach(b => {
+  const k = b.dataset.k;
+  b.addEventListener('pointerdown', e => { e.preventDefault(); keys[k] = true; });
+  b.addEventListener('pointerup', e => { e.preventDefault(); keys[k] = false; });
+  b.addEventListener('pointercancel', e => { e.preventDefault(); keys[k] = false; });
+});
+document.getElementById('btn-q').addEventListener('pointerdown', e => { e.preventDefault(); if (started && !dialogOpen) toggleReality(); });
+document.getElementById('btn-e').addEventListener('pointerdown', e => { e.preventDefault(); if (started && !dialogOpen && activeNode) openNode(activeNode); });
+document.getElementById('btn-r').addEventListener('pointerdown', e => { e.preventDefault(); if (started && !dialogOpen) triggerEMP(); });
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, clock.getDelta());
+  const t = clock.elapsedTime;
+
+  if (empCd > 0) empCd = Math.max(0, empCd - dt);
+  document.getElementById('emp-txt').textContent = empCd > 0 ? `${Math.ceil(empCd)}с` : 'ГОТОВ';
+
+  // Rain
+  const rp = rainGeo.attributes.position.array;
+  for (let i = 0; i < rainCount; i++) {
+    rp[i * 3 + 1] -= 22 * dt;
+    if (rp[i * 3 + 1] < 0) rp[i * 3 + 1] = 36;
+  }
+  rainGeo.attributes.position.needsUpdate = true;
+
+  // Player movement
+  if (started && !dialogOpen) {
+    let mx = 0, mz = 0;
+    if (keys['w'] || keys['ц'] || keys['arrowup']) mz -= 1;
+    if (keys['s'] || keys['ы'] || keys['arrowdown']) mz += 1;
+    if (keys['a'] || keys['ф'] || keys['arrowleft']) mx -= 1;
+    if (keys['d'] || keys['в'] || keys['arrowright']) mx += 1;
+    if (mx !== 0 || mz !== 0) {
+      const len = Math.hypot(mx, mz);
+      mx /= len; mz /= len;
+      player.position.x = Math.max(-20, Math.min(20, player.position.x + mx * 9.5 * dt));
+      player.position.z = Math.max(-20, Math.min(20, player.position.z + mz * 9.5 * dt));
+      player.rotation.y = Math.atan2(mx, mz);
+    }
+  }
+
+  // Nodes
+  activeNode = null;
+  nodes.forEach(n => {
+    if (n.done) return;
+    const vis = !n.realOnly || realWorld;
+    n.mesh.visible = vis;
+    n.crystal.rotation.y += dt * 1.8;
+    n.crystal.position.y = 1.6 + Math.sin(t * 3 + n.x) * 0.25;
+    if (vis && started && !dialogOpen && Math.hypot(player.position.x - n.x, player.position.z - n.z) < 3.1) {
+      activeNode = n;
+    }
+  });
+  document.getElementById('center-prompt').classList.toggle('visible', !!activeNode);
+
+  // Drones
+  drones.forEach(d => {
+    if (d.stun > 0) {
+      d.stun -= dt;
+      if (d.stun <= 0) d.core.material.emissive.setHex(0xe94560);
+      return;
+    }
+    d.angle += d.speed * dt;
+    d.group.position.x = Math.cos(d.angle) * d.radius;
+    d.group.position.z = Math.sin(d.angle) * d.radius;
+  });
+
+  // Smooth cinematic camera
+  const targetCam = started
+    ? new THREE.Vector3(player.position.x, 8.5, player.position.z + 11.5)
+    : new THREE.Vector3(Math.sin(t * 0.25) * 14, 7.5, Math.cos(t * 0.25) * 14);
+  camera.position.lerp(targetCam, 0.06);
+  camera.lookAt(started ? player.position.x : 0, 1.5, started ? player.position.z : 0);
+
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>
