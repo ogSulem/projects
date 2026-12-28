@@ -972,8 +972,19 @@
             el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
         });
 
-        // LOADING
-        setTimeout(() => { document.getElementById('loading').classList.add('hidden'); }, 1800);
+        // LOADING - AGGRESSIVE FAILSAFE
+        // Hide after 1 second no matter what - site must be usable
+        setTimeout(() => { 
+            const loader = document.getElementById('loading');
+            if (loader) loader.classList.add('hidden');
+        }, 1000);
+        // Secondary hide on window load
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const loader = document.getElementById('loading');
+                if (loader) loader.classList.add('hidden');
+            }, 300);
+        });
 
         // SURVEILLANCE
         function updateTime() { document.getElementById('currentTime').textContent = new Date().toTimeString().split(' ')[0]; }
