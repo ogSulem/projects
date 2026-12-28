@@ -349,6 +349,14 @@ let activeNode = null;
 document.getElementById('dialog-btn').onclick = () => {
   dialogOpen = false;
   document.getElementById('dialog').classList.remove('visible');
+  if (foundCount >= nodes.length) {
+    const code = `SOE-2033-3D-EXPLORER-M${foundCount}-${Math.floor(1000 + Math.random() * 8999)}`;
+    try {
+      localStorage.setItem('start_of_end_best', JSON.stringify({ rank: '3D PHANTOM', time: '00:00', alerts: 0, code }));
+      localStorage.setItem('start_of_end_transfer', code);
+    } catch (_) {}
+    document.getElementById('reality-txt').textContent = `ПРОЙДЕНО · ${code}`;
+  }
 };
 
 document.getElementById('start-btn').onclick = () => {
@@ -430,7 +438,8 @@ function animate() {
   });
   document.getElementById('center-prompt').classList.toggle('visible', !!activeNode);
 
-  // Drones
+  // Drones detection & orbit
+  let detected = false;
   drones.forEach(d => {
     if (d.stun > 0) {
       d.stun -= dt;
@@ -440,7 +449,18 @@ function animate() {
     d.angle += d.speed * dt;
     d.group.position.x = Math.cos(d.angle) * d.radius;
     d.group.position.z = Math.sin(d.angle) * d.radius;
+    if (started && !dialogOpen) {
+      const dist = Math.hypot(player.position.x - d.group.position.x, player.position.z - d.group.position.z);
+      if (dist < 2.9) detected = true;
+    }
   });
+  if (detected) {
+    document.getElementById('status-pill').classList.add('real');
+    pLight.color.setHex(0xff3b5c);
+  } else if (!realWorld) {
+    document.getElementById('status-pill').classList.remove('real');
+    pLight.color.setHex(0x38bdf8);
+  }
 
   // Smooth cinematic camera
   const targetCam = started
