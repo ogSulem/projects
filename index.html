@@ -1477,6 +1477,26 @@
             ctx.fillText(`STATUS: TRACKING`, w - 130, 20);
         }
 
+        let hijackGlitchUntil = 0;
+
+        function triggerSignalGlitch(durationMs = 950) {
+            hijackGlitchUntil = performance.now() + durationMs;
+        }
+
+        function drawSignalGlitch(w, h) {
+            if (performance.now() > hijackGlitchUntil) return;
+            // Horizontal RGB/white tear bars
+            for (let i = 0; i < 14; i++) {
+                const gy = Math.random() * h;
+                const gh = 2 + Math.random() * 14;
+                const gx = (Math.random() - 0.5) * 40;
+                ctx.fillStyle = i % 3 === 0 ? 'rgba(233,69,96,0.55)' : i % 3 === 1 ? 'rgba(56,189,248,0.5)' : 'rgba(255,255,255,0.65)';
+                ctx.fillRect(gx, gy, w, gh);
+            }
+            ctx.fillStyle = 'rgba(255,255,255,0.12)';
+            ctx.fillRect(0, 0, w, h);
+        }
+
         function drawFrame(timestamp) {
             if (!playing) return;
             const elapsed = getElapsed();
@@ -1512,6 +1532,8 @@
                 classLabel.style.color = '#e94560';
                 drawTrackingScreen(w, h, elapsed);
             }
+
+            drawSignalGlitch(w, h);
 
             if (elapsed < DURATION) {
                 requestAnimationFrame(drawFrame);
@@ -1554,6 +1576,7 @@
             function playAudio2() {
                 if (switchedTo2) return;
                 switchedTo2 = true;
+                triggerSignalGlitch(1100);
                 try { audio1.pause(); } catch (_) {}
                 currentAudio = audio2;
                 audioOffset = 12000;
@@ -1564,6 +1587,7 @@
             function playAudio3() {
                 if (switchedTo3) return;
                 switchedTo3 = true;
+                triggerSignalGlitch(1300);
                 try { audio2.pause(); } catch (_) {}
                 currentAudio = audio3;
                 audioOffset = 40000;
