@@ -440,9 +440,17 @@ function animate() {
     if (mx !== 0 || mz !== 0) {
       const len = Math.hypot(mx, mz);
       mx /= len; mz /= len;
-      player.position.x = Math.max(-20, Math.min(20, player.position.x + mx * 9.5 * dt));
-      player.position.z = Math.max(-20, Math.min(20, player.position.z + mz * 9.5 * dt));
+      const boost = keys['shift'] ? 1.85 : 1.0;
+      const spd = 9.5 * boost;
+      player.position.x = Math.max(-20, Math.min(20, player.position.x + mx * spd * dt));
+      player.position.z = Math.max(-20, Math.min(20, player.position.z + mz * spd * dt));
       player.rotation.y = Math.atan2(mx, mz);
+      const targetFov = keys['shift'] ? 68 : 58;
+      camera.fov += (targetFov - camera.fov) * 0.1;
+      camera.updateProjectionMatrix();
+    } else if (camera.fov !== 58) {
+      camera.fov += (58 - camera.fov) * 0.1;
+      camera.updateProjectionMatrix();
     }
   }
 
