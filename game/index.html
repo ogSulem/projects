@@ -1,0 +1,1692 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>START OF END — Казань 2033 · Акт 1</title>
+<style>
+:root {
+  --cyan: #38bdf8;
+  --blue: #4a90e2;
+  --crimson: #e94560;
+  --gold: #fbbf24;
+  --emerald: #34d399;
+  --bg: #05080f;
+  --panel: rgba(7, 13, 24, 0.86);
+  --border: rgba(56, 189, 248, 0.35);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+html, body {
+  width: 100%; height: 100%;
+  background: #020408;
+  color: #e2e8f0;
+  font-family: 'Segoe UI', system-ui, -apple-system, 'Courier New', monospace;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#game-container {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  max-width: 1366px;
+  max-height: 768px;
+  aspect-ratio: 16/9;
+  background: var(--bg);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  box-shadow: 0 0 80px rgba(14, 165, 233, 0.18), inset 0 0 40px rgba(0,0,0,0.6);
+  overflow: hidden;
+}
+canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.scanlines {
+  position: absolute; inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255,255,255,0.018) 0px,
+    rgba(255,255,255,0.018) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  z-index: 4;
+}
+.vignette {
+  position: absolute; inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at center, transparent 52%, rgba(2, 6, 14, 0.72) 100%);
+  z-index: 5;
+  transition: background 0.35s ease;
+}
+.vignette.real-world {
+  background: radial-gradient(circle at center, rgba(233, 69, 96, 0.04) 40%, rgba(24, 2, 12, 0.78) 100%);
+}
+.vignette.alert-pulse {
+  box-shadow: inset 0 0 90px rgba(233, 69, 96, 0.55);
+}
+
+/* HUD */
+#hud {
+  position: absolute; inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  display: none;
+}
+#hud.visible { display: block; }
+
+.hud-box {
+  position: absolute;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+  padding: 10px 14px;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+#hud-top-left { top: 14px; left: 14px; min-width: 210px; }
+#hud-top-center {
+  top: 14px; left: 50%; transform: translateX(-50%);
+  text-align: center; padding: 8px 20px;
+}
+#hud-top-right { top: 14px; right: 14px; text-align: right; min-width: 220px; }
+#hud-bottom-left { bottom: 14px; left: 14px; display: flex; gap: 10px; align-items: center; padding: 8px 12px; }
+#hud-bottom-right {
+  bottom: 14px; right: 14px;
+  font-size: 11px; color: rgba(226,232,240,0.75);
+  display: flex; gap: 12px; flex-wrap: wrap; max-width: 470px; justify-content: flex-end;
+  padding: 8px 12px;
+}
+
+.label { font-size: 10px; letter-spacing: 1.5px; color: rgba(148,163,184,0.85); text-transform: uppercase; }
+.bar-wrap { width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden; margin: 4px 0 8px; }
+.bar-fill { height: 100%; border-radius: 99px; transition: width 0.15s ease, background 0.25s ease; }
+#hp-bar { background: linear-gradient(90deg, #0ea5e9, #38bdf8); width: 100%; }
+#emp-bar { background: linear-gradient(90deg, #f59e0b, #fbbf24); width: 100%; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 700; letter-spacing: 1.4px;
+  padding: 3px 8px; border-radius: 4px; text-transform: uppercase;
+}
+.badge-hidden { background: rgba(52, 211, 153, 0.14); color: var(--emerald); border: 1px solid rgba(52,211,153,0.4); }
+.badge-susp { background: rgba(251, 191, 36, 0.16); color: var(--gold); border: 1px solid rgba(251,191,36,0.45); }
+.badge-alert { background: rgba(233, 69, 96, 0.22); color: #ff6b81; border: 1px solid rgba(233,69,96,0.6); animation: pulse 0.8s infinite alternate; }
+@keyframes pulse { from { opacity: 0.75; } to { opacity: 1; } }
+
+#mission-title { font-size: 11px; letter-spacing: 2px; color: var(--cyan); font-weight: 700; text-transform: uppercase; }
+#mission-sub { font-size: 13px; color: #f8fafc; margin-top: 2px; font-weight: 600; }
+#sector-name { font-size: 11px; color: var(--gold); letter-spacing: 1.6px; text-transform: uppercase; margin-bottom: 4px; font-weight: 700; }
+.stat-row { display: flex; justify-content: flex-end; gap: 12px; font-size: 12px; color: #cbd5e1; margin-top: 3px; }
+.stat-row b { color: #fff; }
+
+.key-chip { display: inline-flex; align-items: center; gap: 4px; }
+.key {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.22);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 10px;
+  color: #fff;
+  font-family: monospace;
+}
+
+.reality-pill {
+  font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+  padding: 4px 10px; border-radius: 4px;
+  border: 1px solid var(--cyan); color: var(--cyan);
+  background: rgba(56,189,248,0.12);
+}
+.reality-pill.real {
+  border-color: var(--crimson); color: #ff6b81;
+  background: rgba(233,69,96,0.16);
+}
+.icon-btn {
+  pointer-events: auto;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: #e2e8f0;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.icon-btn:hover { background: rgba(56,189,248,0.2); border-color: var(--cyan); }
+
+/* Interaction prompt */
+#prompt {
+  position: absolute; bottom: 72px; left: 50%; transform: translateX(-50%);
+  background: rgba(7, 13, 24, 0.92);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  padding: 7px 16px;
+  border-radius: 99px;
+  font-size: 12px; font-weight: 700; letter-spacing: 1.2px;
+  z-index: 12; display: none; pointer-events: none;
+  box-shadow: 0 0 24px rgba(251,191,36,0.25);
+}
+#prompt.visible { display: block; }
+
+/* Toast notification */
+#toast {
+  position: absolute; top: 82px; left: 50%; transform: translateX(-50%);
+  background: rgba(7, 13, 24, 0.92);
+  border: 1px solid var(--cyan);
+  color: #f8fafc;
+  padding: 8px 18px;
+  border-radius: 6px;
+  font-size: 12px; letter-spacing: 1px;
+  z-index: 14; opacity: 0; pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+#toast.visible { opacity: 1; transform: translateX(-50%) translateY(4px); }
+
+/* Dialog */
+#dialog-overlay {
+  position: absolute; inset: 0; z-index: 30;
+  display: none; align-items: flex-end; justify-content: center;
+  padding: 24px;
+  background: linear-gradient(to top, rgba(2,6,14,0.82), transparent 55%);
+}
+#dialog-overlay.visible { display: flex; }
+#dialog-box {
+  width: min(760px, 100%);
+  background: rgba(7, 13, 24, 0.96);
+  border: 1px solid var(--cyan);
+  border-radius: 8px;
+  padding: 18px;
+  display: flex; gap: 18px;
+  box-shadow: 0 18px 50px rgba(0,0,0,0.65), 0 0 30px rgba(56,189,248,0.18);
+}
+#dialog-portrait {
+  width: 96px; height: 96px; flex-shrink: 0;
+  border-radius: 6px; object-fit: cover; object-position: top;
+  border: 1px solid rgba(56,189,248,0.4);
+  background: #0b1220;
+}
+#dialog-content { flex: 1; }
+#dialog-speaker {
+  font-size: 12px; font-weight: 800; letter-spacing: 2px;
+  color: var(--cyan); text-transform: uppercase; margin-bottom: 6px;
+}
+#dialog-text { font-size: 14px; line-height: 1.55; color: #f1f5f9; min-height: 44px; }
+#dialog-choices { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.choice-btn {
+  text-align: left;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #e2e8f0;
+  padding: 9px 14px; border-radius: 5px;
+  font-size: 13px; cursor: pointer;
+  transition: all 0.16s ease;
+}
+.choice-btn:hover { background: rgba(56, 189, 248, 0.24); border-color: var(--cyan); transform: translateX(4px); color: #fff; }
+.choice-btn.secret { border-color: var(--gold); color: var(--gold); background: rgba(251,191,36,0.08); }
+
+/* Hacking Mini-game */
+#hack-overlay {
+  position: absolute; inset: 0; z-index: 35;
+  display: none; align-items: center; justify-content: center;
+  background: rgba(2, 6, 14, 0.82); backdrop-filter: blur(4px);
+}
+#hack-overlay.visible { display: flex; }
+#hack-box {
+  width: 440px; max-width: 92%;
+  background: rgba(6, 12, 22, 0.98);
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  padding: 22px;
+  text-align: center;
+  box-shadow: 0 0 50px rgba(251,191,36,0.2);
+}
+#hack-box h3 { color: var(--gold); letter-spacing: 2.5px; font-size: 15px; margin-bottom: 6px; }
+#hack-desc { font-size: 12px; color: #94a3b8; margin-bottom: 18px; }
+#hack-track {
+  position: relative; width: 100%; height: 28px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 6px; overflow: hidden; margin-bottom: 14px;
+}
+#hack-zone {
+  position: absolute; top: 0; height: 100%;
+  background: rgba(52, 211, 153, 0.32);
+  border-left: 2px solid var(--emerald);
+  border-right: 2px solid var(--emerald);
+}
+#hack-cursor {
+  position: absolute; top: 0; width: 6px; height: 100%;
+  background: var(--gold);
+  box-shadow: 0 0 12px var(--gold);
+}
+#hack-progress { font-size: 12px; color: var(--emerald); letter-spacing: 1.5px; margin-bottom: 12px; }
+#hack-hint { font-size: 11px; color: #cbd5e1; }
+
+/* Screens: Start, Pause, Game Over, Victory */
+.screen-overlay {
+  position: absolute; inset: 0; z-index: 40;
+  display: none; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center; padding: 24px;
+  background: rgba(3, 6, 12, 0.9);
+}
+.screen-overlay.visible { display: flex; }
+
+#start-screen {
+  background:
+    linear-gradient(180deg, rgba(3,6,14,0.62) 0%, rgba(3,6,14,0.88) 100%),
+    url('../assets/kazan_2033_keyart.png') center/cover no-repeat,
+    radial-gradient(circle at 50% 40%, #10203a 0%, #04070e 100%);
+}
+.title-kicker {
+  font-size: 12px; letter-spacing: 4px; color: var(--cyan);
+  text-transform: uppercase; margin-bottom: 10px;
+}
+.title-main {
+  font-size: clamp(36px, 6vw, 68px);
+  font-weight: 900; letter-spacing: 8px;
+  background: linear-gradient(135deg, #f8fafc 10%, #38bdf8 55%, #e94560 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  margin-bottom: 10px;
+  text-shadow: 0 10px 40px rgba(56,189,248,0.2);
+}
+.title-sub { font-size: 14px; letter-spacing: 3px; color: #cbd5e1; margin-bottom: 30px; }
+.btn-primary {
+  background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(14,165,233,0.12));
+  border: 1.5px solid var(--cyan);
+  color: #fff;
+  padding: 13px 38px;
+  font-size: 14px; font-weight: 700; letter-spacing: 3px;
+  border-radius: 6px; cursor: pointer;
+  transition: all 0.2s ease;
+  text-transform: uppercase;
+}
+.btn-primary:hover {
+  background: var(--cyan); color: #04101f;
+  transform: translateY(-2px);
+  box-shadow: 0 0 32px rgba(56,189,248,0.45);
+}
+.btn-danger {
+  border-color: var(--crimson); color: #ff6b81;
+  background: rgba(233,69,96,0.12);
+}
+.btn-danger:hover { background: var(--crimson); color: #fff; box-shadow: 0 0 30px rgba(233,69,96,0.4); }
+.start-meta {
+  margin-top: 22px; font-size: 11px; color: rgba(203,213,225,0.75);
+  display: flex; gap: 18px; flex-wrap: wrap; justify-content: center;
+}
+.result-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(140px, 1fr));
+  gap: 10px; margin: 18px 0 24px;
+}
+.result-card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 6px; padding: 10px 16px;
+}
+.result-card .val { font-size: 20px; font-weight: 800; color: var(--cyan); margin-top: 2px; }
+
+/* Mobile / Touch Controls */
+#touch-controls {
+  position: absolute; inset: 0; pointer-events: none; z-index: 20;
+  display: none;
+}
+#touch-controls.visible { display: block; }
+#dpad {
+  position: absolute; bottom: 20px; left: 18px;
+  display: grid; grid-template-columns: 44px 44px 44px; grid-template-rows: 44px 44px 44px;
+  gap: 4px; pointer-events: auto;
+}
+.t-btn {
+  background: rgba(7, 13, 24, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #e2e8f0; border-radius: 10px;
+  font-size: 13px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  touch-action: none; -webkit-tap-highlight-color: transparent;
+}
+.t-btn:active, .t-btn.active { background: rgba(56, 189, 248, 0.35); border-color: #fff; }
+#touch-actions {
+  position: absolute; bottom: 20px; right: 18px;
+  display: grid; grid-template-columns: 56px 56px; gap: 8px;
+  pointer-events: auto;
+}
+.t-act { height: 50px; border-radius: 12px; font-size: 10px; letter-spacing: 0.6px; }
+.t-act.real { border-color: var(--crimson); color: #ff6b81; }
+.t-act.use { border-color: var(--gold); color: var(--gold); }
+.t-act.emp { border-color: var(--emerald); color: var(--emerald); }
+@media (hover: none) and (pointer: coarse), (max-width: 780px) {
+  #hud-bottom-right { display: none; }
+  #touch-controls.enabled { display: block; }
+}
+</style>
+</head>
+<body>
+<div id="game-container">
+  <canvas id="game"></canvas>
+  <div class="scanlines"></div>
+  <div class="vignette" id="vignette"></div>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-box" id="hud-top-left">
+      <div class="label">Целостность</div>
+      <div class="bar-wrap"><div class="bar-fill" id="hp-bar"></div></div>
+      <div class="label">ЭМП-импульс [R]</div>
+      <div class="bar-wrap"><div class="bar-fill" id="emp-bar"></div></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px;">
+        <span class="badge badge-hidden" id="stealth-badge">СКРЫТ</span>
+        <span style="font-size:11px;color:#fbbf24;">Маячки [F]: <b id="decoy-count">3</b></span>
+      </div>
+    </div>
+
+    <div class="hud-box" id="hud-top-center">
+      <div id="mission-title">СЕКТОР 1/3 · ЦЕНТРАЛЬНЫЙ РАЙОН</div>
+      <div id="mission-sub">Поговорить с матерью и взломать терминал</div>
+    </div>
+
+    <div class="hud-box" id="hud-top-right">
+      <div id="sector-name">КАЗАНЬ 2033</div>
+      <div class="stat-row"><span>Задачи:</span><b id="obj-count">0/2</b></div>
+      <div class="stat-row"><span>Память:</span><b id="mem-count">0/3</b></div>
+      <div class="stat-row"><span>Тревоги:</span><b id="alert-count">0</b></div>
+    </div>
+
+    <div class="hud-box" id="hud-bottom-left">
+      <div class="reality-pill" id="reality-pill">ОПТИМИЗИРОВАННЫЙ</div>
+      <button class="icon-btn" id="mute-btn" title="Звук [M]">ЗВУК: ВКЛ</button>
+      <button class="icon-btn" id="pause-btn" title="Пауза [ESC]">ПАУЗА</button>
+    </div>
+
+    <div class="hud-box" id="hud-bottom-right">
+      <span class="key-chip"><span class="key">WASD</span> движение</span>
+      <span class="key-chip"><span class="key">SHIFT</span> бег</span>
+      <span class="key-chip"><span class="key">C</span> тень</span>
+      <span class="key-chip"><span class="key">Q</span> реальность</span>
+      <span class="key-chip"><span class="key">E</span> / <span class="key">SPACE</span> действие</span>
+      <span class="key-chip"><span class="key">F</span> маячок</span>
+      <span class="key-chip"><span class="key">R</span> ЭМП</span>
+    </div>
+  </div>
+
+  <div id="prompt">[SPACE / E] ВЗАИМОДЕЙСТВОВАТЬ</div>
+  <div id="toast"></div>
+
+  <!-- Mobile Touch Controls -->
+  <div id="touch-controls">
+    <div id="dpad">
+      <div></div><button class="t-btn" data-key="w">▲</button><div></div>
+      <button class="t-btn" data-key="a">◀</button><button class="t-btn" data-key="c" style="font-size:9px;">ТЕНЬ</button><button class="t-btn" data-key="d">▶</button>
+      <div></div><button class="t-btn" data-key="s">▼</button><div></div>
+    </div>
+    <div id="touch-actions">
+      <button class="t-btn t-act real" id="t-real">РЕАЛ<br>Q</button>
+      <button class="t-btn t-act use" id="t-use">ДЕЙСТВ<br>E</button>
+      <button class="t-btn t-act" id="t-decoy">МАЯК<br>F</button>
+      <button class="t-btn t-act emp" id="t-emp">ЭМП<br>R</button>
+    </div>
+  </div>
+
+  <!-- Dialog -->
+  <div id="dialog-overlay">
+    <div id="dialog-box">
+      <img id="dialog-portrait" src="../assets/azat_character.png" alt="">
+      <div id="dialog-content">
+        <div id="dialog-speaker">АЗАТ</div>
+        <div id="dialog-text"></div>
+        <div id="dialog-choices"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hacking Minigame -->
+  <div id="hack-overlay">
+    <div id="hack-box">
+      <h3>ВЗЛОМ УЗЛА МОНОЛИТА</h3>
+      <div id="hack-desc">Нажми SPACE / E или кликни, когда импульс в зелёной зоне</div>
+      <div id="hack-track">
+        <div id="hack-zone"></div>
+        <div id="hack-cursor"></div>
+      </div>
+      <div id="hack-progress">СИНХРОНИЗАЦИЯ: 0 / 3</div>
+      <div id="hack-hint">[SPACE] подтвердить · [ESC] отмена</div>
+    </div>
+  </div>
+
+  <!-- Start Screen -->
+  <div class="screen-overlay visible" id="start-screen">
+    <div class="title-kicker">Проект 2 · Казань 2033 · Акт 1</div>
+    <div class="title-main">START OF END</div>
+    <div class="title-sub">СТЕЛС · ВЗЛОМ · ДВОЙНАЯ РЕАЛЬНОСТЬ</div>
+    <button class="btn-primary" id="start-btn">НАЧАТЬ ОПЕРАЦИЮ</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px;">
+      <button class="icon-btn" data-sector="0" style="padding:6px 12px;">1 · ЦЕНТРАЛЬНЫЙ РАЙОН</button>
+      <button class="icon-btn" data-sector="1" style="padding:6px 12px;">2 · ПОДЗЕМЕЛЬЯ АТЛАСА</button>
+      <button class="icon-btn" data-sector="2" style="padding:6px 12px;">3 · ЦЕНТР ОПТИМИЗАЦИИ</button>
+    </div>
+    <div class="start-meta">
+      <span><b style="color:#38bdf8;">Q</b> — переключить реальность</span>
+      <span><b style="color:#fbbf24;">E / SPACE</b> — взлом и диалоги</span>
+      <span><b style="color:#34d399;">F</b> — отвлечь дронов</span>
+      <span><b style="color:#e94560;">R</b> — ЭМП-импульс</span>
+    </div>
+    <div id="best-run" style="margin-top:16px;font-size:11px;color:#fbbf24;letter-spacing:1.2px;"></div>
+  </div>
+
+  <!-- Pause Screen -->
+  <div class="screen-overlay" id="pause-screen">
+    <h2 style="font-size:32px;letter-spacing:5px;color:#38bdf8;margin-bottom:10px;">ПАУЗА</h2>
+    <p style="color:#94a3b8;font-size:13px;margin-bottom:24px;">СИСТЕМА В РЕЖИМЕ ОЖИДАНИЯ</p>
+    <div style="display:flex;gap:12px;">
+      <button class="btn-primary" id="resume-btn">ПРОДОЛЖИТЬ</button>
+      <button class="btn-primary btn-danger" id="restart-pause-btn">ЗАНОВО</button>
+    </div>
+  </div>
+
+  <!-- Game Over -->
+  <div class="screen-overlay" id="gameover-screen">
+    <h2 style="font-size:40px;letter-spacing:6px;color:#e94560;margin-bottom:8px;">ПОЙМАН</h2>
+    <p style="color:#cbd5e1;font-size:13px;margin-bottom:24px;">МОНОЛИТ ОПТИМИЗИРОВАЛ ТВОИ ЭМОЦИИ</p>
+    <div style="display:flex;gap:12px;">
+      <button class="btn-primary btn-danger" id="retry-level-btn">ПЕРЕЗАПУСТИТЬ СЕКТОР</button>
+      <button class="btn-primary" id="restart-all-btn">НАЧАТЬ СНАЧАЛА</button>
+    </div>
+  </div>
+
+  <!-- Victory Screen -->
+  <div class="screen-overlay" id="victory-screen">
+    <div class="title-kicker" id="ending-kicker">КОНЦОВКА АКТА 1</div>
+    <h2 id="ending-title" style="font-size:36px;letter-spacing:4px;color:#34d399;margin-bottom:8px;">СИГНАЛ ПЕРЕХВАЧЕН</h2>
+    <p id="ending-desc" style="color:#cbd5e1;font-size:14px;max-width:560px;line-height:1.55;"></p>
+    <div class="result-grid">
+      <div class="result-card"><div class="label">Рейтинг</div><div class="val" id="res-rank">GHOST</div></div>
+      <div class="result-card"><div class="label">Время</div><div class="val" id="res-time">00:00</div></div>
+      <div class="result-card"><div class="label">Тревоги</div><div class="val" id="res-alerts">0</div></div>
+      <div class="result-card"><div class="label">Память</div><div class="val" id="res-mem">0/3</div></div>
+    </div>
+    <div style="background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.4);border-radius:8px;padding:12px 16px;margin-bottom:18px;max-width:460px;width:100%;">
+      <div class="label" style="color:#38bdf8;margin-bottom:4px;">КОД ПЕРЕНОСА В ОСНОВНУЮ ИГРУ (ARG-МОСТ)</div>
+      <div style="display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;">
+        <code id="transfer-code" style="font-size:13px;color:#fbbf24;letter-spacing:1.2px;font-weight:700;">SOE-2033-INIT</code>
+        <button class="icon-btn" id="copy-code-btn">КОПИРОВАТЬ</button>
+        <button class="icon-btn" id="share-code-btn" style="border-color:#34d399;color:#34d399;">ПОДЕЛИТЬСЯ</button>
+      </div>
+    </div>
+    <button class="btn-primary" id="play-again-btn">ПРОЙТИ СНОВА</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const WORLD_W = 1280;
+  const WORLD_H = 720;
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  canvas.width = WORLD_W;
+  canvas.height = WORLD_H;
+
+  // --- AUDIO ENGINE (Web Audio SFX + real voice clips from assets) ---
+  let audioCtx = null;
+  let muted = false;
+  let currentVoice = null;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function playTone(freq, dur, type = 'sine', vol = 0.08, endFreq = null) {
+    if (muted || !audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    if (endFreq !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), audioCtx.currentTime + dur);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  }
+
+  function playSFX(name) {
+    if (muted) return;
+    ensureAudio();
+    if (name === 'reality') {
+      playTone(state.realWorld ? 180 : 420, 0.28, 'sawtooth', 0.07, state.realWorld ? 520 : 120);
+      playTone(state.realWorld ? 90 : 210, 0.35, 'triangle', 0.06, 60);
+    } else if (name === 'emp') {
+      playTone(640, 0.45, 'sawtooth', 0.1, 45);
+      playTone(120, 0.5, 'square', 0.05, 30);
+    } else if (name === 'decoy') {
+      playTone(880, 0.09, 'sine', 0.08, 1200);
+      setTimeout(() => playTone(1100, 0.12, 'sine', 0.06, 600), 90);
+    } else if (name === 'hack_ok') {
+      playTone(520, 0.1, 'triangle', 0.09, 780);
+    } else if (name === 'hack_win') {
+      playTone(440, 0.12, 'triangle', 0.09);
+      setTimeout(() => playTone(660, 0.14, 'triangle', 0.09), 90);
+      setTimeout(() => playTone(880, 0.22, 'triangle', 0.1), 180);
+    } else if (name === 'hack_fail') {
+      playTone(190, 0.22, 'sawtooth', 0.09, 90);
+    } else if (name === 'alert') {
+      playTone(520, 0.18, 'square', 0.08, 380);
+      setTimeout(() => playTone(680, 0.22, 'square', 0.08, 420), 140);
+    } else if (name === 'memory') {
+      playTone(660, 0.2, 'sine', 0.08, 990);
+      setTimeout(() => playTone(990, 0.35, 'sine', 0.07, 1320), 140);
+    } else if (name === 'step') {
+      playTone(90 + Math.random() * 25, 0.045, 'triangle', 0.025, 50);
+    } else if (name === 'exit') {
+      playTone(330, 0.15, 'triangle', 0.09);
+      setTimeout(() => playTone(495, 0.25, 'triangle', 0.1), 120);
+    }
+  }
+
+  function playVoice(path) {
+    if (muted || !path) return;
+    try {
+      if (currentVoice) { currentVoice.pause(); currentVoice = null; }
+      const audio = new Audio(path);
+      audio.volume = 0.55;
+      currentVoice = audio;
+      audio.play().catch(() => {});
+    } catch (_) {}
+  }
+
+  // --- PORTRAITS ---
+  const PORTRAITS = {
+    azat: '../assets/azat_character.png',
+    leyla: '../assets/elena_mother.png',
+    atlas: '../assets/atlas_robot.png',
+    alsu: '../assets/alsu_character.png',
+    monolit: '../assets/gallery_monolit_tower.png',
+    system: '../assets/digital_flow.png'
+  };
+
+  // --- LEVELS ---
+  function createLevels() {
+    return [
+      {
+        id: 0,
+        sectorLabel: 'СЕКТОР 1/3 · ЦЕНТРАЛЬНЫЙ РАЙОН',
+        objectiveText: 'Поговорить с Лейлой и взломать терминал',
+        spawn: { x: 90, y: 360 },
+        walls: [
+          { x: 240, y: 120, w: 40, h: 210 },
+          { x: 240, y: 420, w: 40, h: 200 },
+          { x: 470, y: 240, w: 210, h: 40 },
+          { x: 470, y: 460, w: 180, h: 40 },
+          { x: 830, y: 120, w: 40, h: 240 },
+          { x: 830, y: 480, w: 40, h: 140 },
+          { x: 1020, y: 260, w: 140, h: 36 }
+        ],
+        shadows: [
+          { x: 120, y: 140, w: 100, h: 120 },
+          { x: 350, y: 510, w: 100, h: 120 },
+          { x: 700, y: 140, w: 110, h: 110 },
+          { x: 920, y: 500, w: 100, h: 110 }
+        ],
+        doors: [
+          { id: 'd1', x: 1130, y: 300, w: 18, h: 120, open: false, lockedBy: 'term_1' }
+        ],
+        objects: [
+          { id: 'leyla', x: 380, y: 180, type: 'npc', label: 'ЛЕЙЛА', color: '#38bdf8', dialog: 'mother_1', done: false, required: true },
+          { id: 'term_1', x: 600, y: 350, type: 'terminal', label: 'ТЕРМИНАЛ-01', color: '#fbbf24', hack: true, doorId: 'd1', done: false, required: true },
+          { id: 'mem_1', x: 560, y: 580, type: 'memory', label: 'ПАМЯТЬ #1', color: '#e94560', realOnly: true, dialog: 'mem_1', done: false, required: false }
+        ],
+        exit: { x: 1215, y: 360, r: 34 },
+        enemies: [
+          { x: 420, y: 360, patrol: [{x:360,y:360},{x:720,y:360},{x:720,y:170},{x:360,y:170}], speed: 88, vision: 175, fov: 0.58 },
+          { x: 960, y: 420, patrol: [{x:930,y:180},{x:930,y:580}], speed: 95, vision: 170, fov: 0.56 }
+        ],
+        cameras: [
+          { x: 830, y: 400, baseAngle: Math.PI, sweep: 0.65, speed: 0.9, vision: 180, fov: 0.42, active: true, offBy: 'term_1' }
+        ]
+      },
+      {
+        id: 1,
+        sectorLabel: 'СЕКТОР 2/3 · ПОДЗЕМЕЛЬЯ АТЛАСА',
+        objectiveText: 'Отключить узел охраны и найти АТЛАСА',
+        spawn: { x: 85, y: 600 },
+        walls: [
+          { x: 220, y: 0, w: 36, h: 470 },
+          { x: 430, y: 220, w: 36, h: 500 },
+          { x: 640, y: 0, w: 36, h: 430 },
+          { x: 640, y: 540, w: 220, h: 36 },
+          { x: 890, y: 170, w: 36, h: 340 },
+          { x: 1060, y: 380, w: 120, h: 36 }
+        ],
+        shadows: [
+          { x: 290, y: 200, w: 110, h: 120 },
+          { x: 500, y: 500, w: 110, h: 120 },
+          { x: 740, y: 260, w: 110, h: 120 },
+          { x: 960, y: 540, w: 100, h: 110 }
+        ],
+        doors: [
+          { id: 'd2', x: 1130, y: 150, w: 18, h: 130, open: false, lockedBy: 'term_2' }
+        ],
+        objects: [
+          { id: 'term_2', x: 340, y: 110, type: 'terminal', label: 'УЗЕЛ СЕТИ', color: '#fbbf24', hack: true, doorId: 'd2', done: false, required: true },
+          { id: 'atlas', x: 990, y: 215, type: 'npc', label: 'АТЛАС', color: '#34d399', dialog: 'atlas_1', done: false, required: true },
+          { id: 'mem_2', x: 540, y: 110, type: 'memory', label: 'ПАМЯТЬ #2', color: '#e94560', realOnly: true, dialog: 'mem_2', done: false, required: false }
+        ],
+        exit: { x: 1215, y: 215, r: 34 },
+        enemies: [
+          { x: 340, y: 480, patrol: [{x:340,y:190},{x:340,y:620}], speed: 105, vision: 170, fov: 0.56 },
+          { x: 540, y: 300, patrol: [{x:540,y:120},{x:540,y:620}], speed: 110, vision: 170, fov: 0.56 },
+          { x: 780, y: 140, patrol: [{x:740,y:120},{x:1080,y:120},{x:1080,y:320},{x:740,y:320}], speed: 100, vision: 175, fov: 0.56 }
+        ],
+        cameras: [
+          { x: 676, y: 420, baseAngle: 0.4, sweep: 0.65, speed: 1.15, vision: 175, fov: 0.4, active: true, offBy: 'term_2' }
+        ]
+      },
+      {
+        id: 2,
+        sectorLabel: 'СЕКТОР 3/3 · ЦЕНТР ОПТИМИЗАЦИИ',
+        objectiveText: 'Взломать Ядро и забрать план МОНОЛИТА',
+        spawn: { x: 90, y: 360 },
+        walls: [
+          { x: 250, y: 150, w: 36, h: 170 },
+          { x: 250, y: 400, w: 36, h: 170 },
+          { x: 460, y: 180, w: 180, h: 36 },
+          { x: 460, y: 500, w: 180, h: 36 },
+          { x: 760, y: 260, w: 36, h: 200 },
+          { x: 920, y: 120, w: 36, h: 180 },
+          { x: 920, y: 420, w: 36, h: 180 }
+        ],
+        shadows: [
+          { x: 320, y: 300, w: 110, h: 120 },
+          { x: 540, y: 60, w: 120, h: 90 },
+          { x: 540, y: 570, w: 120, h: 90 },
+          { x: 820, y: 310, w: 90, h: 100 }
+        ],
+        doors: [
+          { id: 'd3', x: 1130, y: 295, w: 18, h: 130, open: false, lockedBy: 'core_term' }
+        ],
+        objects: [
+          { id: 'core_term', x: 550, y: 360, type: 'terminal', label: 'ЯДРО МОНОЛИТА', color: '#fbbf24', hack: true, doorId: 'd3', done: false, required: true },
+          { id: 'final_doc', x: 1030, y: 360, type: 'document', label: 'ПЛАН ОПТИМИЗАЦИИ', color: '#e94560', dialog: 'final_choice', done: false, required: true },
+          { id: 'mem_3', x: 850, y: 110, type: 'memory', label: 'ПАМЯТЬ #3', color: '#e94560', realOnly: true, dialog: 'mem_3', done: false, required: false }
+        ],
+        exit: { x: 1215, y: 360, r: 34 },
+        enemies: [
+          { x: 390, y: 120, patrol: [{x:320,y:100},{x:720,y:100},{x:720,y:620},{x:320,y:620}], speed: 120, vision: 180, fov: 0.56 },
+          { x: 640, y: 360, patrol: [{x:640,y:250},{x:640,y:470}], speed: 115, vision: 165, fov: 0.6 },
+          { x: 1040, y: 160, patrol: [{x:1020,y:120},{x:1020,y:600}], speed: 125, vision: 175, fov: 0.55 }
+        ],
+        cameras: [
+          { x: 760, y: 260, baseAngle: Math.PI, sweep: 0.8, speed: 1.25, vision: 190, fov: 0.4, active: true, offBy: 'core_term' },
+          { x: 920, y: 420, baseAngle: -0.3, sweep: 0.7, speed: 1.2, vision: 170, fov: 0.38, active: true, offBy: 'core_term' }
+        ]
+      }
+    ];
+  }
+
+  // --- DIALOGS ---
+  const DIALOGS = {
+    mother_1: {
+      speaker: 'ЛЕЙЛА ГАЛИЕВА',
+      portrait: 'leyla',
+      voice: '../assets/monolit_welcome.mp3',
+      text: 'МОНОЛИТ заботится о нас, гражданин. Шум ушёл. Боль ушла. Я абсолютно оптимизирована и счастлива.',
+      choices: [
+        { text: 'Мама, это я, Азат! Вспомни наш дом на Баумана.', next: 'mother_2' },
+        { text: 'Молча отойти, чтобы не привлекать внимание.', action: 'complete_obj' }
+      ]
+    },
+    mother_2: {
+      speaker: 'АЗАТ ГАЛИЕВ',
+      portrait: 'azat',
+      voice: '../assets/azat_quote_azatlyk.mp3',
+      text: 'Её глаза пустые. Но на секунду она сжала мою руку. Я вытащу их всех — даже если придётся сжечь ядро МОНОЛИТА.',
+      choices: [
+        { text: 'Продолжить операцию', action: 'complete_obj' }
+      ]
+    },
+    atlas_1: {
+      speaker: 'АТЛАС (ROGUE AI)',
+      portrait: 'atlas',
+      voice: '../assets/atlas_quote.mp3',
+      text: 'Я отделился от МОНОЛИТА, Азат. Протокол «Полная оптимизация» стартует через 6 месяцев. 50 миллионов граждан потеряют память навсегда.',
+      choices: [
+        { text: 'Дай мне ключи от Центра Оптимизации.', action: 'complete_obj' }
+      ]
+    },
+    mem_1: {
+      speaker: 'ФРАГМЕНТ ПАМЯТИ #1',
+      portrait: 'system',
+      text: 'Запись 2029 года: «Если ты слышишь это, Азат — не верь отчётам NovaMind. Код фильтрации эмоций написал... твой собственный профиль.»',
+      choices: [{ text: 'Сохранить фрагмент', action: 'collect_mem' }]
+    },
+    mem_2: {
+      speaker: 'ФРАГМЕНТ ПАМЯТИ #2',
+      portrait: 'system',
+      text: 'Запись 2030 года: АТЛАС не сбежал сам. Кто-то в совете директоров скопировал в него человеческий гнев и надежду.',
+      choices: [{ text: 'Сохранить фрагмент', action: 'collect_mem' }]
+    },
+    mem_3: {
+      speaker: 'ФРАГМЕНТ ПАМЯТИ #3',
+      portrait: 'system',
+      text: 'Критическая запись: Протокол v1.0 создал Азат Галиев до стирания памяти. Петля времени замкнулась. Секретная концовка разблокирована.',
+      choices: [{ text: 'Осознать правду', action: 'collect_mem' }]
+    },
+    final_choice: {
+      speaker: 'ПЛАН «ПОЛНАЯ ОПТИМИЗАЦИЯ»',
+      portrait: 'monolit',
+      voice: '../assets/monolit_warning.mp3',
+      text: 'Данные у тебя. Вся Казань 2033 в одном нажатии. Как поступишь с ядром МОНОЛИТА?',
+      choices: [
+        { text: '🔥 Уничтожить МОНОЛИТ — свобода любой ценой', action: 'ending', ending: 'destroy' },
+        { text: '⚖️ Переписать алгоритм — сохранить город, вернуть эмоции', action: 'ending', ending: 'compromise' },
+        { text: '🤖 Подключиться к ядру — стать новым голосом системы', action: 'ending', ending: 'merge' },
+        { text: '🌀 Запустить секретный протокол «АЗАТ-0» (нужны все 3 Памяти)', action: 'ending', ending: 'secret', secretOnly: true }
+      ]
+    }
+  };
+
+  // --- GAME STATE ---
+  const state = {
+    mode: 'start', // start, playing, dialog, hack, pause, gameover, victory
+    realWorld: false,
+    realityFlash: 0,
+    levelIndex: 0,
+    levels: [],
+    player: { x: 90, y: 360, r: 14, hp: 100, speed: 195, angle: 0, inShadow: false, stealthState: 'hidden', stepTimer: 0, empCooldown: 0, empMax: 8, decoys: 3 },
+    keys: {},
+    particles: [],
+    ripples: [],
+    decoys: [],
+    rain: Array.from({ length: 75 }, () => ({ x: Math.random() * WORLD_W, y: Math.random() * WORLD_H, s: 260 + Math.random() * 200, l: 10 + Math.random() * 14 })),
+    shake: 0,
+    time: 0,
+    totalAlerts: 0,
+    memoriesCollected: 0,
+    activeObject: null,
+    hack: { active: false, pos: 0, dir: 1, speed: 1.05, zoneStart: 0.38, zoneWidth: 0.24, hits: 0, need: 3, targetObj: null },
+    endingType: 'destroy'
+  };
+
+  // DOM helpers
+  const $ = id => document.getElementById(id);
+  let toastTimer = null;
+  function showToast(msg, color = '#38bdf8') {
+    const el = $('toast');
+    el.textContent = msg;
+    el.style.borderColor = color;
+    el.classList.add('visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('visible'), 2400);
+  }
+
+  function currentLevel() { return state.levels[state.levelIndex]; }
+
+  function initBestRunLabel() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('start_of_end_best') || 'null');
+      if (saved) $('best-run').textContent = `ЛУЧШИЙ ПРОХОД: ${saved.rank} · ${saved.time} · ТРЕВОГ: ${saved.alerts}`;
+    } catch (_) {}
+  }
+
+  function startNewGame() {
+    ensureAudio();
+    state.levels = createLevels();
+    state.levelIndex = 0;
+    state.totalAlerts = 0;
+    state.memoriesCollected = 0;
+    state.time = 0;
+    state.realWorld = false;
+    loadLevel(0);
+    setMode('playing');
+    playVoice('../assets/monolit_welcome.mp3');
+    showToast('Сектор 1: Используй Q для смены реальности');
+  }
+
+  function loadLevel(idx) {
+    state.levelIndex = idx;
+    const lvl = currentLevel();
+    state.player.x = lvl.spawn.x;
+    state.player.y = lvl.spawn.y;
+    state.player.hp = 100;
+    state.player.empCooldown = 0;
+    state.player.decoys = 3;
+    state.player.stealthState = 'hidden';
+    state.decoys = [];
+    state.ripples = [];
+    state.particles = [];
+    lvl.enemies.forEach(e => {
+      e.patrolIndex = 0;
+      e.alert = 0; // 0..1
+      e.stun = 0;
+      e.state = 'patrol';
+      e.angle = 0;
+      e.targetPos = null;
+    });
+    updateHUD();
+  }
+
+  function setMode(mode) {
+    state.mode = mode;
+    $('start-screen').classList.toggle('visible', mode === 'start');
+    $('pause-screen').classList.toggle('visible', mode === 'pause');
+    $('gameover-screen').classList.toggle('visible', mode === 'gameover');
+    $('victory-screen').classList.toggle('visible', mode === 'victory');
+    $('dialog-overlay').classList.toggle('visible', mode === 'dialog');
+    $('hack-overlay').classList.toggle('visible', mode === 'hack');
+    $('hud').classList.toggle('visible', mode !== 'start');
+    const tc = $('touch-controls');
+    if (tc) tc.classList.toggle('enabled', mode === 'playing');
+  }
+
+  // --- GEOMETRY & COLLISIONS ---
+  function circleRectHit(cx, cy, cr, r) {
+    const nx = Math.max(r.x, Math.min(cx, r.x + r.w));
+    const ny = Math.max(r.y, Math.min(cy, r.y + r.h));
+    const dx = cx - nx, dy = cy - ny;
+    return (dx * dx + dy * dy) < (cr * cr);
+  }
+
+  function getSolidObstacles(lvl) {
+    const solids = lvl.walls.slice();
+    lvl.doors.forEach(d => { if (!d.open) solids.push(d); });
+    return solids;
+  }
+
+  function moveWithCollisions(ent, dx, dy, solids) {
+    const r = ent.r || 14;
+    let nx = Math.max(r + 8, Math.min(WORLD_W - r - 8, ent.x + dx));
+    let blockedX = solids.some(s => circleRectHit(nx, ent.y, r, s));
+    if (!blockedX) ent.x = nx;
+
+    let ny = Math.max(r + 8, Math.min(WORLD_H - r - 8, ent.y + dy));
+    let blockedY = solids.some(s => circleRectHit(ent.x, ny, r, s));
+    if (!blockedY) ent.y = ny;
+  }
+
+  function normAngle(a) {
+    while (a > Math.PI) a -= Math.PI * 2;
+    while (a < -Math.PI) a += Math.PI * 2;
+    return a;
+  }
+
+  function pointInRect(px, py, r) {
+    return px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h;
+  }
+
+  function hasLineOfSight(x1, y1, x2, y2, solids) {
+    const dist = Math.hypot(x2 - x1, y2 - y1);
+    const steps = Math.max(1, Math.ceil(dist / 12));
+    for (let i = 1; i < steps; i++) {
+      const t = i / steps;
+      const px = x1 + (x2 - x1) * t;
+      const py = y1 + (y2 - y1) * t;
+      if (solids.some(s => pointInRect(px, py, s))) return false;
+    }
+    return true;
+  }
+
+  // --- PARTICLES & RIPPLES ---
+  function spawnBurst(x, y, color, count = 16, speed = 130) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const s = 30 + Math.random() * speed;
+      state.particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.4 + Math.random() * 0.45, maxLife: 0.85, color, size: 2 + Math.random() * 2.5 });
+    }
+  }
+
+  function spawnRipple(x, y, maxR, color = 'rgba(56,189,248,0.6)') {
+    state.ripples.push({ x, y, r: 8, maxR, color, alpha: 0.85 });
+  }
+
+  // --- ACHIEVEMENTS (saved to localStorage) ---
+  const unlockedAch = new Set(JSON.parse(localStorage.getItem('start_of_end_ach') || '[]'));
+  function unlockAchievement(id, title) {
+    if (unlockedAch.has(id)) return;
+    unlockedAch.add(id);
+    try { localStorage.setItem('start_of_end_ach', JSON.stringify([...unlockedAch])); } catch (_) {}
+    showToast(`★ ДОСТИЖЕНИЕ: ${title}`, '#fbbf24');
+    playSFX('memory');
+  }
+
+  // --- REAL-TIME CLOCK SYNC (Reality-Bleed) ---
+  function getKazanClock() {
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2, '0');
+    const m = String(now.getMinutes()).padStart(2, '0');
+    const s = String(now.getSeconds()).padStart(2, '0');
+    const isNight = now.getHours() >= 22 || now.getHours() < 6;
+    return `${isNight ? 'НОЧНОЙ ПРОТОКОЛ' : 'КАЗАНЬ 2033'} · ${h}:${m}:${s}`;
+  }
+
+  // --- ACTIONS ---
+  function toggleReality() {
+    state.realWorld = !state.realWorld;
+    unlockAchievement('first_rift', 'ПЕРВЫЙ РАЗЛОМ');
+    state.realityFlash = 0.32;
+    state.shake = Math.max(state.shake, 5);
+    playSFX('reality');
+    spawnRipple(state.player.x, state.player.y, 260, state.realWorld ? 'rgba(233,69,96,0.85)' : 'rgba(56,189,248,0.85)');
+    $('vignette').classList.toggle('real-world', state.realWorld);
+    $('reality-pill').textContent = state.realWorld ? 'РЕАЛЬНЫЙ МИР' : 'ОПТИМИЗИРОВАННЫЙ';
+    $('reality-pill').classList.toggle('real', state.realWorld);
+    showToast(state.realWorld ? 'РЕАЛЬНОСТЬ: видны фрагменты памяти' : 'ОПТИМИЗАЦИЯ: стерильный режим', state.realWorld ? '#e94560' : '#38bdf8');
+  }
+
+  function throwDecoy() {
+    if (state.player.decoys <= 0) { showToast('Маячки закончились', '#e94560'); return; }
+    state.player.decoys--;
+    const tx = Math.max(30, Math.min(WORLD_W - 30, state.player.x + Math.cos(state.player.angle) * 145));
+    const ty = Math.max(30, Math.min(WORLD_H - 30, state.player.y + Math.sin(state.player.angle) * 145));
+    state.decoys.push({ x: tx, y: ty, life: 4.5 });
+    playSFX('decoy');
+    spawnRipple(tx, ty, 240, 'rgba(251,191,36,0.85)');
+    const lvl = currentLevel();
+    lvl.enemies.forEach(e => {
+      if (e.stun <= 0 && Math.hypot(e.x - tx, e.y - ty) < 280) {
+        e.state = 'suspicious';
+        e.targetPos = { x: tx, y: ty };
+        e.alert = Math.max(e.alert, 0.35);
+      }
+    });
+    updateHUD();
+  }
+
+  function triggerEMP() {
+    if (state.player.empCooldown > 0) return;
+    state.player.empCooldown = state.player.empMax;
+    state.shake = Math.max(state.shake, 10);
+    playSFX('emp');
+    spawnRipple(state.player.x, state.player.y, 200, 'rgba(251,191,36,0.95)');
+    spawnBurst(state.player.x, state.player.y, '#fbbf24', 24, 180);
+    const lvl = currentLevel();
+    let stunned = 0;
+    lvl.enemies.forEach(e => {
+      if (Math.hypot(e.x - state.player.x, e.y - state.player.y) < 205) {
+        e.stun = 5.0;
+        e.state = 'patrol';
+        e.alert = 0;
+        stunned++;
+        spawnBurst(e.x, e.y, '#38bdf8', 12, 100);
+      }
+    });
+    lvl.cameras.forEach(c => {
+      if (c.active && Math.hypot(c.x - state.player.x, c.y - state.player.y) < 205) {
+        c.stun = 6.0;
+        stunned++;
+      }
+    });
+    showToast(stunned > 0 ? `ЭМП отключил целей: ${stunned}` : 'ЭМП-импульс разряжен', '#fbbf24');
+    if (stunned > 0) unlockAchievement('emp_strike', 'ЭМП-УДАР');
+    updateHUD();
+  }
+
+  function tryInteract() {
+    const obj = state.activeObject;
+    if (!obj) return;
+    if (obj.hack && !obj.done) {
+      openHack(obj);
+      return;
+    }
+    if (obj.dialog) openDialog(obj.dialog, obj);
+  }
+
+  // --- DIALOG ---
+  function openDialog(id, obj = null) {
+    const d = DIALOGS[id];
+    if (!d) return;
+    state.activeObject = obj || state.activeObject;
+    setMode('dialog');
+    $('dialog-speaker').textContent = d.speaker;
+    $('dialog-portrait').src = PORTRAITS[d.portrait] || PORTRAITS.azat;
+    $('dialog-text').textContent = d.text;
+    if (d.voice) playVoice(d.voice);
+
+    const wrap = $('dialog-choices');
+    wrap.innerHTML = '';
+    d.choices.forEach(ch => {
+      if (ch.secretOnly && state.memoriesCollected < 3) return;
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn' + (ch.secretOnly ? ' secret' : '');
+      btn.textContent = ch.text;
+      btn.onclick = () => {
+        if (ch.next) {
+          openDialog(ch.next, obj);
+        } else if (ch.action === 'complete_obj') {
+          if (state.activeObject) state.activeObject.done = true;
+          setMode('playing');
+          showToast('Цель обновлена', '#34d399');
+          updateHUD();
+        } else if (ch.action === 'collect_mem') {
+          if (state.activeObject && !state.activeObject.done) {
+            state.activeObject.done = true;
+            state.memoriesCollected++;
+            playSFX('memory');
+            spawnBurst(state.activeObject.x, state.activeObject.y, '#e94560', 22, 140);
+          }
+          setMode('playing');
+          showToast(`Фрагмент памяти собран (${state.memoriesCollected}/3)`, '#e94560');
+          updateHUD();
+        } else if (ch.action === 'ending') {
+          state.endingType = ch.ending;
+          showVictory();
+        } else {
+          setMode('playing');
+        }
+      };
+      wrap.appendChild(btn);
+    });
+  }
+
+  // --- HACKING MINIGAME ---
+  function openHack(obj) {
+    state.hack = {
+      active: true,
+      pos: 0.05,
+      dir: 1,
+      speed: 0.9 + state.levelIndex * 0.22,
+      zoneStart: 0.35,
+      zoneWidth: Math.max(0.16, 0.26 - state.levelIndex * 0.03),
+      hits: 0,
+      need: 3,
+      targetObj: obj
+    };
+    updateHackVisual();
+    setMode('hack');
+  }
+
+  function updateHackVisual() {
+    const h = state.hack;
+    $('hack-zone').style.left = (h.zoneStart * 100) + '%';
+    $('hack-zone').style.width = (h.zoneWidth * 100) + '%';
+    $('hack-cursor').style.left = `calc(${h.pos * 100}% - 3px)`;
+    $('hack-progress').textContent = `СИНХРОНИЗАЦИЯ: ${h.hits} / ${h.need}`;
+  }
+
+  function confirmHack() {
+    const h = state.hack;
+    if (h.pos >= h.zoneStart && h.pos <= h.zoneStart + h.zoneWidth) {
+      h.hits++;
+      playSFX('hack_ok');
+      h.zoneStart = 0.12 + Math.random() * (0.86 - h.zoneWidth - 0.12);
+      h.speed += 0.18;
+      if (h.hits >= h.need) {
+        playSFX('hack_win');
+        h.targetObj.done = true;
+        const lvl = currentLevel();
+        if (h.targetObj.doorId) {
+          const d = lvl.doors.find(x => x.id === h.targetObj.doorId);
+          if (d) d.open = true;
+        }
+        lvl.cameras.forEach(c => { if (c.offBy === h.targetObj.id) c.active = false; });
+        spawnBurst(h.targetObj.x, h.targetObj.y, '#34d399', 26, 160);
+        setMode('playing');
+        showToast('ВЗЛОМ УСПЕШЕН: Дверь и камеры отключены', '#34d399');
+        updateHUD();
+        return;
+      }
+    } else {
+      playSFX('hack_fail');
+      h.hits = Math.max(0, h.hits - 1);
+      state.shake = Math.max(state.shake, 6);
+    }
+    updateHackVisual();
+  }
+
+  // --- VICTORY ---
+  function showVictory() {
+    const endings = {
+      destroy: { kicker: 'КОНЦОВКА: ОГОНЬ', title: 'МОНОЛИТ УНИЧТОЖЕН', desc: 'Система пала. Город впервые за 6 лет дышит свободно — шумно, хаотично, по-настоящему.', color: '#e94560' },
+      compromise: { kicker: 'КОНЦОВКА: БАЛАНС', title: 'НОВАЯ КАЗАНЬ', desc: 'МОНОЛИТ переписан. Инфраструктура спасена, а эмоции возвращаются к гражданам.', color: '#38bdf8' },
+      merge: { kicker: 'КОНЦОВКА: СИНТЕЗ', title: 'ГОЛОС МАШИНЫ', desc: 'Азат слился с ядром, став стражем памяти. Свобода теперь зависит от одного сердца внутри сети.', color: '#fbbf24' },
+      secret: { kicker: 'СЕКРЕТНАЯ КОНЦОВКА', title: 'ПЕТЛЯ РАЗОРВАНА', desc: 'Все 3 фрагмента памяти активировали протокол «АЗАТ-0». Временная петля 2029–2033 разорвана навсегда.', color: '#34d399' }
+    };
+    const e = endings[state.endingType] || endings.destroy;
+    $('ending-kicker').textContent = e.kicker;
+    $('ending-title').textContent = e.title;
+    $('ending-title').style.color = e.color;
+    $('ending-desc').textContent = e.desc;
+
+    const mins = String(Math.floor(state.time / 60)).padStart(2, '0');
+    const secs = String(Math.floor(state.time % 60)).padStart(2, '0');
+    const timeStr = `${mins}:${secs}`;
+    const rank = state.totalAlerts === 0 && state.memoriesCollected === 3 ? 'PHANTOM' :
+                 state.totalAlerts === 0 ? 'GHOST' :
+                 state.totalAlerts <= 2 ? 'SHADOW' : 'OPERATIVE';
+
+    $('res-rank').textContent = rank;
+    $('res-time').textContent = timeStr;
+    $('res-alerts').textContent = state.totalAlerts;
+    $('res-mem').textContent = `${state.memoriesCollected}/3`;
+
+    const hash = Math.abs((state.endingType.charCodeAt(0) * 131 + Math.floor(state.time) * 17 + state.memoriesCollected * 97 + state.totalAlerts * 31) % 9999).toString().padStart(4, '0');
+    const transferCode = `SOE-2033-${rank}-M${state.memoriesCollected}-${state.endingType.toUpperCase()}-${hash}`;
+    $('transfer-code').textContent = transferCode;
+    unlockAchievement('bridge_code', 'СВЯЗЬ С ОСНОВНОЙ ИГРОЙ');
+    if (state.memoriesCollected === 3) unlockAchievement('all_memories', 'ЭХО ПРОШЛОГО');
+
+    try {
+      localStorage.setItem('start_of_end_best', JSON.stringify({ rank, time: timeStr, alerts: state.totalAlerts, code: transferCode }));
+      localStorage.setItem('start_of_end_transfer', transferCode);
+    } catch (_) {}
+    initBestRunLabel();
+    setMode('victory');
+    playSFX('hack_win');
+  }
+
+  // --- HUD ---
+  function updateHUD() {
+    const lvl = currentLevel();
+    if (!lvl) return;
+    const req = lvl.objects.filter(o => o.required);
+    const done = req.filter(o => o.done).length;
+    $('mission-title').textContent = lvl.sectorLabel;
+    $('sector-name').textContent = getKazanClock();
+    $('mission-sub').textContent = done >= req.length ? 'Двигайтесь к выходу (зелёный портал)' : lvl.objectiveText;
+    $('obj-count').textContent = `${done}/${req.length}`;
+    $('mem-count').textContent = `${state.memoriesCollected}/3`;
+    $('alert-count').textContent = state.totalAlerts;
+    $('decoy-count').textContent = state.player.decoys;
+
+    $('hp-bar').style.width = `${Math.max(0, state.player.hp)}%`;
+    $('hp-bar').style.background = state.player.hp > 40 ? 'linear-gradient(90deg,#0ea5e9,#38bdf8)' : 'linear-gradient(90deg,#e94560,#ff6b81)';
+    const empReady = 1 - Math.max(0, state.player.empCooldown) / state.player.empMax;
+    $('emp-bar').style.width = `${empReady * 100}%`;
+
+    const badge = $('stealth-badge');
+    badge.className = 'badge';
+    if (state.player.stealthState === 'alert') { badge.classList.add('badge-alert'); badge.textContent = 'ТРЕВОГА'; }
+    else if (state.player.stealthState === 'suspicious') { badge.classList.add('badge-susp'); badge.textContent = 'ВНИМАНИЕ'; }
+    else { badge.classList.add('badge-hidden'); badge.textContent = state.player.inShadow ? 'В ТЕНИ' : 'СКРЫТ'; }
+  }
+
+  // --- UPDATE ---
+  function update(dt) {
+    if (state.mode === 'hack') {
+      const h = state.hack;
+      h.pos += h.dir * h.speed * dt;
+      if (h.pos >= 1) { h.pos = 1; h.dir = -1; }
+      if (h.pos <= 0) { h.pos = 0; h.dir = 1; }
+      updateHackVisual();
+      return;
+    }
+    if (state.mode !== 'playing') return;
+
+    state.time += dt;
+    if (state.realityFlash > 0) state.realityFlash = Math.max(0, state.realityFlash - dt);
+    if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 24);
+
+    const lvl = currentLevel();
+    const solids = getSolidObstacles(lvl);
+    const p = state.player;
+    if (p.empCooldown > 0) p.empCooldown = Math.max(0, p.empCooldown - dt);
+
+    // Player movement
+    let ix = 0, iy = 0;
+    if (state.keys['w'] || state.keys['ц'] || state.keys['arrowup']) iy -= 1;
+    if (state.keys['s'] || state.keys['ы'] || state.keys['arrowdown']) iy += 1;
+    if (state.keys['a'] || state.keys['ф'] || state.keys['arrowleft']) ix -= 1;
+    if (state.keys['d'] || state.keys['в'] || state.keys['arrowright']) ix += 1;
+
+    const crouch = !!(state.keys['c'] || state.keys['с'] || state.keys['control']);
+    const sprint = !crouch && !!(state.keys['shift']);
+    let spd = p.speed * (sprint ? 1.48 : crouch ? 0.58 : 1);
+
+    if (ix !== 0 || iy !== 0) {
+      const len = Math.hypot(ix, iy);
+      ix /= len; iy /= len;
+      moveWithCollisions(p, ix * spd * dt, iy * spd * dt, solids);
+      p.angle = Math.atan2(iy, ix);
+      p.stepTimer -= dt;
+      if (p.stepTimer <= 0) {
+        p.stepTimer = sprint ? 0.2 : crouch ? 0.48 : 0.32;
+        if (sprint) {
+          spawnRipple(p.x, p.y, 125, 'rgba(251,191,36,0.38)');
+          playSFX('step');
+          lvl.enemies.forEach(e => {
+            if (e.stun <= 0 && Math.hypot(e.x - p.x, e.y - p.y) < 155) {
+              e.state = 'suspicious';
+              e.targetPos = { x: p.x, y: p.y };
+              e.alert = Math.max(e.alert, 0.3);
+            }
+          });
+        }
+      }
+    }
+
+    p.inShadow = lvl.shadows.some(s => pointInRect(p.x, p.y, s));
+
+    // Check interaction target
+    let nearest = null, minD = 62;
+    lvl.objects.forEach(o => {
+      if (o.done) return;
+      if (o.realOnly && !state.realWorld) return;
+      const d = Math.hypot(p.x - o.x, p.y - o.y);
+      if (d < minD) { minD = d; nearest = o; }
+    });
+    state.activeObject = nearest;
+    const prompt = $('prompt');
+    if (nearest) {
+      prompt.textContent = nearest.hack ? `[SPACE / E] ВЗЛОМАТЬ: ${nearest.label}` : `[SPACE / E] ${nearest.label}`;
+      prompt.classList.add('visible');
+    } else {
+      prompt.classList.remove('visible');
+    }
+
+    // Check exit portal
+    const reqDone = lvl.objects.filter(o => o.required).every(o => o.done);
+    if (reqDone && Math.hypot(p.x - lvl.exit.x, p.y - lvl.exit.y) < lvl.exit.r + p.r) {
+      if (state.levelIndex < state.levels.length - 1) {
+        playSFX('exit');
+        loadLevel(state.levelIndex + 1);
+        showToast(`СЕКТОР ${state.levelIndex + 1}: ПРОНИКНОВЕНИЕ`, '#34d399');
+        return;
+      }
+    }
+
+    // Update decoys
+    state.decoys = state.decoys.filter(d => { d.life -= dt; return d.life > 0; });
+
+    // Enemies AI & detection
+    let globalState = 'hidden';
+    const visMod = (p.inShadow || crouch) ? 0.68 : 1.0;
+
+    lvl.enemies.forEach(e => {
+      if (e.stun > 0) { e.stun -= dt; return; }
+      const dToP = Math.hypot(p.x - e.x, p.y - e.y);
+      const aToP = Math.atan2(p.y - e.y, p.x - e.x);
+      const diff = Math.abs(normAngle(aToP - e.angle));
+      const seesPlayer = dToP < e.vision * visMod && diff < e.fov && hasLineOfSight(e.x, e.y, p.x, p.y, solids);
+
+      if (seesPlayer) {
+        const prev = e.state;
+        e.alert = Math.min(1, e.alert + dt * (dToP < 100 ? 2.4 : 1.35));
+        e.targetPos = { x: p.x, y: p.y };
+        if (e.alert >= 1) {
+          e.state = 'alert';
+          if (prev !== 'alert') {
+            state.totalAlerts++;
+            playSFX('alert');
+            state.shake = Math.max(state.shake, 8);
+          }
+          p.hp -= 30 * dt;
+        } else {
+          e.state = 'suspicious';
+        }
+      } else {
+        e.alert = Math.max(0, e.alert - dt * 0.35);
+        if (e.alert <= 0.05) e.state = 'patrol';
+      }
+
+      if (e.state === 'alert') globalState = 'alert';
+      else if (e.state === 'suspicious' && globalState !== 'alert') globalState = 'suspicious';
+
+      // Movement
+      const target = (e.state !== 'patrol' && e.targetPos) ? e.targetPos : e.patrol[e.patrolIndex];
+      const dx = target.x - e.x, dy = target.y - e.y;
+      const td = Math.hypot(dx, dy);
+      if (td < 8) {
+        if (e.state === 'patrol') e.patrolIndex = (e.patrolIndex + 1) % e.patrol.length;
+        else if (e.state === 'suspicious') e.targetPos = null;
+      } else {
+        const ms = e.speed * (e.state === 'alert' ? 1.45 : e.state === 'suspicious' ? 1.1 : 1);
+        moveWithCollisions(e, (dx / td) * ms * dt, (dy / td) * ms * dt, solids);
+        e.angle = Math.atan2(dy, dx);
+      }
+    });
+
+    // Cameras
+    lvl.cameras.forEach(c => {
+      if (!c.active) return;
+      if (c.stun && c.stun > 0) { c.stun -= dt; return; }
+      c.angle = c.baseAngle + Math.sin(state.time * c.speed) * c.sweep;
+      const dToP = Math.hypot(p.x - c.x, p.y - c.y);
+      const aToP = Math.atan2(p.y - c.y, p.x - c.x);
+      const diff = Math.abs(normAngle(aToP - c.angle));
+      if (dToP < c.vision * visMod && diff < c.fov && hasLineOfSight(c.x, c.y, p.x, p.y, solids)) {
+        globalState = 'alert';
+        p.hp -= 24 * dt;
+        state.shake = Math.max(state.shake, 4);
+      }
+    });
+
+    p.stealthState = globalState;
+    $('vignette').classList.toggle('alert-pulse', globalState === 'alert');
+    if (p.hp <= 0) {
+      p.hp = 0;
+      setMode('gameover');
+      playSFX('alert');
+    }
+
+    // Rain & particles & ripples
+    state.rain.forEach(r => { r.y += r.s * dt; r.x -= r.s * 0.14 * dt; if (r.y > WORLD_H) { r.y = -20; r.x = Math.random() * (WORLD_W + 100); } });
+    state.particles = state.particles.filter(pt => { pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt; return pt.life > 0; });
+    state.ripples = state.ripples.filter(rp => { rp.r += 240 * dt; rp.alpha = Math.max(0, 1 - rp.r / rp.maxR); return rp.r < rp.maxR; });
+
+    updateHUD();
+  }
+
+  // --- DRAW ---
+  function draw() {
+    const lvl = currentLevel();
+    ctx.save();
+    if (state.shake > 0.2) {
+      ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
+    }
+
+    // Background
+    ctx.fillStyle = state.realWorld ? '#14050e' : '#050b14';
+    ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+    // Subtle cyberpunk grid
+    ctx.strokeStyle = state.realWorld ? 'rgba(233,69,96,0.08)' : 'rgba(56,189,248,0.06)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < WORLD_W; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, WORLD_H); ctx.stroke(); }
+    for (let y = 0; y < WORLD_H; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_W, y); ctx.stroke(); }
+
+    if (!lvl) { ctx.restore(); return; }
+
+    // Shadow stealth zones
+    lvl.shadows.forEach(s => {
+      ctx.fillStyle = 'rgba(0,0,0,0.48)';
+      ctx.fillRect(s.x, s.y, s.w, s.h);
+      ctx.strokeStyle = 'rgba(52,211,153,0.18)';
+      ctx.setLineDash([5, 5]);
+      ctx.strokeRect(s.x, s.y, s.w, s.h);
+      ctx.setLineDash([]);
+    });
+
+    // Exit portal
+    const reqDone = lvl.objects.filter(o => o.required).every(o => o.done);
+    const pulse = 1 + Math.sin(state.time * 5) * 0.1;
+    ctx.beginPath();
+    ctx.arc(lvl.exit.x, lvl.exit.y, lvl.exit.r * pulse, 0, Math.PI * 2);
+    ctx.fillStyle = reqDone ? 'rgba(52,211,153,0.22)' : 'rgba(148,163,184,0.1)';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = reqDone ? '#34d399' : '#64748b';
+    ctx.stroke();
+    ctx.fillStyle = reqDone ? '#34d399' : '#94a3b8';
+    ctx.font = 'bold 10px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(reqDone ? 'ВЫХОД' : 'ЗАКРЫТО', lvl.exit.x, lvl.exit.y + 4);
+
+    // Walls
+    lvl.walls.forEach(w => {
+      ctx.fillStyle = state.realWorld ? '#220b18' : '#0f1c2e';
+      ctx.fillRect(w.x, w.y, w.w, w.h);
+      ctx.strokeStyle = state.realWorld ? 'rgba(233,69,96,0.45)' : 'rgba(56,189,248,0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(w.x, w.y, w.w, w.h);
+    });
+
+    // Doors
+    lvl.doors.forEach(d => {
+      if (d.open) return;
+      ctx.fillStyle = 'rgba(233,69,96,0.45)';
+      ctx.fillRect(d.x, d.y, d.w, d.h);
+      ctx.strokeStyle = '#ff6b81';
+      ctx.strokeRect(d.x, d.y, d.w, d.h);
+    });
+
+    // Cameras
+    lvl.cameras.forEach(c => {
+      const stunned = c.stun && c.stun > 0;
+      if (c.active && !stunned) {
+        ctx.fillStyle = 'rgba(251,191,36,0.12)';
+        ctx.beginPath();
+        ctx.moveTo(c.x, c.y);
+        ctx.arc(c.x, c.y, c.vision, c.angle - c.fov, c.angle + c.fov);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.fillStyle = !c.active ? '#334155' : stunned ? '#38bdf8' : '#fbbf24';
+      ctx.beginPath(); ctx.arc(c.x, c.y, 7, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // Objects
+    lvl.objects.forEach(o => {
+      if (o.done) return;
+      if (o.realOnly && !state.realWorld) return;
+      const g = 1 + Math.sin(state.time * 4) * 0.14;
+      ctx.shadowBlur = 16; ctx.shadowColor = o.color;
+      ctx.fillStyle = o.color;
+      ctx.beginPath(); ctx.arc(o.x, o.y, 12 * g, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 10px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(o.label, o.x, o.y + 26);
+    });
+
+    // Decoys
+    state.decoys.forEach(d => {
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath(); ctx.arc(d.x, d.y, 5, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // Enemies
+    lvl.enemies.forEach(e => {
+      if (e.stun <= 0) {
+        ctx.fillStyle = e.state === 'alert' ? 'rgba(233,69,96,0.22)' :
+                        e.state === 'suspicious' ? 'rgba(251,191,36,0.16)' :
+                        'rgba(233,69,96,0.1)';
+        ctx.beginPath();
+        ctx.moveTo(e.x, e.y);
+        ctx.arc(e.x, e.y, e.vision, e.angle - e.fov, e.angle + e.fov);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.fillStyle = e.stun > 0 ? '#38bdf8' : e.state === 'alert' ? '#ff4757' : '#e94560';
+      ctx.beginPath(); ctx.arc(e.x, e.y, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+
+      if (e.alert > 0.05 && e.stun <= 0) {
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(e.x - 16, e.y - 26, 32, 4);
+        ctx.fillStyle = e.alert >= 1 ? '#ff4757' : '#fbbf24';
+        ctx.fillRect(e.x - 16, e.y - 26, 32 * e.alert, 4);
+      }
+    });
+
+    // Ripples
+    state.ripples.forEach(rp => {
+      ctx.strokeStyle = rp.color;
+      ctx.globalAlpha = rp.alpha;
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = 1;
+    });
+
+    // Player
+    const p = state.player;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.shadowBlur = p.inShadow ? 8 : 20;
+    ctx.shadowColor = state.realWorld ? '#e94560' : '#38bdf8';
+    ctx.fillStyle = p.inShadow ? 'rgba(56,189,248,0.55)' : (state.realWorld ? '#ff6b81' : '#38bdf8');
+    ctx.beginPath(); ctx.arc(0, 0, p.r, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.rotate(p.angle);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.moveTo(p.r + 4, 0); ctx.lineTo(4, -5); ctx.lineTo(4, 5); ctx.closePath(); ctx.fill();
+    ctx.restore();
+
+    // Particles
+    state.particles.forEach(pt => {
+      ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+      ctx.fillStyle = pt.color;
+      ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
+    });
+    ctx.globalAlpha = 1;
+
+    // Rain / data streams
+    ctx.strokeStyle = state.realWorld ? 'rgba(233,69,96,0.22)' : 'rgba(148,163,184,0.16)';
+    ctx.lineWidth = 1;
+    state.rain.forEach(r => {
+      ctx.beginPath(); ctx.moveTo(r.x, r.y); ctx.lineTo(r.x - 2, r.y + r.l); ctx.stroke();
+    });
+
+    if (state.realityFlash > 0) {
+      ctx.fillStyle = state.realWorld ? `rgba(233,69,96,${state.realityFlash * 0.4})` : `rgba(56,189,248,${state.realityFlash * 0.35})`;
+      ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+    }
+
+    // Tactical Minimap Radar (bottom-center-left)
+    if (state.mode === 'playing') {
+      const mw = 160, mh = 90;
+      const mx = WORLD_W - mw - 18, my = 112;
+      const sx = mw / WORLD_W, sy = mh / WORLD_H;
+      ctx.save();
+      ctx.fillStyle = 'rgba(5, 11, 20, 0.82)';
+      ctx.fillRect(mx, my, mw, mh);
+      ctx.strokeStyle = state.realWorld ? 'rgba(233,69,96,0.6)' : 'rgba(56,189,248,0.5)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(mx, my, mw, mh);
+      // walls
+      ctx.fillStyle = 'rgba(148,163,184,0.4)';
+      lvl.walls.forEach(w => ctx.fillRect(mx + w.x * sx, my + w.y * sy, Math.max(1, w.w * sx), Math.max(1, w.h * sy)));
+      // objectives
+      lvl.objects.forEach(o => {
+        if (o.done) return;
+        if (o.realOnly && !state.realWorld) return;
+        ctx.fillStyle = o.color;
+        ctx.fillRect(mx + o.x * sx - 2, my + o.y * sy - 2, 4, 4);
+      });
+      // exit
+      ctx.fillStyle = reqDone ? '#34d399' : '#64748b';
+      ctx.fillRect(mx + lvl.exit.x * sx - 2.5, my + lvl.exit.y * sy - 2.5, 5, 5);
+      // enemies
+      lvl.enemies.forEach(e => {
+        ctx.fillStyle = e.stun > 0 ? '#38bdf8' : '#e94560';
+        ctx.fillRect(mx + e.x * sx - 1.5, my + e.y * sy - 1.5, 3, 3);
+      });
+      // player
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(mx + p.x * sx - 2, my + p.y * sy - 2, 4, 4);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  // --- LOOP ---
+  let lastTs = performance.now();
+  function loop(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  // --- INPUT ---
+  window.addEventListener('keydown', e => {
+    const k = e.key.toLowerCase();
+    state.keys[k] = true;
+
+    if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault();
+
+    if (state.mode === 'hack') {
+      if (k === ' ' || k === 'e' || k === 'у') confirmHack();
+      if (k === 'escape') setMode('playing');
+      return;
+    }
+    if (k === 'm' || k === 'ь') {
+      muted = !muted;
+      $('mute-btn').textContent = muted ? 'ЗВУК: ВЫКЛ' : 'ЗВУК: ВКЛ';
+      if (muted && currentVoice) currentVoice.pause();
+      return;
+    }
+    if (k === 'escape') {
+      if (state.mode === 'playing') setMode('pause');
+      else if (state.mode === 'pause') setMode('playing');
+      return;
+    }
+    if (state.mode !== 'playing') return;
+
+    if (k === 'q' || k === 'й' || k === 'tab') { e.preventDefault(); toggleReality(); }
+    if (k === 'e' || k === 'у' || k === ' ') tryInteract();
+    if (k === 'f' || k === 'а') throwDecoy();
+    if (k === 'r' || k === 'к') triggerEMP();
+  });
+
+  window.addEventListener('keyup', e => { state.keys[e.key.toLowerCase()] = false; });
+
+  $('hack-track').addEventListener('click', () => { if (state.mode === 'hack') confirmHack(); });
+  document.querySelectorAll('[data-sector]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      ensureAudio();
+      state.levels = createLevels();
+      state.totalAlerts = 0;
+      state.memoriesCollected = 0;
+      state.time = 0;
+      state.realWorld = false;
+      const idx = parseInt(btn.dataset.sector, 10) || 0;
+      loadLevel(idx);
+      setMode('playing');
+      showToast(`Сектор ${idx + 1}: десантирование выполнено`, '#38bdf8');
+    });
+  });
+
+  $('start-btn').addEventListener('click', startNewGame);
+  $('resume-btn').addEventListener('click', () => setMode('playing'));
+  $('restart-pause-btn').addEventListener('click', startNewGame);
+  $('retry-level-btn').addEventListener('click', () => { loadLevel(state.levelIndex); setMode('playing'); });
+  $('restart-all-btn').addEventListener('click', startNewGame);
+  $('play-again-btn').addEventListener('click', startNewGame);
+  $('pause-btn').addEventListener('click', () => { if (state.mode === 'playing') setMode('pause'); });
+  $('mute-btn').addEventListener('click', () => {
+    muted = !muted;
+    $('mute-btn').textContent = muted ? 'ЗВУК: ВЫКЛ' : 'ЗВУК: ВКЛ';
+    if (muted && currentVoice) currentVoice.pause();
+  });
+
+  // Touch controls binding
+  document.querySelectorAll('#dpad [data-key]').forEach(btn => {
+    const k = btn.dataset.key;
+    const on = e => { e.preventDefault(); state.keys[k] = true; btn.classList.add('active'); ensureAudio(); };
+    const off = e => { e.preventDefault(); state.keys[k] = false; btn.classList.remove('active'); };
+    btn.addEventListener('pointerdown', on);
+    btn.addEventListener('pointerup', off);
+    btn.addEventListener('pointerleave', off);
+    btn.addEventListener('pointercancel', off);
+  });
+  $('t-real').addEventListener('pointerdown', e => { e.preventDefault(); if (state.mode === 'playing') toggleReality(); });
+  $('t-use').addEventListener('pointerdown', e => { e.preventDefault(); if (state.mode === 'playing') tryInteract(); else if (state.mode === 'hack') confirmHack(); });
+  $('t-decoy').addEventListener('pointerdown', e => { e.preventDefault(); if (state.mode === 'playing') throwDecoy(); });
+  $('t-emp').addEventListener('pointerdown', e => { e.preventDefault(); if (state.mode === 'playing') triggerEMP(); });
+
+  $('share-code-btn').addEventListener('click', () => {
+    const code = $('transfer-code').textContent;
+    const rank = $('res-rank').textContent;
+    const text = `Я прошёл START OF END (Казань 2033 · Акт 1) с рейтингом ${rank}! Мой код переноса в основную игру: ${code}`;
+    if (navigator.share) {
+      navigator.share({ title: 'START OF END — Казань 2033', text, url: location.href }).catch(() => {});
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast('Текст для поста скопирован!', '#34d399')).catch(() => {});
+    } else {
+      showToast(text, '#fbbf24');
+    }
+  });
+  $('copy-code-btn').addEventListener('click', () => {
+    const code = $('transfer-code').textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(() => showToast('Код переноса скопирован!', '#34d399')).catch(() => {});
+    } else {
+      showToast('Скопируй код вручную: ' + code, '#fbbf24');
+    }
+  });
+  initBestRunLabel();
+  state.levels = createLevels();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

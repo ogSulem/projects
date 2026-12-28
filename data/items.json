@@ -1,0 +1,211 @@
+{
+  "items": {
+    "hacking_tool_basic": {
+      "id": "hacking_tool_basic",
+      "name": "Базовый декодер",
+      "description": "Простой инструмент для взлома терминалов МОНОЛИТА. Давёт АТЛАС.",
+      "type": "tool",
+      "category": "hacking",
+      "rarity": "common",
+      "stats": {
+        "hack_power": 1,
+        "speed": 1
+      },
+      "effects": {
+        "unlock_hacking_level": 1
+      }
+    },
+    "hacking_tool_advanced": {
+      "id": "hacking_tool_advanced",
+      "name": "Продвинутый декодер",
+      "description": "Улучшенный инструмент с функцией обхода файрволов.",
+      "type": "tool",
+      "category": "hacking",
+      "rarity": "rare",
+      "stats": {
+        "hack_power": 2,
+        "speed": 1.5
+      },
+      "effects": {
+        "unlock_hacking_level": 2,
+        "bypass_firewall_chance": 0.3
+      }
+    },
+    "neuro_disruptor": {
+      "id": "neuro_disruptor",
+      "name": "Нейро-дестабилизатор",
+      "description": "Оглушает оптимизированных граждан на короткое время. Не смертельный.",
+      "type": "weapon",
+      "category": "combat",
+      "rarity": "common",
+      "stats": {
+        "stun_duration": 5,
+        "range": 3,
+        "cooldown": 30
+      },
+      "ammo": {
+        "type": "battery",
+        "cost": 1
+      }
+    },
+    "emp_grenade": {
+      "id": "emp_grenade",
+      "name": "ЭМИ граната",
+      "description": "Отключает электронику в радиусе 5 метров на 10 секунд.",
+      "type": "consumable",
+      "category": "combat",
+      "rarity": "uncommon",
+      "stats": {
+        "radius": 5,
+        "duration": 10
+      },
+      "stackable": true,
+      "max_stack": 5
+    },
+    "battery": {
+      "id": "battery",
+      "name": "Батарея",
+      "description": "Источник энергии для инструментов.",
+      "type": "consumable",
+      "category": "resource",
+      "rarity": "common",
+      "stackable": true,
+      "max_stack": 20
+    },
+    "medkit": {
+      "id": "medkit",
+      "name": "Аптечка",
+      "description": "Восстанавливает 50 HP.",
+      "type": "consumable",
+      "category": "medical",
+      "rarity": "common",
+      "stats": {
+        "heal_amount": 50
+      },
+      "stackable": true,
+      "max_stack": 10
+    },
+    "memory_fragment_001": {
+      "id": "memory_fragment_001",
+      "name": "Фрагмент памяти: Детство",
+      "description": "Воспоминание о детстве Азата и Лейлы. Мама учит его готовить эчпочмак.",
+      "type": "key_item",
+      "category": "memory",
+      "rarity": "unique",
+      "lore": {
+        "character": "leyla",
+        "emotion": "joy",
+        "year": 2010
+      },
+      "dialogue_unlock": "leyla_memory_childhood"
+    },
+    "memory_fragment_002": {
+      "id": "memory_fragment_002",
+      "name": "Фрагмент памяти: Открытие",
+      "description": "Момент когда Азат обнаружил аномалию в коде МОНОЛИТА.",
+      "type": "key_item",
+      "category": "memory",
+      "rarity": "unique",
+      "lore": {
+        "character": "azat",
+        "emotion": "shock",
+        "year": 2029
+      },
+      "dialogue_unlock": "atlas_discovery"
+    },
+    "monolit_data": {
+      "id": "monolit_data",
+      "name": "Данные МОНОЛИТА",
+      "description": "Зашифрованные данные о слабостях системы МОНОЛИТ.",
+      "type": "key_item",
+      "category": "intel",
+      "rarity": "unique",
+      "effects": {
+        "unlock_ending_options": ["destroy", "compromise"],
+        "quest_progress": "act1_climax"
+      }
+    },
+    "resistance_badge": {
+      "id": "resistance_badge",
+      "name": "Значок сопротивления",
+      "description": "Доказательство принадлежности к сопротивлению. Даёт доступ к безопасным зонам.",
+      "type": "key_item",
+      "category": "faction",
+      "rarity": "rare",
+      "effects": {
+        "faction_access": "resistance",
+        "safe_zones": ["resistance_base", "safe_houses"]
+      }
+    },
+    "flashlight": {
+      "id": "flashlight",
+      "name": "Фонарик",
+      "description": "Освещает тёмные области. Требует батареи.",
+      "type": "tool",
+      "category": "utility",
+      "rarity": "common",
+      "stats": {
+        "light_radius": 4,
+        "battery_drain": 0.1
+      },
+      "effects": {
+        "reveal_hidden_paths": true
+      }
+    },
+    "lockpick": {
+      "id": "lockpick",
+      "name": "Отмычка",
+      "description": "Открывает простые замки без взлома.",
+      "type": "consumable",
+      "category": "tool",
+      "rarity": "common",
+      "stats": {
+        "success_chance": 0.7,
+        "difficulty_max": 2
+      },
+      "stackable": true,
+      "max_stack": 15
+    },
+    "atlas_signal": {
+      "id": "atlas_signal",
+      "name": "Сигнал АТЛАСА",
+      "description": "Устройство для связи с АТЛАСОМ. Позволяет получать помощь при взломе.",
+      "type": "tool",
+      "category": "utility",
+      "rarity": "rare",
+      "effects": {
+        "atlas_assist": true,
+        "hack_boost": 1.5
+      }
+    }
+  },
+  "item_spawns": {
+    "hacking_tool_basic": {
+      "location": "underground_node",
+      "quest_reward": "find_atlas"
+    },
+    "battery": {
+      "locations": [
+        "industrial_zone_shelves",
+        "resistance_base_storage",
+        "central_district_maintenance"
+      ]
+    },
+    "medkit": {
+      "locations": [
+        "resistance_base_medical",
+        "central_district_clinic"
+      ]
+    },
+    "memory_fragment_001": {
+      "location": "central_district_home_bedroom",
+      "hidden": true,
+      "requires": "flashlight"
+    },
+    "memory_fragment_002": {
+      "location": "novamind_labs_server_room",
+      "hidden": true,
+      "requires": "hacking_level_2"
+    }
+  }
+}
