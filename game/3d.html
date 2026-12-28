@@ -106,6 +106,7 @@ canvas { display: block; width: 100%; height: 100%; }
       <div style="margin-top:4px;font-size:11px;color:#94a3b8;">СИГНАЛЫ: <b id="obj-txt">0/4</b> · ЭМП: <b id="emp-txt">ГОТОВ</b></div>
     </div>
     <div style="display:flex;gap:8px;align-items:center;">
+      <button class="back-link" id="view-btn" style="cursor:pointer;border-color:#38bdf8;color:#38bdf8;">ВИД: 3-Е ЛИЦО [V]</button>
       <a class="back-link" href="index.html">2D-ВЕРСИЯ</a>
       <a class="back-link" href="../index.html">НА САЙТ</a>
     </div>
@@ -299,9 +300,29 @@ scene.add(rain);
 let started = false;
 let realWorld = false;
 let dialogOpen = false;
+let firstPerson = false;
+let yaw = 0, pitch = 0;
+let dragging = false, lastX = 0, lastY = 0;
 let empCd = 0;
 let foundCount = 0;
 const keys = {};
+
+function toggleView() {
+  firstPerson = !firstPerson;
+  player.visible = !firstPerson;
+  document.getElementById('view-btn').textContent = firstPerson ? 'ВИД: 1-Е ЛИЦО [V]' : 'ВИД: 3-Е ЛИЦО [V]';
+}
+document.getElementById('view-btn').addEventListener('click', toggleView);
+renderer.domElement.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+window.addEventListener('pointerup', () => { dragging = false; });
+window.addEventListener('pointermove', e => {
+  if (!dragging || !firstPerson || !started || dialogOpen) return;
+  const dx = e.clientX - lastX;
+  const dy = e.clientY - lastY;
+  lastX = e.clientX; lastY = e.clientY;
+  yaw -= dx * 0.0045;
+  pitch = Math.max(-0.55, Math.min(0.55, pitch - dy * 0.0035));
+});
 
 function toggleReality() {
   realWorld = !realWorld;
@@ -370,6 +391,7 @@ window.addEventListener('keydown', e => {
   keys[k] = true;
   if (!started || dialogOpen) return;
   if (k === 'q' || k === 'й') toggleReality();
+  if (k === 'v' || k === 'м') toggleView();
   if (k === 'r' || k === 'к') triggerEMP();
   if ((k === 'e' || k === 'у' || k === ' ') && activeNode) openNode(activeNode);
 });
@@ -462,12 +484,22 @@ function animate() {
     pLight.color.setHex(0x38bdf8);
   }
 
-  // Smooth cinematic camera
-  const targetCam = started
-    ? new THREE.Vector3(player.position.x, 8.5, player.position.z + 11.5)
-    : new THREE.Vector3(Math.sin(t * 0.25) * 14, 7.5, Math.cos(t * 0.25) * 14);
-  camera.position.lerp(targetCam, 0.06);
-  camera.lookAt(started ? player.position.x : 0, 1.5, started ? player.position.z : 0);
+  // Smooth cinematic camera (3rd person or immersive 1st person)
+  if (!started) {
+    const introCam = new THREE.Vector3(Math.sin(t * 0.25) * 14, 7.5, Math.cos(t * 0.25) * 14);
+    camera.position.lerp(introCam, 0.06);
+    camera.lookAt(0, 1.5, 0);
+  } else if (firstPerson) {
+    camera.position.set(player.position.x, 1.75, player.position.z);
+    const lx = player.position.x - Math.sin(yaw) * Math.cos(pitch);
+    const ly = 1.75 + Math.sin(pitch);
+    const lz = player.position.z - Math.cos(yaw) * Math.cos(pitch);
+    camera.lookAt(lx, ly, lz);
+  } else {
+    const targetCam = new THREE.Vector3(player.position.x, 8.5, player.position.z + 11.5);
+    camera.position.lerp(targetCam, 0.06);
+    camera.lookAt(player.position.x, 1.5, player.position.z);
+  }
 
   renderer.render(scene, camera);
 }
