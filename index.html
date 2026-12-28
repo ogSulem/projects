@@ -298,14 +298,13 @@
         .game-section { background: var(--dark); padding: 100px 24px; text-align: center; }
         .game-container { position: relative; max-width: 900px; margin: 40px auto; aspect-ratio: 16/9; background: #000; border: 2px solid var(--monolit); box-shadow: 0 0 80px rgba(74,144,226,0.4); overflow: hidden; }
         .game-container iframe { width: 100%; height: 100%; border: none; }
-        .game-overlay { position: absolute; inset: 0; background: linear-gradient(135deg, rgba(10,10,16,0.95) 0%, rgba(5,5,8,0.85) 100%); display: flex; align-items: center; justify-content: center; padding: 40px; transition: opacity 0.4s; }
-        .game-container:hover .game-overlay { opacity: 0; pointer-events: none; }
-        .game-info { max-width: 600px; }
-        .game-info h3 { font-family: 'Orbitron', sans-serif; font-size: 2rem; color: var(--monolit); margin-bottom: 15px; letter-spacing: 3px; }
-        .game-info p { color: rgba(255,255,255,0.7); font-size: 0.95rem; line-height: 1.6; margin-bottom: 30px; }
-        .game-stats { display: flex; justify-content: center; gap: 40px; margin-bottom: 30px; }
-        .game-stats > div { display: flex; flex-direction: column; align-items: center; gap: 5px; }
-        .stat-value { font-family: 'JetBrains Mono', monospace; font-size: 2rem; font-weight: 900; color: var(--gold); }
+        .game-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,5,12,0.2) 0%, rgba(5,5,12,0.88) 100%); display: flex; align-items: flex-end; justify-content: center; padding: 20px; pointer-events: none; }
+        .game-info { max-width: 600px; pointer-events: auto; background: rgba(6,12,24,0.86); border: 1px solid rgba(74,144,226,0.45); border-radius: 8px; padding: 14px 20px; backdrop-filter: blur(8px); }
+        .game-info h3 { font-family: 'Orbitron', sans-serif; font-size: 1.15rem; color: var(--monolit); margin-bottom: 6px; letter-spacing: 2px; }
+        .game-info p { color: rgba(255,255,255,0.75); font-size: 0.8rem; line-height: 1.45; margin-bottom: 12px; }
+        .game-stats { display: flex; justify-content: center; gap: 28px; margin-bottom: 12px; }
+        .game-stats > div { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+        .stat-value { font-family: 'JetBrains Mono', monospace; font-size: 1.25rem; font-weight: 900; color: var(--gold); }
         .stat-label { font-size: 0.65rem; color: rgba(255,255,255,0.5); letter-spacing: 2px; text-transform: uppercase; }
         .play-btn { display: inline-block; padding: 12px 30px; border: 2px solid var(--monolit); color: var(--monolit); font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; letter-spacing: 3px; text-decoration: none; transition: all 0.3s; }
         .play-btn:hover { background: var(--monolit); color: #000; transform: scale(1.05); }
@@ -1639,16 +1638,19 @@
         console.log('%cВас наблюдают.', 'color: #e94560; font-size: 12px;');
     </script>
     <!-- PAGE LOADING TERMINAL -->
-    <div id="pageLoader" style="position:fixed;inset:0;z-index:9999;background:#000;display:flex;align-items:center;justify-content:center;flex-direction:column;">
+    <div id="pageLoader" style="position:fixed;inset:0;z-index:9999;background:#000;display:flex;align-items:center;justify-content:center;flex-direction:column;cursor:pointer;" title="Нажмите, чтобы пропустить">
         <div style="width:90%;max-width:600px;font-family:'JetBrains Mono',monospace;">
             <div style="color:#4a90e2;font-size:0.7rem;letter-spacing:2px;border-bottom:1px solid rgba(74,144,226,0.3);padding-bottom:10px;margin-bottom:15px;">МОНОЛИТ v5.3 // УСТАНОВЛЕНИЕ СОЕДИНЕНИЯ</div>
-            <div id="pageTerminal" style="color:rgba(74,144,226,0.8);font-size:0.6rem;line-height:1.8;min-height:200px;"></div>
-            <div style="color:#4a90e2;font-size:0.7rem;animation:blink 1s infinite;">_</div>
+            <div id="pageTerminal" style="color:rgba(74,144,226,0.8);font-size:0.6rem;line-height:1.8;min-height:140px;"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+                <span style="color:#4a90e2;font-size:0.7rem;animation:blink 1s infinite;">_</span>
+                <span style="color:rgba(255,255,255,0.45);font-size:0.6rem;letter-spacing:1.5px;">[ НАЖМИТЕ, ЧТОБЫ ВОЙТИ ]</span>
+            </div>
         </div>
     </div>
     <style>
         @keyframes blink{0%,50%{opacity:1}51%,100%{opacity:0}}
-        #pageTerminal .line{opacity:0;animation:fadeIn .3s forwards}
+        #pageTerminal .line{opacity:0;animation:fadeIn .2s forwards}
         #pageTerminal .ok{color:#4ade80}
         #pageTerminal .warn{color:#fbbf24}
         #pageTerminal .fail{color:#ef4444}
@@ -1658,29 +1660,27 @@
     (function(){
         const term=document.getElementById('pageTerminal');
         const loader=document.getElementById('pageLoader');
-        
-        // Wait for ALL images to load
-        const images = document.querySelectorAll('img');
-        let loadedCount = 0;
-        const totalImages = images.length;
-        
+        if(!loader || !term) return;
+        let hidden = false;
+        function hideLoader(){
+            if(hidden) return;
+            hidden = true;
+            loader.style.transition = 'opacity 0.35s ease';
+            loader.style.opacity = '0';
+            setTimeout(() => { loader.style.display = 'none'; }, 360);
+        }
+        loader.addEventListener('click', hideLoader);
+
         const lines=[
-            {t:'> Инициализация ядра МОНОЛИТ...',d:200},
-            {t:'> Загрузка модулей безопасности... [OK]',d:300,c:'ok'},
-            {t:'> Сканирование сети...',d:400},
-            {t:'> Обнаружено 15,847 камер наблюдения',d:300,c:'warn'},
-            {t:'> Обнаружено 2,341 дронов',d:250,c:'warn'},
-            {t:'> Подключение к центральному узлу...',d:500},
-            {t:'> Проверка шифрования... [OK]',d:300,c:'ok'},
-            {t:'> Загрузка видеопотоков...',d:400},
-            {t:'> Буферизация аудио... [OK]',d:300,c:'ok'},
-            {t:'> Синхронизация данных...',d:350},
-            {t:'> Проверка целостности... [OK]',d:300,c:'ok'},
-            {t:'> Активация системы слежения... [OK]',d:400,c:'ok'},
+            {t:'> Инициализация ядра МОНОЛИТ...',d:120},
+            {t:'> Загрузка модулей безопасности... [OK]',d:140,c:'ok'},
+            {t:'> Обнаружено 15,847 камер наблюдения',d:140,c:'warn'},
+            {t:'> Проверка шифрования... [OK]',d:140,c:'ok'},
+            {t:'> МОНОЛИТ АКТИВИРОВАН',d:200,c:'warn'},
         ];
-        
         let i=0;
         function addLine(){
+            if(hidden) return;
             if(i<lines.length){
                 const l=lines[i];
                 const d=document.createElement('div');
@@ -1689,70 +1689,13 @@
                 term.appendChild(d);
                 i++;
                 setTimeout(addLine,l.d);
-            }else{
-                // Show loading progress
-                const progressLine = document.createElement('div');
-                progressLine.className='line';
-                progressLine.textContent = `> Загрузка ресурсов... [0/${totalImages}]`;
-                term.appendChild(progressLine);
-                
-                // Wait for all images
-                images.forEach(img => {
-                    if(img.complete) {
-                        loadedCount++;
-                        progressLine.textContent = `> Загрузка ресурсов... [${loadedCount}/${totalImages}]`;
-                    } else {
-                        img.onload = img.onerror = () => {
-                            loadedCount++;
-                            progressLine.textContent = `> Загрузка ресурсов... [${loadedCount}/${totalImages}]`;
-                            
-                            if(loadedCount >= totalImages) {
-                                // All loaded, finish terminal
-                                setTimeout(() => {
-                                    const doneLine = document.createElement('div');
-                                    doneLine.className='line ok';
-                                    doneLine.textContent = '> Все ресурсы загружены... [OK]';
-                                    term.appendChild(doneLine);
-                                    
-                                    setTimeout(() => {
-                                        const finalLine = document.createElement('div');
-                                        finalLine.className='line warn';
-                                        finalLine.textContent = '> МОНОЛИТ АКТИВИРОВАН';
-                                        term.appendChild(finalLine);
-                                        
-                                        setTimeout(() => {
-                                            loader.style.display='none';
-                                        }, 500);
-                                    }, 300);
-                                }, 200);
-                            }
-                        };
-                    }
-                });
-                
-                // If all already loaded
-                if(loadedCount >= totalImages) {
-                    setTimeout(() => {
-                        const doneLine = document.createElement('div');
-                        doneLine.className='line ok';
-                        doneLine.textContent = '> Все ресурсы загружены... [OK]';
-                        term.appendChild(doneLine);
-                        
-                        setTimeout(() => {
-                            const finalLine = document.createElement('div');
-                            finalLine.className='line warn';
-                            finalLine.textContent = '> МОНОЛИТ АКТИВИРОВАН';
-                            term.appendChild(finalLine);
-                            
-                            setTimeout(() => {
-                                loader.style.display='none';
-                            }, 500);
-                        }, 300);
-                    }, 200);
-                }
+            } else {
+                setTimeout(hideLoader, 220);
             }
         }
         addLine();
+        // Hard failsafe: never hang even if JS/assets stall
+        setTimeout(hideLoader, 2200);
     })();
     </script>
 </body>
