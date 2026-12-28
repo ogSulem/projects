@@ -503,9 +503,10 @@ canvas {
     </div>
     <div style="background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.4);border-radius:8px;padding:12px 16px;margin-bottom:18px;max-width:460px;width:100%;">
       <div class="label" style="color:#38bdf8;margin-bottom:4px;">КОД ПЕРЕНОСА В ОСНОВНУЮ ИГРУ (ARG-МОСТ)</div>
-      <div style="display:flex;gap:8px;align-items:center;justify-content:center;">
+      <div style="display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;">
         <code id="transfer-code" style="font-size:13px;color:#fbbf24;letter-spacing:1.2px;font-weight:700;">SOE-2033-INIT</code>
         <button class="icon-btn" id="copy-code-btn">КОПИРОВАТЬ</button>
+        <button class="icon-btn" id="share-code-btn" style="border-color:#34d399;color:#34d399;">ПОДЕЛИТЬСЯ</button>
       </div>
     </div>
     <button class="btn-primary" id="play-again-btn">ПРОЙТИ СНОВА</button>
@@ -1642,6 +1643,18 @@ canvas {
   $('t-decoy').addEventListener('pointerdown', e => { e.preventDefault(); if (state.mode === 'playing') throwDecoy(); });
   $('t-emp').addEventListener('pointerdown', e => { e.preventDefault(); if (state.mode === 'playing') triggerEMP(); });
 
+  $('share-code-btn').addEventListener('click', () => {
+    const code = $('transfer-code').textContent;
+    const rank = $('res-rank').textContent;
+    const text = `Я прошёл START OF END (Казань 2033 · Акт 1) с рейтингом ${rank}! Мой код переноса в основную игру: ${code}`;
+    if (navigator.share) {
+      navigator.share({ title: 'START OF END — Казань 2033', text, url: location.href }).catch(() => {});
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast('Текст для поста скопирован!', '#34d399')).catch(() => {});
+    } else {
+      showToast(text, '#fbbf24');
+    }
+  });
   $('copy-code-btn').addEventListener('click', () => {
     const code = $('transfer-code').textContent;
     if (navigator.clipboard && navigator.clipboard.writeText) {
