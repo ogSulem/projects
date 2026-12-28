@@ -501,6 +501,13 @@ canvas {
       <div class="result-card"><div class="label">Тревоги</div><div class="val" id="res-alerts">0</div></div>
       <div class="result-card"><div class="label">Память</div><div class="val" id="res-mem">0/3</div></div>
     </div>
+    <div style="background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.4);border-radius:8px;padding:12px 16px;margin-bottom:18px;max-width:460px;width:100%;">
+      <div class="label" style="color:#38bdf8;margin-bottom:4px;">КОД ПЕРЕНОСА В ОСНОВНУЮ ИГРУ (ARG-МОСТ)</div>
+      <div style="display:flex;gap:8px;align-items:center;justify-content:center;">
+        <code id="transfer-code" style="font-size:13px;color:#fbbf24;letter-spacing:1.2px;font-weight:700;">SOE-2033-INIT</code>
+        <button class="icon-btn" id="copy-code-btn">КОПИРОВАТЬ</button>
+      </div>
+    </div>
     <button class="btn-primary" id="play-again-btn">ПРОЙТИ СНОВА</button>
   </div>
 </div>
@@ -933,9 +940,30 @@ canvas {
     state.ripples.push({ x, y, r: 8, maxR, color, alpha: 0.85 });
   }
 
+  // --- ACHIEVEMENTS (saved to localStorage) ---
+  const unlockedAch = new Set(JSON.parse(localStorage.getItem('start_of_end_ach') || '[]'));
+  function unlockAchievement(id, title) {
+    if (unlockedAch.has(id)) return;
+    unlockedAch.add(id);
+    try { localStorage.setItem('start_of_end_ach', JSON.stringify([...unlockedAch])); } catch (_) {}
+    showToast(`★ ДОСТИЖЕНИЕ: ${title}`, '#fbbf24');
+    playSFX('memory');
+  }
+
+  // --- REAL-TIME CLOCK SYNC (Reality-Bleed) ---
+  function getKazanClock() {
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2, '0');
+    const m = String(now.getMinutes()).padStart(2, '0');
+    const s = String(now.getSeconds()).padStart(2, '0');
+    const isNight = now.getHours() >= 22 || now.getHours() < 6;
+    return `${isNight ? 'НОЧНОЙ ПРОТОКОЛ' : 'КАЗАНЬ 2033'} · ${h}:${m}:${s}`;
+  }
+
   // --- ACTIONS ---
   function toggleReality() {
     state.realWorld = !state.realWorld;
+    unlockAchievement('first_rift', 'ПЕРВЫЙ РАЗЛОМ');
     state.realityFlash = 0.32;
     state.shake = Math.max(state.shake, 5);
     playSFX('reality');
@@ -990,6 +1018,7 @@ canvas {
       }
     });
     showToast(stunned > 0 ? `ЭМП отключил целей: ${stunned}` : 'ЭМП-импульс разряжен', '#fbbf24');
+    if (stunned > 0) unlockAchievement('emp_strike', 'ЭМП-УДАР');
     updateHUD();
   }
 
@@ -1131,7 +1160,16 @@ canvas {
     $('res-alerts').textContent = state.totalAlerts;
     $('res-mem').textContent = `${state.memoriesCollected}/3`;
 
-    try { localStorage.setItem('start_of_end_best', JSON.stringify({ rank, time: timeStr, alerts: state.totalAlerts })); } catch (_) {}
+    const hash = Math.abs((state.endingType.charCodeAt(0) * 131 + Math.floor(state.time) * 17 + state.memoriesCollected * 97 + state.totalAlerts * 31) % 9999).toString().padStart(4, '0');
+    const transferCode = `SOE-2033-${rank}-M${state.memoriesCollected}-${state.endingType.toUpperCase()}-${hash}`;
+    $('transfer-code').textContent = transferCode;
+    unlockAchievement('bridge_code', 'СВЯЗЬ С ОСНОВНОЙ ИГРОЙ');
+    if (state.memoriesCollected === 3) unlockAchievement('all_memories', 'ЭХО ПРОШЛОГО');
+
+    try {
+      localStorage.setItem('start_of_end_best', JSON.stringify({ rank, time: timeStr, alerts: state.totalAlerts, code: transferCode }));
+      localStorage.setItem('start_of_end_transfer', transferCode);
+    } catch (_) {}
     initBestRunLabel();
     setMode('victory');
     playSFX('hack_win');
@@ -1144,6 +1182,7 @@ canvas {
     const req = lvl.objects.filter(o => o.required);
     const done = req.filter(o => o.done).length;
     $('mission-title').textContent = lvl.sectorLabel;
+    $('sector-name').textContent = getKazanClock();
     $('mission-sub').textContent = done >= req.length ? 'Двигайтесь к выходу (зелёный портал)' : lvl.objectiveText;
     $('obj-count').textContent = `${done}/${req.length}`;
     $('mem-count').textContent = `${state.memoriesCollected}/3`;
@@ -1493,6 +1532,41 @@ canvas {
       ctx.fillRect(0, 0, WORLD_W, WORLD_H);
     }
 
+    // Tactical Minimap Radar (bottom-center-left)
+    if (state.mode === 'playing') {
+      const mw = 160, mh = 90;
+      const mx = WORLD_W - mw - 18, my = 112;
+      const sx = mw / WORLD_W, sy = mh / WORLD_H;
+      ctx.save();
+      ctx.fillStyle = 'rgba(5, 11, 20, 0.82)';
+      ctx.fillRect(mx, my, mw, mh);
+      ctx.strokeStyle = state.realWorld ? 'rgba(233,69,96,0.6)' : 'rgba(56,189,248,0.5)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(mx, my, mw, mh);
+      // walls
+      ctx.fillStyle = 'rgba(148,163,184,0.4)';
+      lvl.walls.forEach(w => ctx.fillRect(mx + w.x * sx, my + w.y * sy, Math.max(1, w.w * sx), Math.max(1, w.h * sy)));
+      // objectives
+      lvl.objects.forEach(o => {
+        if (o.done) return;
+        if (o.realOnly && !state.realWorld) return;
+        ctx.fillStyle = o.color;
+        ctx.fillRect(mx + o.x * sx - 2, my + o.y * sy - 2, 4, 4);
+      });
+      // exit
+      ctx.fillStyle = reqDone ? '#34d399' : '#64748b';
+      ctx.fillRect(mx + lvl.exit.x * sx - 2.5, my + lvl.exit.y * sy - 2.5, 5, 5);
+      // enemies
+      lvl.enemies.forEach(e => {
+        ctx.fillStyle = e.stun > 0 ? '#38bdf8' : '#e94560';
+        ctx.fillRect(mx + e.x * sx - 1.5, my + e.y * sy - 1.5, 3, 3);
+      });
+      // player
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(mx + p.x * sx - 2, my + p.y * sy - 2, 4, 4);
+      ctx.restore();
+    }
+
     ctx.restore();
   }
 
@@ -1568,6 +1642,14 @@ canvas {
   $('t-decoy').addEventListener('pointerdown', e => { e.preventDefault(); if (state.mode === 'playing') throwDecoy(); });
   $('t-emp').addEventListener('pointerdown', e => { e.preventDefault(); if (state.mode === 'playing') triggerEMP(); });
 
+  $('copy-code-btn').addEventListener('click', () => {
+    const code = $('transfer-code').textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(() => showToast('Код переноса скопирован!', '#34d399')).catch(() => {});
+    } else {
+      showToast('Скопируй код вручную: ' + code, '#fbbf24');
+    }
+  });
   initBestRunLabel();
   state.levels = createLevels();
   requestAnimationFrame(loop);
