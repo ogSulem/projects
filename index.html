@@ -1045,48 +1045,34 @@
         const obs = new IntersectionObserver(entries => { entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }); }, { threshold: 0.15 });
         document.querySelectorAll('[data-scroll]').forEach(el => obs.observe(el));
 
-        // SCROLL-DRIVEN HORIZONTAL — RELIABLE mode switching
+        // SCROLL-DRIVEN HORIZONTAL — only when hovering the timeline section
         const storySection = document.getElementById('story');
         const storyHorizontal = document.querySelector('.story-horizontal');
-        let scrollMode = 'vertical'; // 'vertical' or 'horizontal'
-        let wasInSection = false;
-        
+
         if (storySection && storyHorizontal) {
             window.addEventListener('wheel', (e) => {
+                // Only hijack vertical wheel when the mouse is actually inside #story
+                if (!storySection.contains(e.target)) return;
                 const rect = storySection.getBoundingClientRect();
                 const vh = window.innerHeight;
-                const sectionCenter = rect.top + rect.height / 2;
-                const viewportCenter = vh / 2;
-                const distance = Math.abs(sectionCenter - viewportCenter);
-                
-                // Check if section is in center zone
-                const inCenterZone = distance < vh * 0.15;
-                
-                // Mode switching with hysteresis
-                if (scrollMode === 'vertical' && inCenterZone) {
-                    scrollMode = 'horizontal';
-                    wasInSection = true;
-                } else if (scrollMode === 'horizontal') {
-                    const maxScroll = storyHorizontal.scrollWidth - storyHorizontal.clientWidth;
-                    const atRight = storyHorizontal.scrollLeft >= maxScroll - 1;
-                    const atLeft = storyHorizontal.scrollLeft <= 0;
-                    const tryingToScrollPast = (atRight && e.deltaY > 0) || (atLeft && e.deltaY < 0);
-                    
-                    // Switch back to vertical when trying to scroll past boundary
-                    if (tryingToScrollPast) {
-                        scrollMode = 'vertical';
-                    }
-                }
-                
-                // Handle scroll based on mode
-                if (scrollMode === 'horizontal') {
-                    e.preventDefault();
-                    const maxScroll = storyHorizontal.scrollWidth - storyHorizontal.clientWidth;
-                    const newScroll = storyHorizontal.scrollLeft + e.deltaY * 3;
-                    storyHorizontal.scrollLeft = Math.max(0, Math.min(maxScroll, newScroll));
-                    updateActiveCard();
-                }
-                // Otherwise let vertical scroll pass through
+                const visible = rect.top < vh * 0.85 && rect.bottom > vh * 0.15;
+                if (!visible) return;
+
+                const maxScroll = storyHorizontal.scrollWidth - storyHorizontal.clientWidth;
+                if (maxScroll <= 0) return;
+
+                const atRight = storyHorizontal.scrollLeft >= maxScroll - 2;
+                const atLeft = storyHorizontal.scrollLeft <= 1;
+                const goingDown = e.deltaY > 0;
+                const goingUp = e.deltaY < 0;
+
+                // At boundaries, let vertical page scroll continue naturally
+                if ((atRight && goingDown) || (atLeft && goingUp)) return;
+
+                e.preventDefault();
+                const next = storyHorizontal.scrollLeft + e.deltaY * 1.8;
+                storyHorizontal.scrollLeft = Math.max(0, Math.min(maxScroll, next));
+                updateActiveCard();
             }, { passive: false });
 
             // Active card detection
@@ -1561,32 +1547,30 @@
             audio1.play().catch(() => {});
             
             let switchedTo2 = false, switchedTo3 = false;
-            
-            // Switch to audio2 when audio1 reaches 12s
-            audio1.addEventListener('timeupdate', function onTimeUpdate() {
-                if (!switchedTo2 && audio1.currentTime >= 11.5) {
-                    switchedTo2 = true;
-                    audio1.removeEventListener('timeupdate', onTimeUpdate);
-                    audio1.pause();
-                    currentAudio = audio2;
-                    audioOffset = 12000;
-                    audio2.currentTime = 0;
-                    audio2.play().catch(() => {});
-                }
-            });
-            
-            // Switch to audio3 when audio2 reaches 28s (12+28=40s total)
-            audio2.addEventListener('timeupdate', function onTimeUpdate() {
-                if (!switchedTo3 && audio2.currentTime >= 27.5) {
-                    switchedTo3 = true;
-                    audio2.removeEventListener('timeupdate', onTimeUpdate);
-                    audio2.pause();
-                    currentAudio = audio3;
-                    audioOffset = 40000;
-                    audio3.currentTime = 0;
-                    audio3.play().catch(() => {});
-                }
-            });
+
+            function playAudio2() {
+                if (switchedTo2) return;
+                switchedTo2 = true;
+                try { audio1.pause(); } catch (_) {}
+                currentAudio = audio2;
+                audioOffset = 12000;
+                audio2.currentTime = 0;
+                audio2.play().catch(() => {});
+            }
+
+            function playAudio3() {
+                if (switchedTo3) return;
+                switchedTo3 = true;
+                try { audio2.pause(); } catch (_) {}
+                currentAudio = audio3;
+                audioOffset = 40000;
+                audio3.currentTime = 0;
+                audio3.play().catch(() => {});
+            }
+
+            // Use 'ended' event so transitions ALWAYS fire regardless of MP3 length
+            audio1.addEventListener('ended', playAudio2, { once: true });
+            audio2.addEventListener('ended', playAudio3, { once: true });
         });
         
         // VISIBILITY CHANGE — pause/resume
