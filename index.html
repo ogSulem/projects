@@ -294,6 +294,23 @@
         .timeline-content p { font-size: 0.8rem; color: rgba(255,255,255,0.5); line-height: 1.5; }
         .timeline-img { width: 100%; height: 100px; object-fit: cover; margin-top: 10px; filter: brightness(0.8) contrast(1.1); }
 
+        /* GAME DEMO */
+        .game-section { background: var(--dark); padding: 100px 24px; text-align: center; }
+        .game-container { position: relative; max-width: 900px; margin: 40px auto; aspect-ratio: 16/9; background: #000; border: 2px solid var(--monolit); box-shadow: 0 0 80px rgba(74,144,226,0.4); overflow: hidden; }
+        .game-container iframe { width: 100%; height: 100%; border: none; }
+        .game-overlay { position: absolute; inset: 0; background: linear-gradient(135deg, rgba(10,10,16,0.95) 0%, rgba(5,5,8,0.85) 100%); display: flex; align-items: center; justify-content: center; padding: 40px; transition: opacity 0.4s; }
+        .game-container:hover .game-overlay { opacity: 0; pointer-events: none; }
+        .game-info { max-width: 600px; }
+        .game-info h3 { font-family: 'Orbitron', sans-serif; font-size: 2rem; color: var(--monolit); margin-bottom: 15px; letter-spacing: 3px; }
+        .game-info p { color: rgba(255,255,255,0.7); font-size: 0.95rem; line-height: 1.6; margin-bottom: 30px; }
+        .game-stats { display: flex; justify-content: center; gap: 40px; margin-bottom: 30px; }
+        .game-stats > div { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+        .stat-value { font-family: 'JetBrains Mono', monospace; font-size: 2rem; font-weight: 900; color: var(--gold); }
+        .stat-label { font-size: 0.65rem; color: rgba(255,255,255,0.5); letter-spacing: 2px; text-transform: uppercase; }
+        .play-btn { display: inline-block; padding: 12px 30px; border: 2px solid var(--monolit); color: var(--monolit); font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; letter-spacing: 3px; text-decoration: none; transition: all 0.3s; }
+        .play-btn:hover { background: var(--monolit); color: #000; transform: scale(1.05); }
+        @media (max-width: 768px) { .game-info h3 { font-size: 1.5rem; } .game-stats { gap: 20px; } .stat-value { font-size: 1.5rem; } }
+
         /* MECHANICS DETAIL */
         .mechanics-section { background: var(--gray); }
         .mechanic-card { display: grid; grid-template-columns: 1fr; gap: 24px; max-width: 1100px; margin: 0 auto 50px; padding: 28px; background: var(--dark); border: 1px solid rgba(74,144,226,0.15); transition: all 0.4s; }
@@ -435,6 +452,7 @@
             <li><a href="#broadcast">Трансляция</a></li>
             <li><a href="#story">История</a></li>
             <li><a href="#dossier">Досье</a></li>
+            <li><a href="#game">Игра</a></li>
             <li><a href="#mechanics">Механики</a></li>
             <li><a href="#features">Особенности</a></li>
         </ul>
@@ -750,6 +768,29 @@
             </div>
         </div>
     </div>
+
+    <!-- GAME DEMO -->
+    <section class="game-section" id="game">
+        <div class="section-label">Playable Demo</div>
+        <h2 class="section-title">Попробуй прямо сейчас</h2>
+        <p class="section-desc">Браузерная версия Act 1. Stealth. Hacking. Моральные выборы.</p>
+        
+        <div class="game-container">
+            <iframe src="game/index.html" frameborder="0" allowfullscreen></iframe>
+            <div class="game-overlay">
+                <div class="game-info">
+                    <h3>START OF END — Act 1</h3>
+                    <p>Казань 2033. Найди мать. Избегай патрулей. Взломай терминалы.</p>
+                    <div class="game-stats">
+                        <div><span class="stat-value">2-3</span><span class="stat-label">часов геймплея</span></div>
+                        <div><span class="stat-value">5</span><span class="stat-label">концовок</span></div>
+                        <div><span class="stat-value">60</span><span class="stat-label">FPS</span></div>
+                    </div>
+                    <a href="game/index.html" target="_blank" class="play-btn">ИГРАТЬ В ПОЛНЫЙ ЭКРАН →</a>
+                </div>
+            </div>
+        </div>
+    </section>
 
     <!-- MECHANICS DETAIL -->
     <section class="mechanics-section" id="mechanics">
